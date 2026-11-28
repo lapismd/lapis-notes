@@ -168,3 +168,19 @@ checks remain fatal, followed by package, payload and test-signature verificatio
 The reviewed Plugins fixture also qualifies its separately audited parked Sync
 development lock. Both source audits stay mandatory; a private dependency
 refresh grants no parked runtime or publication authority.
+
+The web acceptance job also runs `pnpm --filter @lapis-notes/api test:wasm`
+in real Chromium after installing its browser. LN-DB-066 and LN-DB-067 cover
+bounded scheduler progress without unrelated I/O and retained application
+data across a released browser driver upgrade. These cases use isolated OPFS
+and do not replace production PWA acceptance.
+
+The prepared PWA acceptance lane exercises document replacement and offline
+update-client loading before its full journey. Its second deployment creates a
+fresh preview asset binding at the same origin and verifies replacement of the
+old conditional worker response before the browser reconnects.
+
+Production PWA acceptance pins `playwright-core` 1.65.1 and its full Chromium
+browser, installed by `web:cloudflare:browser` without removing other revisions.
+The existing Playwright 1.61.1 interaction and Visual Delta lanes keep their
+independent SDK and browser pins.

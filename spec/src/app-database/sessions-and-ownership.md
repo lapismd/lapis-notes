@@ -150,3 +150,15 @@ explicit. Admission spans creation projection.
 ## Native Task service observation
 
 The optional `VaultSession.nativeTasks` port uses the same admitted native owner as its database and vault. A session-supplied port wins over an explicit App option. [CORE013–015](../architecture/rust-task-host-port.md#ln-core-013) governs source-derived actions, startup reconciliation and detached observation; neither metadata-cache disposal nor window closure disables accepted native work.
+
+## LN-DB-066 — Browser SQL scheduler progress
+
+<a id="ln-db-066"></a>
+
+**Requirement.** Browser Turso operations MUST distinguish a cooperative yield or bounded busy retry from pending I/O so that a statement can make progress without unrelated database traffic. The host MUST consume a released driver fix without polling wrappers or a memory fallback.
+
+## LN-DB-067 — Browser database upgrade continuity
+
+<a id="ln-db-067"></a>
+
+**Requirement.** A browser driver upgrade MUST reopen retained OPFS application data without clearing it and preserve metadata values, notification records and committed change revision. Qualification MUST use files created by the previously selected driver and a real browser provider.

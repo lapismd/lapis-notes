@@ -1,5 +1,9 @@
 # Hosted Server / Integration contracts
 
+LN-WEB-095 qualifies real document replacement after page-owner release.
+Its browser helper regression does not qualify Server adoption or add a hosted
+service worker; the owning Server retains its host acceptance gate.
+
 LN-CAT-125 updates Notes' browser registry acceptance to a retired-AI-free
 fixture while retaining category, install and persistence checks. It changes
 no hosted-server transport, credentials or runtime selection and does not

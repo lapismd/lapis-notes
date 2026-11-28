@@ -55,13 +55,18 @@ accessible result labels while preserving profile order and default enablement.
 
 <a id="ln-web-095"></a>
 
-**Requirement.** A browser page that owns an open vault MUST await one idempotent `VaultSession.close()`, including its Web Lock lease, before interceptable cross-document navigation commits. Non-persisted `pagehide` MUST start that close before other teardown can delay database release. Graceful disposal MUST join the operation, back-forward-cache traversal MUST retain ownership, and ordinary retirement MUST remove both lifecycle listeners. Production offline-reload acceptance MUST prove a replacement page reaches shell readiness from cached assets and vault data.
+**Requirement.** A page owning an open vault MUST await one idempotent `VaultSession.close()`, including Web Lock release, before resuming cancelable cross-document navigation through a real replacement document with original push/replace semantics. Forms, downloads and back-forward-cache traversal MUST retain browser handling. Non-persisted `pagehide` MUST start close immediately; graceful disposal MUST join it and ordinary retirement MUST remove listeners. Real-browser navigation and production offline/update acceptance MUST prove replacement-page readiness and preserved vault data.
 
 ## LN-WEB-096 — Guarded PWA update retirement
 
 <a id="ln-web-096"></a>
 
-**Requirement.** Installing an available PWA update MUST ask the outer Web vault host to persist and retire its complete active session before the service worker reload begins. Refused retirement MUST keep the current session available and the update retryable. Production update acceptance MUST prove the replacement page reaches shell readiness with the preserved vault data.
+**Requirement.** Installing an available PWA update MUST ask the outer Web vault host to persist and retire its complete active session before the service worker reload begins. Refused retirement MUST keep the current session available and the update retryable. Production precache MUST include the client update module so offline reopening can register update listeners. Production update acceptance MUST prove the replacement page reaches shell readiness with the preserved vault data.
+
+The prepared-artifact update fixture publishes a second isolated preview at the
+original origin before reconnecting the offline browser. It verifies that an
+old worker ETag receives new bytes; local in-place file watching is not
+second-deployment evidence.
 
 ## LN-WEB-016 — Browser vault adapter: serialize append operations and append
 
