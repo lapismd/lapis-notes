@@ -76,7 +76,7 @@ Rust profiles keep the port absent until their separate cutover gates.
 
 <a id="ln-web-083"></a>
 
-**Requirement.** Every validated main revision MUST publish the browser-only PWA to `https://app.lapis.md` through GitHub Actions and Cloudflare Workers Static Assets. The deployment MUST consume the exact tested artifact, reject stale main revisions and retain source and deployment identifiers for rollback. Production credentials MUST remain in the main-only GitHub environment.
+**Requirement.** Every validated main revision MUST publish the browser-only PWA to `https://app.lapis.md` through GitHub Actions and Cloudflare Workers Static Assets. The deployment MUST consume the exact tested artifact, reject stale main revisions and retain source and deployment identifiers for rollback. Production credentials MUST remain in the main-only GitHub environment. Production verification MUST install the smoke client’s pinned browser through the shared PWA browser task.
 
 ## LN-WEB-084 — Oversized static WASM delivery
 
