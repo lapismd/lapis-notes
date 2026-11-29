@@ -1,5 +1,15 @@
 # @lapis-notes/api
 
+## 0.6.18
+
+### Patch Changes
+
+- [#207](https://github.com/lapismd/lapis-notes/pull/207)
+  [`7a5f658`](https://github.com/lapismd/lapis-notes/commit/7a5f6582f834d845a7b94372a83a738a0448e5ba)
+  Thanks [@stevejuma](https://github.com/stevejuma)! - Upgrade the browser Turso
+  driver to retain progress during lock contention and verify retained
+  application data across the upgrade.
+
 ## 0.6.17
 
 ### Patch Changes
