@@ -39,8 +39,9 @@ it only under held protection — after confirmed handoff and native rearm, and
 before a clean producer's guarded yield — never as a content writer or an
 out-of-guard conflict fallback (LN-CORE-028). Clean terminal retirement drains
 its producer before observing the current version or expected absence and never
-writes content. Recovery preflight drains admitted registry transitions before
-reporting unresolved issues; failed persistence stays fenced. See the
+writes content. Recovery preflight drains admitted registry transitions, including admissions
+accepted during its read-only recovery check, before reporting unresolved
+issues. It does not retry failed admission or persistence; failures stay fenced. See the
 [retirement qualification](../../records/2026-10-26-native-editor-retirement.md).
 
 LN-ARCH-137 and LN-ARCH-138 define guarded atomic `Editor.loadDocument` and

@@ -1,5 +1,9 @@
 # Architecture / Editor integration
 
+[Native leave preflight](native-editor-intents.md#ln-core-020) joins accepted
+admissions even when they begin during its recovery-status read. It observes
+existing transitions without retrying failed admission or content mutations.
+
 Vault-backed media surfaces acquire and dispose URLs through their captured
 App under LN-WEB-091. MIME typing belongs to the resource adapter; Canvas,
 Markdown and other consumers do not retag or recreate upstream blobs.
