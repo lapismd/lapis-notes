@@ -100,7 +100,7 @@ jobs:
         env:
           LAPIS_BUILD_COMMIT: ${{ github.sha }}
         run: |
-          pnpm exec playwright install --with-deps chromium
+          pnpm web:cloudflare:browser --with-deps
           pnpm web:cloudflare:smoke https://app.lapis.md
       - name: Retain deployment and rollback receipts
         if: always() && steps.current.outputs.deploy == 'true'
