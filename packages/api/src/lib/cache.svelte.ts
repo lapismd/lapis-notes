@@ -1681,6 +1681,7 @@ export class MetadataCache extends EventDispatcher<{
   private handleDatabaseChange(change: AppDatabaseChangeSet): void {
     if (this.disposed) return;
     if (this.nativeIndexing) {
+      if (!change.reset && !change.domains.includes("metadata")) return;
       this.trackOperation(
         this.observeNativeChange(change).finally(() => {
           if (!this.disposed) this.trigger("index-changed", change);

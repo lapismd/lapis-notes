@@ -1,5 +1,10 @@
 # Packages / App and services
 
+Native metadata observation emits invalidation only for metadata commits or
+reset; unrelated durable-state commits remain available to their own observers.
+[Source qualification](../../records/2026-11-29-native-metadata-domain-observation.md)
+retains the unchanged hosted request budget and separate registry adoption.
+
 Optional job network grants and write-only credential controls follow
 [LN-PLUG-145/146](../plugin-model/application-services.md#ln-plug-145). Generated
 native contracts preserve v1 declarations when the extension is absent; the

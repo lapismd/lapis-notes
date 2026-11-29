@@ -119,6 +119,25 @@ async function fixture(nativeTasks?: NativeTasksSession) {
   };
 }
 
+it("does not invalidate native metadata consumers for unrelated durable state commits", async () => {
+  const f = await fixture();
+  const domains: (string[] | undefined)[] = [];
+  f.cache.on("index-changed", (change) => domains.push(change?.domains));
+  const observed = vi.fn();
+  const stop = f.database.subscribeToChanges(observed);
+  try {
+    await f.database.setMeta("sync-host:v1:startup-fixture", 1);
+    await f.publish();
+    expect(observed).toHaveBeenCalledWith(
+      expect.objectContaining({ domains: ["meta"] }),
+    );
+    expect(domains).toEqual([expect.arrayContaining(["metadata"])]);
+    expect(f.processor.read).not.toHaveBeenCalled();
+  } finally {
+    stop();
+  }
+});
+
 it("delivers a committed native row when Vault create arrives later without publishing", async () => {
   const f = await fixture();
   const metadata = await f.publish();
