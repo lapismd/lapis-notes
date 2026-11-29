@@ -1,5 +1,9 @@
 # Architecture / Build and validation
 
+LN-WEB-083 production smoke and artifact acceptance share the root-owned PWA
+browser installation task. The smoke client selects its pinned full Chromium;
+independent Storybook and Visual Delta browser installations remain available.
+
 LN-WEB-093 moves only the Web raster build input into the Web package. Its cold generator test runs before the Web unit suite and compares all seven public icons byte-for-byte without the frozen Deno host.
 
 CI regression and post-publication verification use the same immutable Lapis CI

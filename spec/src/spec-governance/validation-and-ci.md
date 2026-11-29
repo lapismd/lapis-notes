@@ -182,5 +182,8 @@ old conditional worker response before the browser reconnects.
 
 Production PWA acceptance pins `playwright-core` 1.65.1 and its full Chromium
 browser, installed by `web:cloudflare:browser` without removing other revisions.
+Production deployment invokes that same task with `--with-deps` before the
+unchanged live smoke; installing the older interaction browser cannot satisfy
+this prerequisite.
 The existing Playwright 1.61.1 interaction and Visual Delta lanes keep their
 independent SDK and browser pins.
