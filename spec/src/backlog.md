@@ -1,8 +1,5 @@
 # Backlog
 
-- Complete LN-DB-064 native metadata domain qualification, publish its API patch
-  and validate Server/Desktop through released registry dependencies.
-
 - Publish and adopt the LN-PLUG-138–140 API patch in Server/Desktop/Web.
   [Source qualification](../records/2026-11-20-plugin-startup-progress.md) passes
   full checks, tests, builds, cold interactions and public archive verification;

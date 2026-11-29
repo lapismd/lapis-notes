@@ -341,6 +341,7 @@ LN-PLUG-141–143 v1 host/publication gates are closed in the
 [closure receipt](../../records/2026-11-26-background-network-controls.md).
 LN-PLUG-145/146 publication, released-range adoption and both native-host gates
 are closed in the [host closure](../../records/2026-11-29-background-network-host-closure.md).
-LN-DB-064 metadata-domain registry adoption retains its separate remaining gate.
+LN-DB-064 metadata-domain publication and native-host adoption are separately
+[closed](../../records/2026-11-29-native-metadata-domain-closure.md).
 Keep Beancount provider/ledger policy in its native owning service and system
 notification acceptance in Desktop.
