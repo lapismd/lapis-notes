@@ -1,5 +1,10 @@
 # Packages / Configuration and lifecycle
 
+Native host SQLite/filesystem test files run with one fork worker inside the
+outer build budget. The full receipt workload, physical persistence checks and
+existing test deadlines remain unchanged; this is test resource isolation, not
+a production durability or browser-acceptance exemption.
+
 Browser storage implements the same conditional text-write port used by native
 configuration writers and protected skill installation. Staged commits reject
 changed or unexpectedly present contents, preserving the original file on abort.
