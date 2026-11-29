@@ -1,5 +1,15 @@
 # @lapis-notes/api
 
+## 0.6.20
+
+### Patch Changes
+
+- [#214](https://github.com/lapismd/lapis-notes/pull/214)
+  [`a28867c`](https://github.com/lapismd/lapis-notes/commit/a28867c2722f0925df85b38a4b313a8952d93b8c)
+  Thanks [@stevejuma](https://github.com/stevejuma)! - Avoid invalidating native
+  metadata consumers for unrelated durable-state commits, while retaining
+  metadata publication ordering and database reset observation.
+
 ## 0.6.19
 
 ### Patch Changes
