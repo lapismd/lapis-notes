@@ -1,5 +1,10 @@
 # Architecture / Native indexing lifetime
 
+Native metadata observation scopes invalidation to metadata commits or reset;
+unrelated generated-state writes do not refresh metadata consumers.
+[Domain isolation](../../records/2026-11-29-native-metadata-domain-observation.md)
+retains the hosted startup-budget failure and source regression.
+
 LN-PLUG-141–143 admits bounded headless jobs through a separate Core broker. Metadata queries reuse the selected native indexing owner; the App job observer never publishes metadata or adds a renderer writer.
 
 R3.2.1 moves reconciliation into the admitted vault service under LN-CORE-003,

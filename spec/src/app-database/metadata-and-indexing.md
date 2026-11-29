@@ -19,6 +19,11 @@ domains remain available. An absent App-owned port retains browser processing.
 
 **Requirement.** The native metadata facade MUST deliver compatible metadata changes whether a committed database change precedes or follows its Vault create, modify or rename event. Delivery MUST use the current committed row and matching readable source bytes, without renderer parsing or publication. Detach MUST prevent late compatibility events while leaving native work admitted.
 
+Native observation does not invalidate metadata consumers for unrelated durable
+state commits. Resets still invalidate the facade; metadata commits retain
+LN-DB-064 ordering. The [domain-isolation receipt](../../records/2026-11-29-native-metadata-domain-observation.md)
+keeps source, request budgets and consumer release qualification separate.
+
 ## LN-DB-002 — Database: expose a descriptor with provider, engine, transport
 
 <a id="ln-db-002"></a>
