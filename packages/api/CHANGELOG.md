@@ -1,5 +1,15 @@
 # @lapis-notes/api
 
+## 0.6.19
+
+### Patch Changes
+
+- [#210](https://github.com/lapismd/lapis-notes/pull/210)
+  [`c047fd5`](https://github.com/lapismd/lapis-notes/commit/c047fd523117b392c882ea483681083d5db1df5e)
+  Thanks [@stevejuma](https://github.com/stevejuma)! - Wait for native editing
+  admissions accepted during leave checks, while preserving failed-claim
+  protection and avoiding write replay.
+
 ## 0.6.18
 
 ### Patch Changes
