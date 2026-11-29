@@ -7,7 +7,8 @@ keeps publication and actual-host request qualification separate.
 
 Published background-job declarations, controls and scoped network/custody under
 LN-PLUG-141–143 and LN-PLUG-145/146 are [host-qualified](../../records/2026-11-29-background-network-host-closure.md).
-LN-DB-064's metadata-domain consumer closure remains separate.
+LN-DB-064 is separately [registry-qualified](../../records/2026-11-29-native-metadata-domain-closure.md)
+through published API0.6.20 and both native consumers.
 
 A Tauri mobile host may inject the shared session native chat factory. Chat remains opt-in on that host under LN-PKG-132.
 

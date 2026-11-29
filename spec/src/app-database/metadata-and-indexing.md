@@ -23,6 +23,9 @@ Native observation does not invalidate metadata consumers for unrelated durable
 state commits. Resets still invalidate the facade; metadata commits retain
 LN-DB-064 ordering. The [domain-isolation receipt](../../records/2026-11-29-native-metadata-domain-observation.md)
 keeps source, request budgets and consumer release qualification separate.
+[Registry closure](../../records/2026-11-29-native-metadata-domain-closure.md)
+qualifies published API0.6.20 in both actual native consumers without changing
+request budgets or native ownership.
 
 ## LN-DB-002 — Database: expose a descriptor with provider, engine, transport
 
