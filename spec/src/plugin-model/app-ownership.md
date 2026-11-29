@@ -1,5 +1,9 @@
 # Plugin Model / App ownership
 
+LN-WEB-095 drains the page-owned vault close before resuming a real document
+load; it does not create another App or change plugin ownership. The browser
+regression verifies document replacement independently of graceful disposal.
+
 LN-PKG-194 adds a bounded operation marker to the existing owned Profile
 session; App custody, plugin startup order and readiness remain unchanged.
 

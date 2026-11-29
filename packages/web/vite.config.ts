@@ -187,7 +187,8 @@ const pwaPlugin = VitePWA({
     globPatterns: [
       "**/*.{js,css,html,ico,png,svg,webmanifest,woff2,woff,ttf,wasm}",
     ],
-    globIgnores: ["**/sw.js", "**/workbox-*.js"],
+    // Exclude generated root workers, while precaching assets/workbox-window*.js.
+    globIgnores: ["sw.js", "workbox-*.js"],
     runtimeCaching: [
       {
         urlPattern: matchesWebPluginAssetRequest,

@@ -2,38 +2,78 @@ import { describe, expect, it, vi } from "vitest";
 import { ownPageVaultSession } from "./page-owned-vault-session";
 
 describe("page-owned web vault session", () => {
-  it("finishes database close before an interceptable reload commits", async () => {
+  it.each(["reload", "push", "replace"])(
+    "finishes database close before resuming a full-document %s",
+    async (navigationType) => {
+      const page = new EventTarget();
+      const navigation = new EventTarget();
+      let finishClose!: () => void;
+      const close = vi.fn(
+        () =>
+          new Promise<void>((resolve) => {
+            finishClose = resolve;
+          }),
+      );
+      const location = { reload: vi.fn(), assign: vi.fn(), replace: vi.fn() };
+      const owned = ownPageVaultSession(
+        { close } as never,
+        page,
+        navigation,
+        location,
+      );
+      const navigate = new Event("navigate", { cancelable: true });
+      Object.assign(navigate, {
+        canIntercept: true,
+        destination: { sameDocument: false, url: "https://lapis.test/next" },
+        navigationType,
+        intercept: vi.fn(() => {
+          throw new Error("must load a new document");
+        }),
+      });
+      navigation.dispatchEvent(navigate);
+      expect(navigate.defaultPrevented).toBe(true);
+      expect(close).toHaveBeenCalledOnce();
+      expect(location.reload).not.toHaveBeenCalled();
+      expect(location.assign).not.toHaveBeenCalled();
+      expect(location.replace).not.toHaveBeenCalled();
+      finishClose();
+      await vi.waitFor(() => {
+        if (navigationType === "reload")
+          expect(location.reload).toHaveBeenCalledOnce();
+        else
+          expect(
+            location[navigationType === "replace" ? "replace" : "assign"],
+          ).toHaveBeenCalledWith("https://lapis.test/next");
+      });
+      await owned.session.close();
+      expect(close).toHaveBeenCalledOnce();
+      owned.release();
+    },
+  );
+
+  it.each([
+    { cancelable: false },
+    { canIntercept: false },
+    { navigationType: "traverse" },
+    { destination: { sameDocument: true, url: "https://lapis.test/#next" } },
+    { formData: new FormData() },
+    { downloadRequest: "export.zip" },
+  ])("preserves browser handling for %j", (overrides) => {
     const page = new EventTarget();
     const navigation = new EventTarget();
-    let finishClose: (() => void) | undefined;
-    const close = vi.fn(
-      () =>
-        new Promise<void>((resolve) => {
-          finishClose = resolve;
-        }),
-    );
+    const close = vi.fn(async () => {});
     const owned = ownPageVaultSession({ close } as never, page, navigation);
-    let handler: (() => Promise<void>) | undefined;
-    const navigate = new Event("navigate");
-    Object.assign(navigate, {
+    const { cancelable = true, ...fields } = overrides;
+    const event = new Event("navigate", { cancelable });
+    Object.assign(event, {
       canIntercept: true,
-      destination: { sameDocument: false },
-      navigationType: "reload",
-      intercept: (options: { handler(): Promise<void> }) => {
-        handler = options.handler;
-      },
+      navigationType: "push",
+      destination: { sameDocument: false, url: "https://lapis.test/next" },
+      ...fields,
     });
-
-    navigation.dispatchEvent(navigate);
-    const intercepted = handler?.();
-    expect(close).toHaveBeenCalledOnce();
-    let settled = false;
-    void intercepted?.then(() => (settled = true));
-    await Promise.resolve();
-    expect(settled).toBe(false);
-    finishClose?.();
-    await intercepted;
-    expect(settled).toBe(true);
+    navigation.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+    expect(close).not.toHaveBeenCalled();
     owned.release();
   });
 

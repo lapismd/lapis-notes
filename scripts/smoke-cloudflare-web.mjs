@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { appendFile, readFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
-import { chromium } from "@playwright/test";
+import { chromium } from "playwright-core";
 import { qualifyPwaAppearance } from "./lib/qualify-pwa-appearance.mjs";
 
 const base = process.argv[2];
@@ -68,7 +68,7 @@ const wasmPaths = Object.keys(
   ),
 );
 assert.match(response.headers.get("cache-control"), /no-store/);
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: "chromium" });
 try {
   // A fresh browser context owns only disposable acceptance storage.
   const context = await browser.newContext({ serviceWorkers: "allow" });
@@ -278,7 +278,6 @@ try {
     }, wasm);
   }
   if (process.env.LAPIS_PWA_UPDATE_TEST_SW) {
-    await context.setOffline(false);
     const marker = await page.evaluate(() => {
       globalThis.__lapisSmokeMarker = crypto.randomUUID();
       return globalThis.__lapisSmokeMarker;
@@ -287,6 +286,30 @@ try {
       process.env.LAPIS_PWA_UPDATE_TEST_SW,
       "\n// Acceptance: second deployment.\n",
     );
+    if (!process.send)
+      throw Error("Prepared update fixture requires a deployment publisher");
+    await new Promise((resolve, reject) => {
+      const finish = (error) => {
+        clearTimeout(timer);
+        process.off("message", onMessage);
+        process.channel?.unref();
+        error ? reject(error) : resolve();
+      };
+      const onMessage = (message) => {
+        if (message?.type === "pwa-update-published") finish();
+        else if (message?.type === "pwa-update-publication-failed")
+          finish(new Error(message.error));
+      };
+      const timer = setTimeout(
+        () => finish(new Error("Second deployment was not published")),
+        45000,
+      );
+      process.on("message", onMessage);
+      process.send({ type: "publish-pwa-update" }, (error) => {
+        if (error) finish(error);
+      });
+    });
+    await context.setOffline(false);
     await page.evaluate(async () => {
       await (await navigator.serviceWorker.getRegistration()).update();
     });

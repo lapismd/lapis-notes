@@ -139,3 +139,6 @@ Host plugin identity and saved data remain outside that refusal: the same `ai`
 identity can belong to bundled/native or unrelated third-party implementations.
 This does not transfer native lifecycle or storage authority into the registry,
 and does not remove installed state, settings, conversations or memory.
+
+Browser SQL progress and driver upgrade continuity retain LN-DB-066/067 under
+the API-owned provider; lifecycle and ownership gates remain independent.

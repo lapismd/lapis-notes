@@ -32,7 +32,7 @@
     "@replit/codemirror-indentation-markers": "^6.5.3",
     "@tanstack/svelte-virtual": "^3.13.12",
     "@tanstack/virtual-core": "^3.13.12",
-    "@tursodatabase/database-wasm": "0.7.2",
+    "@tursodatabase/database-wasm": "0.8.4",
     "@types/lodash-es": "^4.17.12",
     "bits-ui": "2.20.2",
     "clsx": "^2.1.1",
@@ -61,6 +61,7 @@
     "generate:search-query-parser": "lezer-generator ./src/lib/search-query/search-query.grammar -o ./src/lib/search-query/parser.js",
     "prepack": "pnpm generate:plugin-host-modules && svelte-package --tsconfig ./tsconfig.pack.json && publint && pnpm check:pack-types",
     "parity:generate": "node ./scripts/generate-obsidian-parity.mjs",
+    "test:wasm": "node ../../scripts/test-turso-wasm.mjs",
     "performance:metadata:native": "tsx ./scripts/metadata-performance-native.ts",
     "generate:plugin-host-modules": "node ../../scripts/generate-plugin-host-modules.mjs"
   },

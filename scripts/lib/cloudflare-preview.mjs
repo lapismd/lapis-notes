@@ -5,13 +5,24 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
-export async function startCloudflarePreview(config) {
+export async function startCloudflarePreview(
+  config,
+  { port: requestedPort } = {},
+) {
   const root = fileURLToPath(new URL("../../", import.meta.url));
-  const reservation = createServer();
-  reservation.listen(0, "127.0.0.1");
-  await once(reservation, "listening");
-  const port = reservation.address().port;
-  await new Promise((resolve) => reservation.close(resolve));
+  let port = requestedPort;
+  if (
+    port !== undefined &&
+    (!Number.isInteger(port) || port < 1 || port > 65535)
+  )
+    throw Error("Preview port must be an integer from 1 to 65535");
+  if (port === undefined) {
+    const reservation = createServer();
+    reservation.listen(0, "127.0.0.1");
+    await once(reservation, "listening");
+    port = reservation.address().port;
+    await new Promise((resolve) => reservation.close(resolve));
+  }
   // The pinned local workerd supports 2026-10-23. Production retains the
   // requested 2026-11-01 compatibility date in the unmodified artifact.
   const child = spawn(

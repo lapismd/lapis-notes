@@ -292,6 +292,8 @@ jobs:
         with:
           name: signed-registry-acceptance-fixture
           path: .ci-candidates/registry-fixture
+      - name: Verify browser storage progress and retained data
+        run: pnpm --filter @lapis-notes/api test:wasm
       - run: pnpm test:web:e2e
         env:
           LAPIS_WEB_REGISTRY_FIXTURE: .ci-candidates/registry-fixture

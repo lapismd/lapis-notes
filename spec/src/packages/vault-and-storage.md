@@ -385,3 +385,6 @@ The semantic reference retains 16 Memory/Turso envelopes before Rust intake:
 fusion ranks, scope filters, preferred chunks and provider-kind diagnostics. Five
 extra cases qualify enhancement signals before limits; the call reference covers
 85 requests, all 68 methods, defaults and undefined/null/void without host adoption.
+
+Browser engine qualification follows LN-DB-066/067: released scheduler progress
+and retained OPFS data, with no integration polling wrapper or database reset.
