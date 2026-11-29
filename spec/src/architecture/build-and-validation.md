@@ -1,5 +1,10 @@
 # Architecture / Build and validation
 
+Native host SQLite/filesystem test files run with one fork worker inside the
+outer build budget. The full receipt workload, physical persistence checks and
+existing test deadlines remain unchanged; this is test resource isolation, not
+a production durability or browser-acceptance exemption.
+
 LN-WEB-083 production smoke and artifact acceptance share the root-owned PWA
 browser installation task. The smoke client selects its pinned full Chromium;
 independent Storybook and Visual Delta browser installations remain available.

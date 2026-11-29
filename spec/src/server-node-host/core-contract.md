@@ -1,5 +1,10 @@
 # Hosted Server / Integration contracts
 
+Native host SQLite/filesystem test files run with one fork worker inside the
+outer build budget. The full receipt workload, physical persistence checks and
+existing test deadlines remain unchanged; this is test resource isolation, not
+a production durability or browser-acceptance exemption.
+
 LN-WEB-095 qualifies real document replacement after page-owner release.
 Its browser helper regression does not qualify Server adoption or add a hosted
 service worker; the owning Server retains its host acceptance gate.
