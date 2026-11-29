@@ -5,6 +5,10 @@ Generated sync-state commits retain their raw database notifications without
 refreshing unrelated metadata consumers. [Domain isolation](../../records/2026-11-29-native-metadata-domain-observation.md)
 keeps publication and actual-host request qualification separate.
 
+Published background-job declarations, controls and scoped network/custody under
+LN-PLUG-141–143 and LN-PLUG-145/146 are [host-qualified](../../records/2026-11-29-background-network-host-closure.md).
+LN-DB-064's metadata-domain consumer closure remains separate.
+
 A Tauri mobile host may inject the shared session native chat factory. Chat remains opt-in on that host under LN-PKG-132.
 
 LN-PKG-199 keeps the active `app-profile/plugin-host-build` export and its types
