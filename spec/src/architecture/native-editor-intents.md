@@ -62,6 +62,10 @@ Protected handoff retains these boundaries:
   A still-active Resume is not proof of handoff. Explicit retry revalidates the
   original lease before rearming; clean terminal retirement remains separate.
 
+- Leave preflight MUST await admissions accepted during its read-only recovery
+  check. Pending transitions MUST NOT be reported as failed admissions; failed
+  transitions and retained claims remain blockers without replay.
+
 ## LN-CORE-021 — Bounded intent reconciliation
 
 <a id="ln-core-021"></a>
