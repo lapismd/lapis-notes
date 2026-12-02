@@ -1,5 +1,17 @@
 # @lapis-notes/api
 
+## 0.6.21
+
+### Patch Changes
+
+- [#218](https://github.com/lapismd/lapis-notes/pull/218)
+  [`b009ab2`](https://github.com/lapismd/lapis-notes/commit/b009ab298f977fefbf72160e77f31054b820a7ed)
+  Thanks [@stevejuma](https://github.com/stevejuma)! - Add an explicitly
+  admitted, activation-scoped plugin.services API for bounded native service
+  calls. Native hosts retain service admission, durable execution and credential
+  custody; cancellation never retries accepted operations or falls back to
+  renderer IO.
+
 ## 0.6.20
 
 ### Patch Changes
