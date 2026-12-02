@@ -1,5 +1,7 @@
 # Workspace Shell / Plugin management
 
+LN-PLUG-147/148 also fence optional native-service facades on trust loss and plugin retirement; native hosts retain execution and credential custody.
+
 Disabling or unloading a plugin retires its active LN-PLUG-144 credential
 facade, including references retained by earlier plugin code.
 

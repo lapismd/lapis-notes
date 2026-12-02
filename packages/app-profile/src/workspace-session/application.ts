@@ -18,6 +18,7 @@ export function createNotesApplication(options: NotesWorkspaceSessionProps) {
     session: options.session,
     syncHost: options.host?.syncHost,
     pluginSecretsHost: options.host?.pluginSecretsHost,
+    pluginServicesHost: options.host?.pluginServicesHost,
     pluginAssetServer: options.pluginAssetServer,
     pluginDistributionOptions: options.pluginDistributionOptions,
     unavailablePlugins: options.host?.unavailablePlugins ?? {

@@ -392,3 +392,5 @@ changes no public method signatures or error-code union. Bundled/native AI,
 unrelated AI packages and saved plugin/conversation/memory data remain outside
 that refusal. Publication and ordinary-registry consumer adoption remain
 separate from source qualification.
+
+LN-PLUG-147/148 define the optional, explicitly admitted native service port. Hosts own execution and custody; App Profile forwards the port without a renderer scheduler.

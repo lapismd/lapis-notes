@@ -1,7 +1,7 @@
 # Web Host / Startup and plugins
 
 Hosted workspace startup forwards the optional LN-PLUG-144 credential port
-from its host. Standalone browser startup has no durable credential port.
+from its host. Standalone browser startup has no durable credential port. LN-PLUG-147/148 likewise keep native-service facades explicitly admitted and fence them on trust loss and plugin retirement.
 
 Web and Tauri mobile share the App Profile session component under LN-PKG-132. Browser startup supplies its web runtime and browser vault profile; mobile startup supplies a mobile-managed profile.
 

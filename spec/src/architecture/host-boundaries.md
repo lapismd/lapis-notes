@@ -374,3 +374,5 @@ authority; external settings recovery uses App configuration observation. A
 browser detach never transfers native writer ownership to its replacement view.
 
 Notebook qualification MUST prove generated host modules against the aligned Design Core range in each affected Web and desktop host, including cold loading and released-registry acceptance. Admission MUST use the public versioned Svelte renderer namespace. Producer builds MUST externalize compiler imports to that namespace; npm hosts MUST resolve admitted entries to their shared runtime through both development optimization and production builds. Both MUST reject unknown renderer modules and version mismatches.
+
+LN-PLUG-147/148 define the optional, explicitly admitted native service port. Hosts own execution and custody; App Profile forwards the port without a renderer scheduler.

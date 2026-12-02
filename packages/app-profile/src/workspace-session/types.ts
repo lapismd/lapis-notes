@@ -15,6 +15,7 @@ type AppOptions = ConstructorParameters<typeof App>[0];
 export interface NotesWorkspaceHost {
   syncHost?: AppOptions["syncHost"];
   pluginSecretsHost?: AppOptions["pluginSecretsHost"];
+  pluginServicesHost?: AppOptions["pluginServicesHost"];
   unavailablePlugins?: AppOptions["unavailablePlugins"];
   attach?(app: App, syncHost: SyncHostService): () => void;
   configure?(app: App): Promise<(() => void) | void>;

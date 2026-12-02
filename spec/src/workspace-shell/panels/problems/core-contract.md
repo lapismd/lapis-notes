@@ -1,5 +1,7 @@
 # Problems / Integration contracts
 
+LN-PLUG-147/148 also fence optional native-service facades on trust loss and plugin retirement; native hosts retain execution and credential custody.
+
 Plugin secret transport errors expose bounded messages under LN-PLUG-144.
 Credential values and scope handles stay out of workspace diagnostics.
 

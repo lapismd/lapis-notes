@@ -37,6 +37,7 @@ import type {
 } from "./configuration-option-source-registry";
 import type { HostedPluginCapability } from "./plugin-capability-facade";
 import type { PluginSecrets, PluginSecretsLease } from "./plugin-secrets";
+import type { PluginServices, PluginServicesLease } from "./plugin-services";
 import type { SyncHostCapabilities } from "./sync-host";
 import type {
   MarkdownDirectiveRenderer,
@@ -273,6 +274,7 @@ export interface PluginRuntimeOptions {
   createSyncHostCapabilities?: () => SyncHostCapabilities;
   revokeSyncHostCapabilities?: () => void | Promise<void>;
   openPluginSecrets?: () => PluginSecretsLease;
+  openPluginServices?: () => PluginServicesLease;
 }
 
 function formatPluginError(error: unknown): string {
@@ -308,7 +310,9 @@ export abstract class Plugin extends Component {
   #revokeSyncHostCapabilities: (() => void | Promise<void>) | null = null;
   #openPluginSecrets?: () => PluginSecretsLease;
   #pluginSecrets?: PluginSecretsLease;
-  #acceptsSecrets = false;
+  #acceptsHostCalls = false;
+  #openPluginServices?: () => PluginServicesLease;
+  #pluginServices?: PluginServicesLease;
 
   constructor(
     readonly app: App,
@@ -339,6 +343,7 @@ export abstract class Plugin extends Component {
    */
   configureRuntime(options: PluginRuntimeOptions = {}): void {
     this.#runtimeConfigured = true;
+    this.#openPluginServices = options.openPluginServices;
     if (options.basePath !== undefined) {
       this.basePath = options.basePath;
     }
@@ -385,7 +390,7 @@ export abstract class Plugin extends Component {
     if (this.enabled) return;
 
     this.#runtimeState = "enabling";
-    this.#acceptsSecrets = true;
+    this.#acceptsHostCalls = true;
     this.#failureMessage = null;
 
     try {
@@ -404,7 +409,10 @@ export abstract class Plugin extends Component {
     } catch (error) {
       this.#runtimeState = "failed";
       try {
-        await this.closePluginSecrets();
+        await Promise.allSettled([
+          this.closePluginSecrets(),
+          this.closePluginServices(),
+        ]);
       } catch {
         // Keep the original activation error after revoking the renderer lease.
       }
@@ -490,7 +498,7 @@ export abstract class Plugin extends Component {
   get secrets(): PluginSecrets {
     if (
       !this.#openPluginSecrets ||
-      !this.#acceptsSecrets ||
+      !this.#acceptsHostCalls ||
       (this.state !== "enabling" && this.state !== "enabled")
     ) {
       throw new Error("Plugin secret storage is unavailable");
@@ -498,21 +506,43 @@ export abstract class Plugin extends Component {
     return (this.#pluginSecrets ??= this.#openPluginSecrets()).secrets;
   }
 
+  /** Host-admitted native services for this plugin activation. */
+  get services(): PluginServices {
+    if (
+      !this.#openPluginServices ||
+      !this.#acceptsHostCalls ||
+      (this.state !== "enabling" && this.state !== "enabled")
+    ) {
+      throw new Error("Plugin native services are unavailable");
+    }
+    return (this.#pluginServices ??= this.#openPluginServices()).services;
+  }
+
+  private closePluginServices(): void | Promise<void> {
+    const lease = this.#pluginServices;
+    this.#pluginServices = undefined;
+    return lease?.close();
+  }
+
   private closePluginSecrets(): void | Promise<void> {
-    this.#acceptsSecrets = false;
+    this.#acceptsHostCalls = false;
     const lease = this.#pluginSecrets;
     this.#pluginSecrets = undefined;
     return lease?.close();
   }
 
   override unload(): void {
-    void Promise.resolve(this.closePluginSecrets()).catch(() => undefined);
+    void Promise.allSettled([
+      this.closePluginSecrets(),
+      this.closePluginServices(),
+    ]);
     super.unload();
   }
 
   protected override async unloadAsync(): Promise<void> {
     const results = await Promise.allSettled([
       Promise.resolve(this.closePluginSecrets()),
+      Promise.resolve(this.closePluginServices()),
       super.unloadAsync(),
     ]);
     for (const result of results)
@@ -605,7 +635,10 @@ export abstract class Plugin extends Component {
     this.#runtimeState = "disabling";
     if (!this.loaded) {
       try {
-        await this.closePluginSecrets();
+        await Promise.allSettled([
+          this.closePluginSecrets(),
+          this.closePluginServices(),
+        ]);
         await this.app.metadataCache?.disableNativeContributions?.(this.id);
         await this.#revokeSyncHostCapabilities?.();
       } finally {

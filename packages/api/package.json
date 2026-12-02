@@ -112,6 +112,12 @@
       ],
       "background-jobs": [
         "dist/background-jobs.d.ts"
+      ],
+      "plugin-services": [
+        "dist/plugin-services.d.ts"
+      ],
+      "native-plugin-services": [
+        "dist/native-plugin-services.d.ts"
       ]
     }
   },
@@ -316,6 +322,16 @@
       "types": "./dist/background-jobs.d.ts",
       "import": "./dist/background-jobs.js",
       "default": "./dist/background-jobs.js"
+    },
+    "./plugin-services": {
+      "types": "./dist/plugin-services.d.ts",
+      "import": "./dist/plugin-services.js",
+      "default": "./dist/plugin-services.js"
+    },
+    "./native-plugin-services": {
+      "types": "./dist/native-plugin-services.d.ts",
+      "import": "./dist/native-plugin-services.js",
+      "default": "./dist/native-plugin-services.js"
     }
   },
   "devDependencies": {

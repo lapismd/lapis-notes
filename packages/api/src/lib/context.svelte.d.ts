@@ -81,6 +81,7 @@ export type AppStateProperties = {
     createCommunityPluginDependencyResolver?: PluginDependencyResolverFactory;
     pluginAssetServer?: PluginAssetServer;
     pluginSecretsHost?: import("./plugin-secrets").PluginSecretsHost;
+    pluginServicesHost?: import("./plugin-services").PluginServicesHost;
     pluginDistributionOptions?: AppPluginDistributionOptions;
     /** Host restrictions apply to discovery, installation and external loading. */
     unavailablePlugins?: DefaultPluginDistributionManagerOptions["unavailablePlugins"];
