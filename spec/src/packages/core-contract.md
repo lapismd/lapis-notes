@@ -1,7 +1,8 @@
 # Packages / Host and plugin integration
 
 API exports the async plugin secrets facade and its host adapter under
-LN-PLUG-144. App Profile forwards the optional host port into the App session.
+LN-PLUG-144. LN-PLUG-149 permits optional declared capabilities without weakening
+required admission. App Profile forwards the optional host port into the App session.
 Plugin service consumer qualification retains the signed registry fixture and
 its audited, immutable Plugins dependency graph before hosted acceptance.
 
