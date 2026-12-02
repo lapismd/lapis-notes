@@ -4,6 +4,8 @@ LN-CAT-124 requires the checked-out Plugins retirement audit before fixture
 installation or builds. CI selects the post-removal immutable source and its
 explicit native runner inside the already provisioned container. Missing or
 rejecting source checks remain fatal; production release gates are unchanged.
+The pinned fixture source includes patched cross-spawn/ws dependency ranges; its
+normal audit remains blocking before signing the ephemeral fixture.
 
 LN-PKG-200's independent Core fact verifier runs through
 `check:dependency-intake` before ordinary checks and as a canonical functional

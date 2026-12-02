@@ -2,6 +2,8 @@
 
 API exports the async plugin secrets facade and its host adapter under
 LN-PLUG-144. App Profile forwards the optional host port into the App session.
+Plugin service consumer qualification retains the signed registry fixture and
+its audited, immutable Plugins dependency graph before hosted acceptance.
 
 The prepared partial release is UI `0.2.2` → API `0.6.7` → Workspace `0.4.7`
 for the admitted Core `^0.13.4` intake. API's UI peer floor becomes `^0.2.2`;
