@@ -531,6 +531,19 @@ export const pluginHostModuleRegistry = {
     "specifier": "@lapis-notes/api/native-history-index",
     "version": "0.6.20"
   },
+  "@lapis-notes/api/native-plugin-services": {
+    "entry": "@lapis-notes/api/native-plugin-services",
+    "moduleId": "lapis-notes-api-native-plugin-services",
+    "packageName": "@lapis-notes/api",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapis-notes/api/native-plugin-services",
+    "version": "0.6.20"
+  },
   "@lapis-notes/api/native-sync": {
     "entry": "@lapis-notes/api/native-sync",
     "moduleId": "lapis-notes-api-native-sync",
@@ -633,6 +646,19 @@ export const pluginHostModuleRegistry = {
     "public": true,
     "source": "package-json-export",
     "specifier": "@lapis-notes/api/plugin-host-modules",
+    "version": "0.6.20"
+  },
+  "@lapis-notes/api/plugin-services": {
+    "entry": "@lapis-notes/api/plugin-services",
+    "moduleId": "lapis-notes-api-plugin-services",
+    "packageName": "@lapis-notes/api",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapis-notes/api/plugin-services",
     "version": "0.6.20"
   },
   "@lapis-notes/api/registry/schema": {

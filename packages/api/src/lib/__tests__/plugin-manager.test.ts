@@ -725,6 +725,149 @@ function getPluginStyle(pluginId: string): HTMLStyleElement | undefined {
 }
 
 describe("PluginManager", () => {
+  it("admits native services only for declared, trusted activations and revokes retained calls", async () => {
+    const close = vi.fn();
+    const call = vi.fn(async () => ({ configured: true }));
+    const open = vi.fn(async () => ({ services: { call }, close }));
+    const { app } = createTestApp({
+      pluginServicesHost: { allows: (id) => id !== "unapproved", open },
+    });
+    const plugin = (id: string, declared = true) =>
+      class ServicePlugin extends Plugin {
+        constructor(app: App) {
+          super(app, {
+            id,
+            name: id,
+            version: "1.0.0",
+            minAppVersion: "0.0.0",
+            requiredCapabilities: declared ? ["plugin:services"] : [],
+          });
+        }
+        onload() {}
+      };
+    app.plugins.registerCorePlugins([
+      plugin("approved"),
+      plugin("unapproved"),
+      plugin("undeclared", false),
+    ]);
+    const approved = app.plugins.plugins.get("approved")!;
+    expect(() => approved.services).toThrow("unavailable");
+    await app.plugins.loadPlugins();
+    for (const id of ["unapproved", "undeclared"])
+      expect(() => app.plugins.plugins.get(id)!.services).toThrow(
+        "unavailable",
+      );
+    const retained = approved.services;
+    await expect(
+      retained.call({
+        service: "beancount",
+        version: 1,
+        operation: "snapshot",
+        input: null,
+      }),
+    ).resolves.toEqual({ configured: true });
+    expect(open).toHaveBeenCalledExactlyOnceWith("approved");
+    await app.plugins.disablePlugin("approved");
+    await expect(
+      retained.call({
+        service: "beancount",
+        version: 1,
+        operation: "snapshot",
+        input: null,
+      }),
+    ).rejects.toThrow("closed");
+    expect(close).toHaveBeenCalledTimes(1);
+  });
+
+  it("fences native service replies when workspace trust is revoked", async () => {
+    let app!: App;
+    const call = vi.fn(async () => {
+      await app.workspaceTrust.revoke();
+      return { done: true };
+    });
+    ({ app } = createTestApp({
+      pluginServicesHost: {
+        allows: () => true,
+        open: async () => ({ services: { call }, close() {} }),
+      },
+    }));
+    class ServicePlugin extends Plugin {
+      constructor(app: App) {
+        super(app, {
+          id: "service-trust",
+          name: "Service",
+          version: "1.0.0",
+          minAppVersion: "0.0.0",
+          requiredCapabilities: ["plugin:services"],
+        });
+      }
+      onload() {}
+    }
+    app.plugins.registerCorePlugins([ServicePlugin]);
+    await app.plugins.loadPlugins();
+    const retained = app.plugins.plugins.get("service-trust")!.services;
+    await expect(
+      retained.call({
+        service: "beancount",
+        version: 1,
+        operation: "sync",
+        input: null,
+      }),
+    ).rejects.toThrow("closed");
+    await expect(
+      retained.call({
+        service: "beancount",
+        version: 1,
+        operation: "sync",
+        input: null,
+      }),
+    ).rejects.toThrow("closed");
+    expect(call).toHaveBeenCalledTimes(1);
+  });
+
+  it("revokes the service facade when plugin activation fails after a native call", async () => {
+    const close = vi.fn();
+    let retained: Plugin["services"] | undefined;
+    const { app } = createTestApp({
+      pluginServicesHost: {
+        allows: () => true,
+        open: async () => ({ services: { call: async () => null }, close }),
+      },
+    });
+    class ServicePlugin extends Plugin {
+      constructor(app: App) {
+        super(app, {
+          id: "service-fails",
+          name: "Service",
+          version: "1.0.0",
+          minAppVersion: "0.0.0",
+          requiredCapabilities: ["plugin:services"],
+        });
+      }
+      async onload() {
+        retained = this.services;
+        await retained.call({
+          service: "beancount",
+          version: 1,
+          operation: "snapshot",
+          input: null,
+        });
+        throw Error("Fixture activation failed");
+      }
+    }
+    app.plugins.registerCorePlugins([ServicePlugin]);
+    await app.plugins.loadPlugins();
+    expect(close).toHaveBeenCalledTimes(1);
+    await expect(
+      retained!.call({
+        service: "beancount",
+        version: 1,
+        operation: "snapshot",
+        input: null,
+      }),
+    ).rejects.toThrow("closed");
+  });
+
   it("admits approved plugin secrets only during that plugin's activation", async () => {
     const close = vi.fn();
     const open = vi.fn(async () => ({

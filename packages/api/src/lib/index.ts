@@ -19,6 +19,19 @@ export type {
 } from "./native-background-indexing";
 export * from "./plugin";
 export * from "./plugin-capability-facade";
+export type {
+  PluginServices,
+  PluginServicesHost,
+  PluginServicesLease,
+  PluginServiceCall,
+  PluginServiceValue,
+  PluginServiceOptions,
+} from "./plugin-services";
+export {
+  createNativePluginServicesHost,
+  type PluginServiceCommand,
+  type PluginServiceReply,
+} from "./native-plugin-services";
 export {
   createNativePluginSecretsHost,
   type PluginCredentialCommand,
@@ -121,4 +134,10 @@ export * from "./compat";
 export * from "./tasks";
 
 export { manageSkills } from "./skill-management";
-export type { AgentSkillContribution, PackagedSkill, SkillAction, SkillManagementHost, SkillManagementResult } from "./skill-management";
+export type {
+  AgentSkillContribution,
+  PackagedSkill,
+  SkillAction,
+  SkillManagementHost,
+  SkillManagementResult,
+} from "./skill-management";

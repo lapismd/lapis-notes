@@ -223,3 +223,5 @@ The public API build/vite entry MUST expose rendererHostModulePlugin for plugin/
 The optional public background-jobs API follows LN-PLUG-141 through LN-PLUG-143.
 Both App source and its public handwritten declaration expose the admitted port
 and passive session; built-package contract checks verify this export boundary.
+
+LN-PLUG-147/148 define the optional, explicitly admitted native service port. Hosts own execution and custody; App Profile forwards the port without a renderer scheduler.

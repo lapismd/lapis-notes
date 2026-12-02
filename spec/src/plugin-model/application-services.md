@@ -291,3 +291,11 @@ registers it against its explicitly owned workspace settings controller.
 ## LN-PLUG-146 — Write-only job credentials
 
 **Requirement.** Shared job controls MUST accept write-only credential replacement/removal and display native configured or unavailable status. Stored values MUST NOT enter snapshots, handoffs or plugin configuration. Controls MUST clear submitted values and retain visible errors without retry. Native hosts MUST retain installation, vault, plugin and job custody across client detach.
+
+## LN-PLUG-147 — Scoped native service calls
+
+**Requirement.** An active, trusted plugin explicitly admitted for `plugin:services` MAY call versioned native services through `Plugin.services`. The host MUST bind the lease to the installation, vault and registered plugin identity, and admit each service operation independently. Requests and replies MUST be bounded JSON data without renderer filesystem, network, credential or module authority.
+
+## LN-PLUG-148 — Native service observer lifetime
+
+**Requirement.** Disablement, unload, failed activation and host detach MUST fence retained service facades and late replies. Cancellation MUST terminate renderer waiting without claiming accepted native work was undone. Calls MUST NOT retry, replay or fall back to renderer IO. Missing native support MUST remain explicit.

@@ -1,5 +1,7 @@
 # Markdown Plugin / Integration contracts
 
+LN-PLUG-147/148 also fence optional native-service facades on trust loss and plugin retirement; native hosts retain execution and credential custody.
+
 Plugin credential access follows LN-PLUG-144. Markdown registrations and
 workspace ownership do not grant native secret scopes.
 

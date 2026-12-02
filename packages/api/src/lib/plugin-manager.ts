@@ -1,3 +1,4 @@
+import { bindPluginServices, type PluginServicesHost } from "./plugin-services";
 import { readPluginEntrySources } from "./plugin-entry-sources";
 import { installManifestDiscovery } from "./plugin-manifest-discovery";
 import { bindPluginSecrets, type PluginSecretsHost } from "./plugin-secrets";
@@ -163,6 +164,7 @@ export interface CommunityPluginExecutionHost {
 
 export interface PluginManagerOptions {
   pluginSecretsHost?: PluginSecretsHost;
+  pluginServicesHost?: PluginServicesHost;
   unavailablePlugins?: PluginHostRestrictions;
   communityPluginHost?: CommunityPluginExecutionHost;
   createCommunityPluginDependencyResolver?: PluginDependencyResolverFactory;
@@ -799,6 +801,7 @@ export class PluginManager extends EventDispatcher<PluginEvents> {
   #createSyncHostCapabilities?: PluginManagerOptions["createSyncHostCapabilities"];
   #revokeSyncHostCapabilities?: PluginManagerOptions["revokeSyncHostCapabilities"];
   #pluginSecretsHost?: PluginSecretsHost;
+  #pluginServicesHost?: PluginServicesHost;
 
   constructor(
     readonly app: App,
@@ -816,6 +819,7 @@ export class PluginManager extends EventDispatcher<PluginEvents> {
     this.#createSyncHostCapabilities = options.createSyncHostCapabilities;
     this.#revokeSyncHostCapabilities = options.revokeSyncHostCapabilities;
     this.#pluginSecretsHost = options.pluginSecretsHost;
+    this.#pluginServicesHost = options.pluginServicesHost;
     const commonJsHost =
       options.communityPluginHost ??
       new RendererCommunityPluginExecutionHost(adapter, dependencyResolver);
@@ -1262,7 +1266,10 @@ export class PluginManager extends EventDispatcher<PluginEvents> {
       async (span) => {
         span.setAttribute("plugins.path", this.pluginsPath);
         await this.app.workspaceTrust.ready();
-        await this.app.backgroundJobs?.initialize({ trusted: this.app.workspaceTrust.trusted, safeMode: this.app.safeMode.active });
+        await this.app.backgroundJobs?.initialize({
+          trusted: this.app.workspaceTrust.trusted,
+          safeMode: this.app.safeMode.active,
+        });
         this.#loaded = false;
         const communityPluginsEnabled = options.communityPlugins !== "disabled";
         const optionalCorePluginsEnabled =
@@ -2087,8 +2094,17 @@ export class PluginManager extends EventDispatcher<PluginEvents> {
               (capability): capability is HostedPluginCapability =>
                 typeof capability === "string",
             )
-    ).filter((capability) => capability !== "plugin:secrets");
+    ).filter(
+      (capability) =>
+        capability !== "plugin:secrets" && capability !== "plugin:services",
+    );
     const pluginId = plugin.manifest.id;
+    const servicesHost = this.#pluginServicesHost;
+    const allowServices = () =>
+      this.app.workspaceTrust.trusted &&
+      servicesHost?.allows(pluginId) === true;
+    if (this.servicesRequested(plugin.manifest) && allowServices())
+      grantedCapabilities.push("plugin:services");
     const secretsHost = this.#pluginSecretsHost;
     const allowSecrets = () =>
       this.app.workspaceTrust.trusted && secretsHost?.allows(pluginId) === true;
@@ -2130,6 +2146,14 @@ export class PluginManager extends EventDispatcher<PluginEvents> {
               ?.requestedCapabilities ?? [])
           : [],
       grantedCapabilities,
+      openPluginServices:
+        servicesHost && grantedCapabilities.includes("plugin:services")
+          ? () =>
+              bindPluginServices(
+                { allows: allowServices, open: (id) => servicesHost.open(id) },
+                pluginId,
+              )
+          : undefined,
       openPluginSecrets:
         secretsHost && grantedCapabilities.includes("plugin:secrets")
           ? () =>
@@ -2858,6 +2882,7 @@ export class PluginManager extends EventDispatcher<PluginEvents> {
     const validCapabilities = new Set<HostedPluginCapability>([
       ...HOSTED_PLUGIN_CAPABILITIES,
       "plugin:secrets",
+      "plugin:services",
     ]);
     return [
       ...new Set([
@@ -2874,10 +2899,17 @@ export class PluginManager extends EventDispatcher<PluginEvents> {
     const validCapabilities = new Set<HostedPluginCapability>([
       ...HOSTED_PLUGIN_CAPABILITIES,
       "plugin:secrets",
+      "plugin:services",
     ]);
     return normalizeStringArray(manifest.requiredCapabilities).filter(
       (capability) =>
         !validCapabilities.has(capability as HostedPluginCapability),
+    );
+  }
+
+  private servicesRequested(manifest: PluginManifest): boolean {
+    return normalizeStringArray(manifest.requiredCapabilities).includes(
+      "plugin:services",
     );
   }
 
@@ -2905,6 +2937,11 @@ export class PluginManager extends EventDispatcher<PluginEvents> {
     ) {
       granted.push("plugin:secrets");
     }
+    if (
+      this.servicesRequested(manifest) &&
+      this.#pluginServicesHost?.allows(manifest.id)
+    )
+      granted.push("plugin:services");
     return granted;
   }
 
