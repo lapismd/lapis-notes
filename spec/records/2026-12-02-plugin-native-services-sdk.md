@@ -24,6 +24,9 @@ Logs remain in `.local/plugin-services-before.log`,
 `.local/plugin-services-qualified.log` and
 `.local/plugin-services-spec-qualified.log`. Earlier failed specification
 attempts are retained. The host module inventory is regenerated from package
-exports, not edited by hand. Wider Notes/App Profile and consumer qualification
-continue independently of this API source proof. No bank service is registered
+exports, not edited by hand. The wider Omarchy run passes root build, check, test, spec, all 247 collected
+Storybook tests, static Storybook build and six consumer qualification packs.
+Hosted registry-fixture audit initially failed on the pinned Plugins dependency
+graph. Plugins PR #180 repairs that graph, and the workflow advances its exact
+fixture pin while preserving the audit gate. No bank service is registered
 or automatically enabled by this SDK change.
