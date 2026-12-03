@@ -67,6 +67,7 @@
     history.syncScope();
   });
   let previous = "";
+  let previousScope: string | undefined;
   $effect(() => {
     const snapshot = controller.snapshot;
     if (!snapshot) return;
@@ -77,11 +78,12 @@
           snapshot.agents.find(
             (agent) => agent.id === controller.session?.agent,
           )?.id || snapshot.agents[0]?.id || "";
+      }
+      const scope = controller.session?.scope ?? initialScope ?? "";
+      if (previous !== port.selected || previousScope !== scope) {
         previous = port.selected;
-        onSelection?.(
-          port.selected,
-          controller.session?.scope ?? initialScope ?? "",
-        );
+        previousScope = scope;
+        onSelection?.(port.selected, scope);
       }
     });
   });

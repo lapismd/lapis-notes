@@ -250,7 +250,7 @@ retry and native captured-state actions remain within App operation admission.
 
 Native participant hosts follow [LN-CORE-048](../architecture/rust-participants.md#ln-core-048): adapt declared logical profiles and retained receipts into the existing complete Agent screen. Native publication remains the only writer; passive view lifetime never owns accepted work.
 
-Native chat layout capture preserves saved conversation/scope before mount;
+Native chat follows [LN-PKG-202](../packages/core-contract.md#ln-pkg-202): passive snapshots leave pending layout saves untouched, while conversation and scope changes remain observable. Native chat layout capture preserves saved conversation/scope before mount;
 only an observed new draft clears the saved conversation. This retains existing
 view state through native metadata/History/Tasks boot without creating a writer
 or resubmitting accepted work. The pre-mount regression reproduces0/1 and passes
