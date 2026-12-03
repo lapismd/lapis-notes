@@ -1,13 +1,32 @@
 import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 
 export default defineConfig({
   plugins: [svelte()],
-  ssr: {
-    noExternal: true,
-  },
+  ssr: { noExternal: true },
   test: {
-    environment: "node",
-    include: ["src/**/*.test.ts"],
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "unit",
+          environment: "node",
+          include: ["src/**/*.test.ts"],
+          exclude: [
+            ...configDefaults.exclude,
+            "src/native-chat/selection-persistence.test.ts",
+          ],
+        },
+      },
+      {
+        extends: true,
+        resolve: { conditions: ["browser"] },
+        test: {
+          name: "components",
+          environment: "jsdom",
+          include: ["src/native-chat/selection-persistence.test.ts"],
+        },
+      },
+    ],
   },
 });

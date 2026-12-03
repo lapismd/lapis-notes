@@ -228,3 +228,9 @@ Both App source and its public handwritten declaration expose the admitted port
 and passive session; built-package contract checks verify this export boundary.
 
 LN-PLUG-147/148 define the optional, explicitly admitted native service port. Hosts own execution and custody; App Profile forwards the port without a renderer scheduler.
+
+## LN-PKG-202 — Native chat layout selection
+
+<a id="ln-pkg-202"></a>
+
+**Requirement.** The native Chat profile MUST notify workspace layout persistence only when its selected conversation or scope changes. Passive snapshot and agent-catalogue refreshes, including an empty catalogue, MUST NOT defer a pending layout save. Scope changes within the same conversation MUST remain observable with a selected agent.

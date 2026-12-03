@@ -1,5 +1,7 @@
 # Web Host / Application presentation
 
+Native chat follows [LN-PKG-202](../packages/core-contract.md#ln-pkg-202): empty agent catalogues and passive snapshots MUST NOT defer layout saves; actual conversation and scope changes remain observable. Registry host adoption is qualified separately.
+
 The production Web workspace follows persisted mobile preferences under LN-WS-105 without a display-mode override. Built-app browser acceptance covers immediate Always/Never switching, Auto in both resize directions and compact Settings dismissal; production deployment remains a separate action.
 
 Delivered plugin URL navigation reveals the selected page above owning Settings
