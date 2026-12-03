@@ -511,6 +511,7 @@ async function seedCommunityPlugin(
     isDesktopOnly: boolean;
     supportedRuntimes: string[];
     requiredCapabilities: HostedPluginCapability[];
+    optionalCapabilities: HostedPluginCapability[];
     requiredNativeServices: string[];
     lapis: LapisExtensionManifest | Record<string, unknown>;
   }> = {},
@@ -530,6 +531,7 @@ async function seedCommunityPlugin(
         isDesktopOnly: manifest.isDesktopOnly ?? false,
         supportedRuntimes: manifest.supportedRuntimes,
         requiredCapabilities: manifest.requiredCapabilities,
+        optionalCapabilities: manifest.optionalCapabilities,
         requiredNativeServices: manifest.requiredNativeServices,
         lapis: manifest.lapis,
       },
@@ -553,6 +555,7 @@ async function seedCommunityPluginFiles(
     isDesktopOnly: boolean;
     supportedRuntimes: string[];
     requiredCapabilities: HostedPluginCapability[];
+    optionalCapabilities: HostedPluginCapability[];
     lapis: LapisExtensionManifest | Record<string, unknown>;
   }> = {},
 ) {
@@ -571,6 +574,7 @@ async function seedCommunityPluginFiles(
         isDesktopOnly: manifest.isDesktopOnly ?? false,
         supportedRuntimes: manifest.supportedRuntimes,
         requiredCapabilities: manifest.requiredCapabilities,
+        optionalCapabilities: manifest.optionalCapabilities,
         lapis: manifest.lapis,
       },
       null,
@@ -725,6 +729,105 @@ function getPluginStyle(pluginId: string): HTMLStyleElement | undefined {
 }
 
 describe("PluginManager", () => {
+  it.each(["absent", "unapproved", "approved"])(
+    "loads local features with optional native capabilities (%s)",
+    async (approval) => {
+      const call = vi.fn(async () => ({ configured: true }));
+      const open = vi.fn(async () => ({ services: { call }, close: vi.fn() }));
+      const { app } = createTestApp({
+        communityPluginHost: {
+          id: "web",
+          async evaluate({ manifest }) {
+            return class extends Plugin {
+              constructor(app: App) {
+                super(app, manifest);
+              }
+              onload() {
+                this.addCommand({
+                  id: "ledger",
+                  name: "Local ledger",
+                  callback() {},
+                });
+              }
+            };
+          },
+        },
+        ...(approval === "absent"
+          ? {}
+          : {
+              pluginServicesHost: {
+                allows: () => approval === "approved",
+                open,
+              },
+            }),
+      });
+      await app.vault.load();
+      await seedCommunityPlugin(app, "optional-bank", "module.exports = {};", {
+        optionalCapabilities: ["plugin:services", "plugin:secrets"],
+      });
+      const plugin = await app.plugins.loadPlugin(
+        "/.lapis/plugins/optional-bank",
+      );
+      expect(plugin).not.toBeNull();
+      await app.plugins.enablePlugin("optional-bank");
+      expect(app.commands.commands["optional-bank:ledger"]).toBeDefined();
+      if (approval === "approved") {
+        await expect(
+          plugin!.services.call({
+            service: "beancount",
+            version: 1,
+            operation: "credential.status",
+            input: null,
+          }),
+        ).resolves.toEqual({ configured: true });
+        expect(open).toHaveBeenCalledExactlyOnceWith("optional-bank");
+      } else {
+        expect(() => plugin!.services).toThrow("unavailable");
+        expect(open).not.toHaveBeenCalled();
+      }
+      await app.plugins.unloadPlugin("optional-bank");
+    },
+  );
+
+  it("rejects unknown optional native capabilities before module evaluation", async () => {
+    const evaluate = vi.fn();
+    const { app } = createTestApp({
+      communityPluginHost: { id: "web", evaluate },
+    });
+    await app.vault.load();
+    await seedCommunityPlugin(app, "unknown-optional", "module.exports = {};", {
+      optionalCapabilities: ["plugin:typo" as HostedPluginCapability],
+    });
+    expect(
+      await app.plugins.loadPlugin("/.lapis/plugins/unknown-optional"),
+    ).toBeNull();
+    expect(evaluate).not.toHaveBeenCalled();
+    expect(
+      app.plugins.getCommunityPluginDiagnostics("unknown-optional")
+        ?.lastFailureMessage,
+    ).toContain("unknown optional capabilities");
+  });
+
+  it("keeps required native capabilities blocking without host approval", async () => {
+    const evaluate = vi.fn();
+    const { app } = createTestApp({
+      communityPluginHost: { id: "web", evaluate },
+    });
+    await app.vault.load();
+    await seedCommunityPlugin(app, "required-bank", "module.exports = {};", {
+      requiredCapabilities: ["plugin:services"],
+      optionalCapabilities: ["plugin:secrets"],
+    });
+    expect(
+      await app.plugins.loadPlugin("/.lapis/plugins/required-bank"),
+    ).toBeNull();
+    expect(evaluate).not.toHaveBeenCalled();
+    expect(
+      app.plugins.getCommunityPluginDiagnostics("required-bank")
+        ?.lastFailureMessage,
+    ).toContain("requires unavailable capabilities");
+  });
+
   it("admits native services only for declared, trusted activations and revokes retained calls", async () => {
     const close = vi.fn();
     const call = vi.fn(async () => ({ configured: true }));

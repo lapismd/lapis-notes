@@ -2090,7 +2090,10 @@ export class PluginManager extends EventDispatcher<PluginEvents> {
         : options.source === "system"
           ? (this.#lapisExtensionIndex.get(plugin.manifest.id)
               ?.grantedCapabilities ?? [])
-          : (plugin.manifest.requiredCapabilities ?? []).filter(
+          : [
+              ...(plugin.manifest.requiredCapabilities ?? []),
+              ...(plugin.manifest.optionalCapabilities ?? []),
+            ].filter(
               (capability): capability is HostedPluginCapability =>
                 typeof capability === "string",
             )
@@ -2802,11 +2805,20 @@ export class PluginManager extends EventDispatcher<PluginEvents> {
         );
       }
 
+      const invalidOptional = this.getInvalidRequiredCapabilities(
+        manifest,
+        true,
+      );
+      if (invalidOptional.length)
+        throw new Error(
+          `Plugin ${manifest.id} declares unknown optional capabilities: ${invalidOptional.join(", ")}`,
+        );
       const grantedCapabilities = new Set(
         this.getGrantedCapabilities(manifest),
       );
       const missingCapabilities = this.getRequestedCapabilities(
         manifest,
+        false,
       ).filter((capability) => !grantedCapabilities.has(capability));
       if (missingCapabilities.length) {
         throw new Error(
@@ -2878,6 +2890,7 @@ export class PluginManager extends EventDispatcher<PluginEvents> {
 
   private getRequestedCapabilities(
     manifest: PluginManifest,
+    includeOptional = true,
   ): HostedPluginCapability[] {
     const validCapabilities = new Set<HostedPluginCapability>([
       ...HOSTED_PLUGIN_CAPABILITIES,
@@ -2886,37 +2899,48 @@ export class PluginManager extends EventDispatcher<PluginEvents> {
     ]);
     return [
       ...new Set([
-        ...normalizeStringArray(manifest.requiredCapabilities).filter(
-          (capability): capability is HostedPluginCapability =>
-            validCapabilities.has(capability as HostedPluginCapability),
+        ...[
+          ...normalizeStringArray(manifest.requiredCapabilities),
+          ...(includeOptional
+            ? normalizeStringArray(manifest.optionalCapabilities)
+            : []),
+        ].filter((capability): capability is HostedPluginCapability =>
+          validCapabilities.has(capability as HostedPluginCapability),
         ),
         ...permissionsToCapabilities(manifest.lapis?.permissions),
       ]),
     ];
   }
 
-  private getInvalidRequiredCapabilities(manifest: PluginManifest): string[] {
+  private getInvalidRequiredCapabilities(
+    manifest: PluginManifest,
+    optional = false,
+  ): string[] {
     const validCapabilities = new Set<HostedPluginCapability>([
       ...HOSTED_PLUGIN_CAPABILITIES,
       "plugin:secrets",
       "plugin:services",
     ]);
-    return normalizeStringArray(manifest.requiredCapabilities).filter(
+    return normalizeStringArray(
+      optional ? manifest.optionalCapabilities : manifest.requiredCapabilities,
+    ).filter(
       (capability) =>
         !validCapabilities.has(capability as HostedPluginCapability),
     );
   }
 
   private servicesRequested(manifest: PluginManifest): boolean {
-    return normalizeStringArray(manifest.requiredCapabilities).includes(
-      "plugin:services",
-    );
+    return [
+      ...normalizeStringArray(manifest.requiredCapabilities),
+      ...normalizeStringArray(manifest.optionalCapabilities),
+    ].includes("plugin:services");
   }
 
   private secretsRequested(manifest: PluginManifest): boolean {
-    return normalizeStringArray(manifest.requiredCapabilities).includes(
-      "plugin:secrets",
-    );
+    return [
+      ...normalizeStringArray(manifest.requiredCapabilities),
+      ...normalizeStringArray(manifest.optionalCapabilities),
+    ].includes("plugin:secrets");
   }
 
   private getGrantedCapabilities(

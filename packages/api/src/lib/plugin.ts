@@ -189,6 +189,14 @@ export interface PluginManifest {
    */
   requiredCapabilities?: HostedPluginCapability[];
 
+  /**
+   * Capabilities requested when the host approves them, without blocking local
+   * plugin features when unavailable. Declaration never grants authority.
+   *
+   * @public
+   */
+  optionalCapabilities?: HostedPluginCapability[];
+
   /** Native host services that must be available before module evaluation. */
   requiredNativeServices?: string[];
 

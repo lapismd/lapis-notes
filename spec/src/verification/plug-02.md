@@ -47,3 +47,4 @@
 | LN-PLUG-146 | [plugin-model](../plugin-model/application-services.md#ln-plug-146) | Implemented | [Published host closure](../../records/2026-11-29-background-network-host-closure.md): write-only controls, native scope and detach recovery, actual macOS custody/parent refusal, and stored-value snapshot/handoff rejection pass. |
 | LN-PLUG-147 | [plugin-model](../plugin-model/application-services.md#ln-plug-147) | In progress | Generic service facade and host adapter are being qualified before native host adoption. |
 | LN-PLUG-148 | [plugin-model](../plugin-model/application-services.md#ln-plug-148) | In progress | Lifecycle, cancellation and retained-facade regressions are being qualified. |
+| LN-PLUG-149 | [plugin-model](../plugin-model/application-services.md#ln-plug-149) | In progress | Optional native capability activation and required refusal are under source qualification. |

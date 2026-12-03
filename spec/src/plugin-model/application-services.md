@@ -299,3 +299,7 @@ registers it against its explicitly owned workspace settings controller.
 ## LN-PLUG-148 — Native service observer lifetime
 
 **Requirement.** Disablement, unload, failed activation and host detach MUST fence retained service facades and late replies. Cancellation MUST terminate renderer waiting without claiming accepted native work was undone. Calls MUST NOT retry, replay or fall back to renderer IO. Missing native support MUST remain explicit.
+
+## LN-PLUG-149 — Optional plugin capabilities
+
+**Requirement.** A manifest MAY declare `optionalCapabilities` independently of required capabilities. Missing optional grants MUST NOT prevent plugin activation or grant authority. Native services and secrets MUST still require declaration, trusted activation and explicit host approval; unavailable optional facades MUST fail explicitly. Required capability refusal MUST remain unchanged.
