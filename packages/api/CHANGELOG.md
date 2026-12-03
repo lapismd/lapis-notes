@@ -1,5 +1,17 @@
 # @lapis-notes/api
 
+## 0.6.22
+
+### Patch Changes
+
+- [#220](https://github.com/lapismd/lapis-notes/pull/220)
+  [`b7f0398`](https://github.com/lapismd/lapis-notes/commit/b7f039821cebcee468852509b4802aef4a006d3c)
+  Thanks [@stevejuma](https://github.com/stevejuma)! - Allow plugins to declare
+  optional capabilities so local features remain available without native bank
+  services. Optional declarations still require trusted host approval before
+  native service or secret access; required capability refusal and
+  activation-scoped revocation remain unchanged.
+
 ## 0.6.21
 
 ### Patch Changes

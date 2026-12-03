@@ -90,7 +90,7 @@ User-file watch and targeted app-configuration isolation is under source and con
 {
   "schemaVersion": 1,
   "packages": {
-    "@lapis-notes/api": "0.6.21",
+    "@lapis-notes/api": "0.6.22",
     "@lapis-notes/app-profile": "0.3.3",
     "@lapis-notes/file-explorer": "0.2.8",
     "@lapis-notes/language-service": "0.1.6",
