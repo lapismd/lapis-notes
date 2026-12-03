@@ -1,5 +1,7 @@
 # Search result and Problems provider boundaries
 
+Optional native capability declarations under LN-PLUG-149 do not create a Problems provider or grant diagnostic authority.
+
 The native operations port under
 [LN-PLUG-129](../../../plugin-model/application-services.md#ln-plug-129)
 returns service outcomes. It does not create diagnostic collections, recovery
