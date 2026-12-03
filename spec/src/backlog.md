@@ -14,8 +14,6 @@ original acceptance boundary. Historical receipts do not schedule current work.
 
 ## Outstanding topics
 
-- Publish and adopt the LN-PKG-202 App Profile patch in Server and qualify empty-agent Chat/History layout persistence across reload; source regression evidence does not qualify registry or host adoption.
-
 - Qualify and adopt the LN-PLUG-144 credential capability in Server and
   Desktop through the released API and App Profile exports.
 
