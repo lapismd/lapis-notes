@@ -1,5 +1,16 @@
 # @lapis-notes/app-profile
 
+## 0.3.4
+
+### Patch Changes
+
+- [#223](https://github.com/lapismd/lapis-notes/pull/223)
+  [`f5e513e`](https://github.com/lapismd/lapis-notes/commit/f5e513ebd3eecfd5f7306a6ad633454346d6c0d3)
+  Thanks [@stevejuma](https://github.com/stevejuma)! - Let native AI draft tabs
+  and conversation History persist when no agents are configured. Passive
+  snapshot refreshes no longer restart layout saving, and scope changes remain
+  observable independently of agent selection.
+
 ## 0.3.3
 
 ### Patch Changes
