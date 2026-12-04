@@ -44,6 +44,7 @@ worker.addEventListener(
             releaseEnvelope: payload.releaseEnvelope,
             releaseManifest: payload.releaseManifest,
             releaseManifestSha256: payload.releaseManifestSha256,
+            releaseEnvelopeBytes: payload.releaseEnvelopeBytes,
             files,
           },
         } satisfies PluginBundleWorkerResponse,
