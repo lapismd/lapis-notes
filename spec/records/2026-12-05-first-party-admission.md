@@ -30,3 +30,8 @@ became read-only and could not collect its result. The Mac reports less than
 was applied. Disposable dependencies created for this workspace were removed.
 Hosted frozen-install, full source and canonical lanes remain required before
 merge. No publication or installed-host adoption is claimed.
+
+Hosted governance initially reported two missing metadata mirror/order entries
+for the new coordinate chapter. The MDX mirror, sidebar order and Packages topic
+index now include it in SUMMARY order. The first hosted quality and unit lanes
+passed; all required final-head lanes remain required before merge.

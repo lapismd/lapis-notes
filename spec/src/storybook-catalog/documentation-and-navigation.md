@@ -3,6 +3,10 @@
 The specification catalog mirrors the hosted CORE verification page independently
 from the core service table; generated navigation follows SUMMARY order.
 
+The Registry dependency facts chapter has a metadata-only Specification mirror
+immediately after Canonical version preparation in SUMMARY and sidebar order.
+It renders the canonical coordinate table without adding an application story.
+
 The [Rust hosted delivery](../architecture/rust-hosted-delivery.md) chapter uses
 the generated metadata-only Specification mirror and SUMMARY/sidebar order.
 Its static-Web/health and explicit build/start contracts retain separate

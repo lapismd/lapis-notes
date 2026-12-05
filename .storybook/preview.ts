@@ -75,6 +75,7 @@ const preview: Preview = {
               "Editor APIs",
               "Releases and exports",
               "Canonical version preparation",
+              "Registry dependency facts",
               "Registry readiness",
               "Native service exports",
               "Vault and storage",
