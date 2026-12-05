@@ -101,7 +101,7 @@ and card-level update/uninstall actions before broader host acceptance resumes.
 
 <a id="ln-cat-108"></a>
 
-**Requirement.** Populated plugin-management stories MUST expose approximate download counts in Installed, Browse, Updates, and details. Browse interaction MUST select `Most downloaded`, assert descending 30-day order, and preserve the existing filter composition.
+**Requirement.** Populated plugin-management stories MUST expose approximate download counts in Installed, Browse, Updates, and details. The Plugin Details story MUST show a compact lifetime count beside the author. Browse interaction MUST select `Most downloaded`, assert descending 30-day order, and preserve the existing filter composition.
 
 Shared file-conflict presentation imports its retained action/setting icons
 through the public icon package. The existing eager dependency inventory includes

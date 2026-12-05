@@ -597,6 +597,11 @@ export const PluginDetails: Story = {
     await expect(
       canvas.getByRole("heading", { name: "About", exact: true }),
     ).toBeVisible();
+    const count = canvas.getByText("1.2M downloads", { exact: true });
+    await expect(count).toBeVisible();
+    await expect(
+      count.closest(".registry-plugin-detail__hero-meta"),
+    ).toContainElement(canvas.getByText("By Lapis Labs", { exact: true }));
     for (const heading of ["Author", "Related plugins"]) {
       await expect(
         Number(

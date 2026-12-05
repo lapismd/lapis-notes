@@ -246,6 +246,7 @@ Released 1 August 2026.
     through: "2026-08-28",
     periods: {
       lifetime: statsPeriod({
+        ai: 1_200_000,
         "lapis-source-editor": 12_300,
         "lapis-graph": 48_200,
         "revoked-plugin": 960,

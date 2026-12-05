@@ -99,6 +99,11 @@
   const selected = $derived(
     registry.catalogEntries.find((p) => p.id === selectedId) ?? null,
   );
+  const downloadCounts = $derived(
+    selected && registry.downloadStats
+      ? pluginDownloadCounts(registry.downloadStats, selected.id)
+      : null,
+  );
   const update = $derived(
     registry.updates.find((p) => p.id === selected?.id) ?? null,
   );
@@ -327,20 +332,16 @@
 </script>
 
 {#snippet downloadSummary()}
-  {@const counts =
-    selected && registry.downloadStats
-      ? pluginDownloadCounts(registry.downloadStats, selected.id)
-      : null}
-  {#if counts}
+  {#if downloadCounts && registry.downloadStats}
     <dl>
       <dt>Downloads (30d)</dt>
-      <dd>~{formatApproximateDownloadCount(counts.recent)}</dd>
+      <dd>~{formatApproximateDownloadCount(downloadCounts.recent)}</dd>
       <dt>Lifetime downloads</dt>
-      <dd>~{formatApproximateDownloadCount(counts.lifetime)}</dd>
+      <dd>~{formatApproximateDownloadCount(downloadCounts.lifetime)}</dd>
     </dl>
     <p>
       Tracked downloads since {new Date(
-        registry.downloadStats!.trackedSince + "T00:00:00Z",
+        registry.downloadStats.trackedSince + "T00:00:00Z",
       ).toLocaleDateString("en-US", {
         month: "short",
         day: "numeric",
@@ -556,7 +557,8 @@
                     />
                   {:else if selected && resolved}<PluginBrowserDetail
                       {resolved}
-                      downloadSummary={registry.downloadStats
+                      lifetimeDownloads={downloadCounts?.lifetime}
+                      downloadSummary={downloadCounts
                         ? downloadSummary
                         : undefined}
                       {related}

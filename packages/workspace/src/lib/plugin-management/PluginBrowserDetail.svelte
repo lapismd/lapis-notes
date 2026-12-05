@@ -11,6 +11,7 @@
   import BugIcon from "@lucide/svelte/icons/bug";
   import CheckCircleIcon from "@lucide/svelte/icons/circle-check";
   import CircleAlertIcon from "@lucide/svelte/icons/circle-alert";
+  import CloudDownloadIcon from "@lucide/svelte/icons/cloud-download";
   import DownloadIcon from "@lucide/svelte/icons/download";
   import Trash2Icon from "@lucide/svelte/icons/trash-2";
   import EllipsisIcon from "@lucide/svelte/icons/ellipsis";
@@ -26,6 +27,7 @@
     type RegistryMediaItem,
     type RegistryResolvedDetail,
   } from "./community-presentation/model-adapter";
+  import { formatApproximateDownloadCount } from "./plugin-download-stats";
   import CommunityChip from "./community-presentation/CommunityChip.svelte";
   import { registryFilterIcon } from "./community-presentation/registry-filter-icons.js";
   import RegistryMediaGallery from "./community-presentation/RegistryMediaGallery.svelte";
@@ -44,6 +46,7 @@
     currentVersion,
     overview,
     changelog,
+    lifetimeDownloads,
     downloadSummary,
     onInstall,
     onUninstall,
@@ -59,6 +62,7 @@
     currentVersion?: string;
     overview?: Snippet;
     changelog?: Snippet;
+    lifetimeDownloads?: number;
     downloadSummary?: Snippet;
     onInstall?: (request: RegistryInstallRequest) => void | Promise<void>;
     onUninstall?: () => void | Promise<void>;
@@ -317,6 +321,15 @@
           <h1>{detail.name}</h1>
           <div class="registry-plugin-detail__hero-meta">
             {@render authorLink()}
+            {#if lifetimeDownloads !== undefined}
+              <span
+                class="registry-plugin-detail__download-count"
+                title="Approximate tracked lifetime downloads"
+              >
+                <CloudDownloadIcon size={16} aria-hidden="true" />
+                <span>{formatApproximateDownloadCount(lifetimeDownloads)} {lifetimeDownloads === 1 ? "download" : "downloads"}</span>
+              </span>
+            {/if}
             {#each entry.platforms as platform}
               {@render filterChip("platform", platform)}
             {/each}
@@ -760,7 +773,7 @@
   }
 
   .registry-plugin-detail__hero.with-banner {
-    grid-template-columns: minmax(0, 1fr) minmax(22.5rem, 32.5rem);
+    grid-template-columns: minmax(0, 1fr) min(45%, 32.5rem);
     gap: 3rem;
   }
   .registry-plugin-detail__hero-copy {
@@ -820,7 +833,17 @@
   }
   .registry-plugin-detail__hero-meta {
     margin-top: 0.35rem;
+    column-gap: 1rem;
     color: var(--muted-foreground);
+  }
+  .registry-plugin-detail__download-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.25rem;
+    white-space: nowrap;
   }
   .registry-plugin-detail__author-link {
     display: inline-flex;
