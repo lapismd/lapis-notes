@@ -3,7 +3,28 @@
   "kind": "workspace-dependency-intake",
   "repository": "lapismd/lapis-notes",
   "slot": "framework-registry",
-  "dependencies": ["@lapismd/design-core"],
+  "dependencies": [
+    "@lapis-notes/bases",
+    "@lapis-notes/bookmarks",
+    "@lapis-notes/graph",
+    "@lapis-notes/history",
+    "@lapis-notes/markdown",
+    "@lapis-notes/markdown-lint",
+    "@lapis-notes/search",
+    "@lapis-notes/source-editor",
+    "@lapis-notes/spellcheck",
+    "@lapis-notes/wordcount",
+    "@lapismd/agent-ui",
+    "@lapismd/ai-host",
+    "@lapismd/design-core",
+    "@lapismd/jj-history",
+    "@lapismd/mira",
+    "@lapismd/mira-editor",
+    "@lapismd/mira-plugin-ai",
+    "@lapismd/mira-plugin-mermaid",
+    "@lapismd/spec-validator",
+    "@lapismd/storybook-addon-visual-delta"
+  ],
   "manifests": [
     "package.json",
     "packages/api/package.json",
@@ -20,7 +41,8 @@
     "spec/src/server-node-host/core-contract.md",
     "spec/src/ui-and-styling/core-contract.md",
     "spec/src/web-host/startup-and-plugins.md",
-    "spec/src/workspace-shell/catalog-acceptance.md"
+    "spec/src/workspace-shell/catalog-acceptance.md",
+    "spec/src/packages/registry-dependency-facts.md"
   ],
   "lockClosure": "registry-transitives"
 }

@@ -1,5 +1,10 @@
 # Specification Governance / Validation and CI
 
+The ordinary canonical dependency-intake check independently verifies complete
+active non-Deno first-party registry coverage. Every importer retains its own
+released lock identity; source-owned workspace links and retired Deno code are
+excluded from registry preparation without becoming writable through this policy.
+
 LN-CAT-124 requires the checked-out Plugins retirement audit before fixture
 installation or builds. CI selects the post-removal immutable source and its
 explicit native runner inside the already provisioned container. Missing or

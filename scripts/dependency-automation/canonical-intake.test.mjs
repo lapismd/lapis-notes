@@ -8,8 +8,9 @@ import YAML from "yaml";
 import {
   verifyCanonicalIntake,
   checkCanonicalIntake,
-  expectedPolicy as policy,
+  expectedPolicy,
   policyPath,
+  verifyCompleteRegistryCoverage,
 } from "./check-canonical-intake.mjs";
 import { runFunctionalCheckLanes, skipSpecification } from "./spec-policy.mjs";
 
@@ -17,9 +18,13 @@ const root = new URL("../../", import.meta.url);
 const frozen = JSON.parse(
   readFileSync(new URL("./fixtures/core0135.json", import.meta.url), "utf8"),
 );
+const policy = JSON.parse(frozen.files[policyPath]);
 const fixture = () => structuredClone(frozen.files);
 const verify = (files) =>
-  verifyCanonicalIntake({ read: (path) => files[path] });
+  verifyCanonicalIntake(
+    { read: (path) => files[path] },
+    JSON.parse(frozen.files[policyPath]),
+  );
 const edit = (files, path, fn) => {
   const value = JSON.parse(files[path]);
   fn(value);
@@ -47,7 +52,10 @@ test("frozen seven-area Core intake agrees without any writes or network", () =>
 });
 
 test("actual source independently agrees without pinning future patches", () => {
-  assert.equal(checkCanonicalIntake(fileURLToPath(root)).chapters, 7);
+  assert.equal(
+    checkCanonicalIntake(fileURLToPath(root)).chapters,
+    expectedPolicy.chapters.length,
+  );
 });
 
 for (const path of policy.chapters)
@@ -110,7 +118,7 @@ for (const [name, mutate, error] of [
         l.importers["."].devDependencies[core].version = "0.13.4";
         l.packages[`${core}@0.13.4`] = l.packages[`${core}@0.13.5`];
       }),
-    /multiple or missing/,
+    /stale or malformed facts/,
   ],
   [
     "missing integrity",
@@ -245,4 +253,19 @@ test("symlinked source is rejected before reading", () => {
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
+});
+
+test("new active first-party registry edges require a source-policy refresh", () => {
+  const read = (file) => readFileSync(new URL(file, root), "utf8");
+  verifyCompleteRegistryCoverage(read);
+  assert.throws(
+    () =>
+      verifyCompleteRegistryCoverage((file) => {
+        if (file !== "package.json") return read(file);
+        const manifest = JSON.parse(read(file));
+        manifest.devDependencies["@lapismd/new-package"] = "^1.0.0";
+        return JSON.stringify(manifest);
+      }),
+    /uncovered first-party registry edge/,
+  );
 });

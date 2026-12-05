@@ -12,7 +12,28 @@ export const expectedPolicy = {
   kind: "workspace-dependency-intake",
   repository: "lapismd/lapis-notes",
   slot: "framework-registry",
-  dependencies: ["@lapismd/design-core"],
+  dependencies: [
+    "@lapis-notes/bases",
+    "@lapis-notes/bookmarks",
+    "@lapis-notes/graph",
+    "@lapis-notes/history",
+    "@lapis-notes/markdown",
+    "@lapis-notes/markdown-lint",
+    "@lapis-notes/search",
+    "@lapis-notes/source-editor",
+    "@lapis-notes/spellcheck",
+    "@lapis-notes/wordcount",
+    "@lapismd/agent-ui",
+    "@lapismd/ai-host",
+    "@lapismd/design-core",
+    "@lapismd/jj-history",
+    "@lapismd/mira",
+    "@lapismd/mira-editor",
+    "@lapismd/mira-plugin-ai",
+    "@lapismd/mira-plugin-mermaid",
+    "@lapismd/spec-validator",
+    "@lapismd/storybook-addon-visual-delta",
+  ],
   manifests: [
     "package.json",
     "packages/api/package.json",
@@ -30,6 +51,7 @@ export const expectedPolicy = {
     "spec/src/ui-and-styling/core-contract.md",
     "spec/src/web-host/startup-and-plugins.md",
     "spec/src/workspace-shell/catalog-acceptance.md",
+    "spec/src/packages/registry-dependency-facts.md",
   ],
   lockClosure: "registry-transitives",
 };
@@ -44,9 +66,9 @@ const fail = (reason) => {
 };
 
 // Notes verifies its actual source data, without importing the shared writer.
-export function verifyCanonicalIntake({ read }) {
+export function verifyCanonicalIntake({ read }, expected = expectedPolicy) {
   const policy = JSON.parse(read(policyPath));
-  if (!isDeepStrictEqual(policy, expectedPolicy))
+  if (!isDeepStrictEqual(policy, expected))
     fail("source opt-in changed or unsupported");
   const lock = YAML.parse(read("pnpm-lock.yaml"));
   const workspace = YAML.parse(read("pnpm-workspace.yaml"));
@@ -62,6 +84,7 @@ export function verifyCanonicalIntake({ read }) {
       for (const name of policy.dependencies)
         if (
           entry[type]?.[name] &&
+          !String(entry[type][name].version).startsWith("link:") &&
           !policy.manifests.includes(
             importer === "." ? "package.json" : `${importer}/package.json`,
           )
@@ -74,7 +97,11 @@ export function verifyCanonicalIntake({ read }) {
     for (const type of sections)
       for (const name of [...policy.dependencies].sort()) {
         const declared = manifest[type]?.[name];
-        if (declared === undefined) continue;
+        if (
+          declared === undefined ||
+          (typeof declared === "string" && declared.startsWith("workspace:"))
+        )
+          continue;
         if (typeof declared !== "string") fail("invalid declared dependency");
         const range = declared.startsWith("catalog:")
           ? (declared.slice(8)
@@ -109,7 +136,7 @@ export function verifyCanonicalIntake({ read }) {
             Object.keys(resolution ?? {}).some((key) => key !== "integrity")
           )
             fail("manifest/lock registry coordinates disagree");
-          identities.add(`${name}@${version}`);
+          identities.add(name);
         }
         (selected[type] ??= {})[name] = { declared, range, version, integrity };
         rows.push([
@@ -120,11 +147,11 @@ export function verifyCanonicalIntake({ read }) {
         ]);
       }
     if (!Object.keys(selected).length)
-      fail("selected manifest has no Core edge");
+      fail("selected manifest has no registry edge");
     facts.manifests[path] = selected;
   }
   if (identities.size !== policy.dependencies.length)
-    fail("multiple or missing registry identities");
+    fail("missing registry identities");
   const digest = createHash("sha256")
     .update(JSON.stringify(facts))
     .digest("hex");
@@ -154,19 +181,30 @@ export function verifyCanonicalIntake({ read }) {
         .slice(1, -1)
         .split(/(?<!\\)\|/)
         .map((cell) => cell.trim().replaceAll("`", "").replaceAll("\\|", "|"));
+    const compact =
+      policy.chapters.includes(
+        "spec/src/packages/registry-dependency-facts.md",
+      ) && path !== "spec/src/packages/registry-dependency-facts.md";
     if (
       lines[0] !==
         "Current registry dependency coordinates; qualification remains separate." ||
       fingerprints.length !== 1 ||
       fingerprints[0][1] !== digest ||
-      !isDeepStrictEqual(cells(table[0] ?? ""), [
-        "Manifest",
-        "Dependency",
-        "Range",
-        "Locked version",
-      ]) ||
-      !isDeepStrictEqual(cells(table[1] ?? ""), ["---", "---", "---", "---"]) ||
-      !isDeepStrictEqual(table.slice(2).map(cells), rows)
+      (compact
+        ? table.length !== 0
+        : !isDeepStrictEqual(cells(table[0] ?? ""), [
+            "Manifest",
+            "Dependency",
+            "Range",
+            "Locked version",
+          ]) ||
+          !isDeepStrictEqual(cells(table[1] ?? ""), [
+            "---",
+            "---",
+            "---",
+            "---",
+          ]) ||
+          !isDeepStrictEqual(table.slice(2).map(cells), rows))
     )
       fail(`stale or malformed facts: ${path}`);
     const rest = lines.filter(
@@ -184,15 +222,42 @@ export function verifyCanonicalIntake({ read }) {
   return { facts, digest, chapters: policy.chapters.length };
 }
 
-export function checkCanonicalIntake(root = process.cwd()) {
-  return verifyCanonicalIntake({
-    read(path) {
-      const file = resolve(root, path);
-      if (!lstatSync(file).isFile() || realpathSync(file) !== file)
-        fail("non-regular source input");
-      return readFileSync(file, "utf8");
-    },
+export function verifyCompleteRegistryCoverage(read, policy = expectedPolicy) {
+  const lock = YAML.parse(read("pnpm-lock.yaml"));
+  const manifests = Object.keys(lock.importers ?? {}).map((importer) => {
+    const file = importer === "." ? "package.json" : `${importer}/package.json`;
+    return { importer, file, manifest: JSON.parse(read(file)) };
   });
+  const owned = new Set(manifests.map(({ manifest }) => manifest.name));
+  for (const { importer, file, manifest } of manifests) {
+    if (importer === "packages/deno-host-services") continue;
+    for (const type of sections)
+      for (const [name, range] of Object.entries(manifest[type] ?? {})) {
+        if (
+          !/^@(?:lapismd|lapis-notes)\//.test(name) ||
+          owned.has(name) ||
+          String(range).startsWith("workspace:")
+        )
+          continue;
+        if (
+          !policy.dependencies.includes(name) ||
+          !policy.manifests.includes(file)
+        )
+          fail(`uncovered first-party registry edge: ${file}:${type}:${name}`);
+      }
+  }
+}
+
+export function checkCanonicalIntake(root = process.cwd()) {
+  const read = (path) => {
+    const file = resolve(root, path);
+    if (!lstatSync(file).isFile() || realpathSync(file) !== file)
+      fail("non-regular source input");
+    return readFileSync(file, "utf8");
+  };
+  const result = verifyCanonicalIntake({ read });
+  verifyCompleteRegistryCoverage(read);
+  return result;
 }
 if (
   process.argv[1] &&
