@@ -1,5 +1,19 @@
 # @lapis-notes/workspace
 
+## 0.4.13
+
+### Patch Changes
+
+- [#228](https://github.com/lapismd/lapis-notes/pull/228)
+  [`cbe139d`](https://github.com/lapismd/lapis-notes/commit/cbe139d35e7ef2d175641653eeb4fc503facd07c)
+  Thanks [@stevejuma](https://github.com/stevejuma)! - Show a compact lifetime
+  download count beside the author in the plugin browser.
+
+- [#228](https://github.com/lapismd/lapis-notes/pull/228)
+  [`cbe139d`](https://github.com/lapismd/lapis-notes/commit/cbe139d35e7ef2d175641653eeb4fc503facd07c)
+  Thanks [@stevejuma](https://github.com/stevejuma)! - Show 30-day and lifetime
+  downloads in a compact plugin statistics card.
+
 ## 0.4.12
 
 ### Patch Changes
