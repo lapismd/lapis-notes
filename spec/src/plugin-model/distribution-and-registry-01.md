@@ -81,7 +81,7 @@ cannot disappear when the host registers the public plugin Settings pages.
 
 <a id="ln-plug-010"></a>
 
-**Requirement.** Community installation, registry, signature, update, and enablement MUST use the verified installed-plugin distribution contract and MUST remain separate from the static application profile.
+**Requirement.** Community installation, registry, signature, update, and enablement MUST use the verified installed-plugin distribution contract and MUST remain separate from the static application profile. The installer MUST retain the exact signed release envelope beside the installed payload for independent native verification and remove it on uninstall.
 
 ## LN-PLUG-019 — Plugin.registerAgentTool: register a transport-neutral tool under the owning
 

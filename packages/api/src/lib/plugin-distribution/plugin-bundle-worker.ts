@@ -40,6 +40,7 @@ export interface SerializedVerifiedPluginBundlePayload {
   releaseEnvelope: SignedEnvelope<PluginReleaseManifest>;
   releaseManifest: PluginReleaseManifest;
   releaseManifestSha256: string;
+  releaseEnvelopeBytes?: Uint8Array;
   files: Array<[string, Uint8Array]>;
 }
 
@@ -168,6 +169,7 @@ const deserializeVerifiedPayload = (
   releaseEnvelope: payload.releaseEnvelope,
   releaseManifest: payload.releaseManifest,
   releaseManifestSha256: payload.releaseManifestSha256,
+  releaseEnvelopeBytes: payload.releaseEnvelopeBytes,
   files: new Map(payload.files),
 });
 

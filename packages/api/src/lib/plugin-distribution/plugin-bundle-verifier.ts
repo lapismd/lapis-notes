@@ -46,6 +46,8 @@ export interface VerifiedPluginBundlePayload {
   releaseEnvelope: SignedEnvelope<PluginReleaseManifest>;
   releaseManifest: PluginReleaseManifest;
   releaseManifestSha256: string;
+  /** Original Ed25519 envelope for independent native verification. */
+  releaseEnvelopeBytes?: Uint8Array;
   files: Map<string, Uint8Array>;
   nostrProof?: {
     authorizationEventId: string;
@@ -199,6 +201,7 @@ export const verifyPluginBundlePayload = async (
     releaseEnvelope,
     releaseManifest,
     releaseManifestSha256: await sha256Hex(signedReleaseBytes),
+    releaseEnvelopeBytes: signedReleaseBytes,
     files,
   };
 };

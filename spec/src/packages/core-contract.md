@@ -1,5 +1,7 @@
 # Packages / Host and plugin integration
 
+The API package preserves the signed envelope through both bundle verification paths, including when verification runs in a worker.
+
 API exports the async plugin secrets facade and its host adapter under
 LN-PLUG-144. LN-PLUG-149 permits optional declared capabilities without weakening
 required admission. App Profile forwards the optional host port into the App session.

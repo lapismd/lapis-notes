@@ -220,7 +220,7 @@ not build, package, or publish the desktop app.
 Fixture builds verify the checked-out Plugins commit before setting source
 provenance inside the executing shell, independently of the host workflow SHA.
 The fixture candidate selects Plugins
-`70e07b3360bc901b68a62673dd6d98edd728e003`, retaining shared-AI retirement and
+`6bcb284f1188026f33f435293d9ad2ba53ba74b2`, retaining shared-AI retirement and
 patched cross-spawn/ws audit ranges. LN-CAT-124 checks source before installation.
 The provisioned CI container explicitly selects Plugins' native validation
 runtime; it does not attempt a nested Docker runner or use a host fallback.

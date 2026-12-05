@@ -189,3 +189,5 @@ unchanged live smoke; installing the older interaction browser cannot satisfy
 this prerequisite.
 The existing Playwright 1.61.1 interaction and Visual Delta lanes keep their
 independent SDK and browser pins.
+
+The exact Plugins candidate for the signed registry fixture passes its ordinary advisory audit before Notes Web acceptance.

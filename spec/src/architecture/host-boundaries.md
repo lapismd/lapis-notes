@@ -1,5 +1,7 @@
 # Architecture / Host boundaries
 
+The verified installer retains the original signed release envelope in the vault so native hosts can authenticate the same bytes independently. The native host owns operation admission and release-key verification.
+
 LN-PLUG-144 gives the App an optional host credential port. The plugin
 manager exposes only the admitted plugin's session and the host retains
 custody and approval policy.

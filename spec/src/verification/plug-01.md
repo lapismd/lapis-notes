@@ -12,7 +12,7 @@
 | LN-PLUG-007 | [plugin-model](../plugin-model/editor-contributions.md#ln-plug-007) | Implemented | Plugin-manager owned-leaf placeholder and recovery tests plus Web host-filling acceptance restore Bases leaves. |
 | LN-PLUG-008 | [plugin-model](../plugin-model/distribution-and-registry-01.md#ln-plug-008) | Implemented | Managed-plugin adapter units and grouped settings coverage; F-Mode control regression changes from one failure to one pass; full checks/builds, 1,710 unique units, 259 catalog cases and 13 cold Web/server cases pass in [source evidence](../../records/2026-10-17-managed-plugin-settings.md). |
 | LN-PLUG-009 | [plugin-model](../plugin-model/lifecycle-and-views.md#ln-plug-009) | Implemented | desktop and web default-layout guards for disabled Search and Explorer; boot smoke restores a real bookmarks leaf from a missing-view placeholder |
-| LN-PLUG-010 | [plugin-model](../plugin-model/distribution-and-registry-01.md#ln-plug-010) | Implemented | existing community plugin configuration and distribution suites |
+| LN-PLUG-010 | [plugin-model](../plugin-model/distribution-and-registry-01.md#ln-plug-010) | Implemented | configuration and distribution suites, including byte-exact signed envelope retention and removal |
 | LN-PLUG-011 | [plugin-model](../plugin-model/application-services.md#ln-plug-011) | Implemented | Roles runtime ID, command, view, path, and plugin-data compatibility audit |
 | LN-PLUG-012 | [plugin-model](../plugin-model/editor-contributions.md#ln-plug-012) | Implemented | plugin-manager static contribution list deduplication regression test |
 | LN-PLUG-013 | [plugin-model](../plugin-model/editor-contributions.md#ln-plug-013) | Implemented | Plugin lifecycle unit namespaces and disposes search-document providers |

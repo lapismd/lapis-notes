@@ -19,6 +19,7 @@ import {
   verifyPluginBundlePayload,
   type VerifiedPluginBundlePayload,
 } from "./plugin-bundle-verifier";
+import { PLUGIN_BUNDLE_RELEASE_MANIFEST_PATH } from "./plugin-bundle";
 import { assertPluginIdAllowedForProvenance } from "./reserved-ids";
 import {
   assertActivePluginArchiveOrigin,
@@ -345,6 +346,7 @@ export class VerifiedPluginInstaller {
       releaseEnvelope,
       releaseManifest,
       releaseManifestSha256,
+      releaseEnvelopeBytes,
       files,
       nostrProof,
     } = payload;
@@ -454,6 +456,13 @@ export class VerifiedPluginInstaller {
         signal: options.signal,
         onProgress: options.onProgress,
       });
+      if (releaseEnvelopeBytes) {
+        throwIfAborted(options.signal);
+        await this.options.adapter.writeBinary(
+          joinPath(stagingPath, PLUGIN_BUNDLE_RELEASE_MANIFEST_PATH),
+          exactArrayBuffer(releaseEnvelopeBytes),
+        );
+      }
       if (await this.options.adapter.exists(finalPath)) {
         replacement =
           await this.options.pluginManager?.preparePluginReplacement?.(

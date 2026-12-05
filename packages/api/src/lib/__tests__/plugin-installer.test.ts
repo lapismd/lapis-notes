@@ -19,6 +19,26 @@ import {
 import { InMemoryDataAdapter } from "./data-adapter-conformance";
 
 describe("VerifiedPluginInstaller", () => {
+  it("retains the exact signed release envelope for native verification", async () => {
+    const fixture = await createInstallFixture();
+    const adapter = new InMemoryDataAdapter();
+    const installer = new VerifiedPluginInstaller({
+      adapter,
+      trustedKeys: [fixture.trustedKey],
+    });
+    const path = ".lapis/plugins/lapis-docs/release.signed.json";
+    const record = await installer.installBundle({ bundle: fixture.bundle });
+    expect(await adapter.read(path)).toBe(fixture.releaseManifestJson);
+    expect(record.releaseManifestSha256).toBe(
+      await sha256Hex(fixture.releaseManifestJson),
+    );
+    expect(
+      record.files.some((file) => file.path === "release.signed.json"),
+    ).toBe(false);
+    await installer.uninstall("lapis-docs");
+    expect(await adapter.exists(path)).toBe(false);
+  });
+
   it("unloads runtime before removing installed code", async () => {
     const fixture = await createInstallFixture();
     const adapter = new InMemoryDataAdapter();
@@ -656,6 +676,7 @@ describe("VerifiedPluginInstaller", () => {
             releaseEnvelope: payload.releaseEnvelope,
             releaseManifest: payload.releaseManifest,
             releaseManifestSha256: payload.releaseManifestSha256,
+            releaseEnvelopeBytes: payload.releaseEnvelopeBytes,
             files: [...payload.files.entries()],
           },
         });
@@ -682,6 +703,9 @@ describe("VerifiedPluginInstaller", () => {
       expect(fakeWorker.workers).toHaveLength(1);
       expect(fakeWorker.workers[0].terminated).toBe(true);
       expect(progressPhases).toContain("verifying-bundle");
+      expect(
+        await adapter.read(".lapis/plugins/lapis-docs/release.signed.json"),
+      ).toBe(fixture.releaseManifestJson);
       expect(progressPhases).toContain("verifying-files");
       expect(
         await adapter.read(".lapis/plugins/lapis-docs/manifest.json"),
@@ -1068,6 +1092,7 @@ const createInstallFixture = async (
     files,
     responses,
     bundle,
+    releaseManifestJson,
   };
 };
 
