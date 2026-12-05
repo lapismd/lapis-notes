@@ -18,7 +18,7 @@ the current batch. Shared App Profile sessions keep their existing callback
 and startup/retry ownership.
 
 LN-CAT-124 advances the CI-only signed registry fixture to Plugins' verified
-post-shared-AI source. Its package build and packing inputs omit retired AI;
+post-shared-AI source with patched minimatch and DOMPurify resolutions. Its package build and packing inputs omit retired AI;
 ephemeral fixture keys remain separate from production signing authority.
 This changes no public package range, application profile or installed data.
 
