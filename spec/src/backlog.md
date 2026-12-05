@@ -5,7 +5,7 @@
   full checks, tests, builds, cold interactions and public archive verification;
   installed-host and native acceptance remain separate gates.
 
-- Complete hosted LN-PKG-200 framework-intake qualification and separate coordinator activation/replay; preserve the retired-host anti-resurrection guard and all current source gates.
+- Complete hosted LN-PKG-200 all-first-party registry intake qualification and separate coordinator activation/replay; preserve the retired-host anti-resurrection guard and all current source gates.
 
 This is the entry point for outstanding Notes work. Current behavior belongs to
 its feature chapter; verification tables own requirement status and evidence.

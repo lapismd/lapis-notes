@@ -4,20 +4,7 @@
 
 Current registry dependency coordinates; qualification remains separate.
 
-<!-- prettier-ignore -->
-| Manifest | Dependency | Range | Locked version |
-| --- | --- | --- | --- |
-| `package.json` (devDependencies) | `@lapismd/design-core` | `^0.13.7` | `0.13.7` |
-| `packages/api/package.json` (dependencies) | `@lapismd/design-core` | `^0.13.7` | `0.13.7` |
-| `packages/api/package.json` (peerDependencies) | `@lapismd/design-core` | `^0.8.0 \|\| ^0.9.0 \|\| ^0.10.0 \|\| ^0.12.0 \|\| ^0.13.0` | Peer support |
-| `packages/app-profile/package.json` (dependencies) | `@lapismd/design-core` | `^0.13.7` | `0.13.7` |
-| `packages/file-explorer/package.json` (dependencies) | `@lapismd/design-core` | `^0.7.0 \|\| ^0.8.0 \|\| ^0.9.0 \|\| ^0.10.0 \|\| ^0.12.0 \|\| ^0.13.0` | `0.13.7` |
-| `packages/ui/package.json` (dependencies) | `@lapismd/design-core` | `^0.13.7` | `0.13.7` |
-| `packages/ui/package.json` (peerDependencies) | `@lapismd/design-core` | `^0.7.0 \|\| ^0.8.0 \|\| ^0.9.0 \|\| ^0.10.0 \|\| ^0.12.0 \|\| ^0.13.0` | Peer support |
-| `packages/web/package.json` (dependencies) | `@lapismd/design-core` | `^0.13.7` | `0.13.7` |
-| `packages/workspace/package.json` (dependencies) | `@lapismd/design-core` | `^0.13.7` | `0.13.7` |
-
-Manifest, peer and integrity facts SHA256: `5dee5973d840b6737b39d0845655ae63ecbc0321f794f1003dae9377314b39d2`.
+Manifest, peer and integrity facts SHA256: `8ec4f965c4f52d957947cd37228b44937f694e5785812f5688f4a428b1ab5fd8`.
 
 <!-- dependency-intake:framework-registry:end -->
 
@@ -53,7 +40,9 @@ registry dependency refresh retains public export resolution and existing
 application-owned state; it does not activate Sync or publish local host work.
 Workspace and File Explorer resolve the same released 0.13.0 identity as
 API, UI, Web and the shared profile. Mixed AppShellController package
-identities fail closed.
+identities fail closed. Other independently versioned first-party plugins retain
+their reviewed importer versions; canonical facts do not collapse distinct
+minor lines or authorize a compatibility upgrade.
 Registry consumer readiness follows [LN-PKG-195](../packages/registry-readiness.md#ln-pkg-195) before actual npm installation; it grants no publisher or signing authority.
 Its retry/process implementation is owned by immutable shared Lapis CI source
 under [LN-PKG-196](../packages/registry-readiness.md#ln-pkg-196), with Notes keeping
