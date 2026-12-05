@@ -21,7 +21,7 @@ build; its private bootstrap credential fixture does not extend registry trust.
 
 <a id="ln-plug-070"></a>
 
-**Requirement.** Registry Browse, Installed, Updates, detail results, and detail summary MUST show available approximate 30-day plugin downloads. Details MUST also show lifetime downloads, the tracking start date, and that counts are approximate redirect requests. Missing statistics MUST omit these fields without placeholders.
+**Requirement.** Registry Browse, Installed, Updates, detail results, and detail summary MUST show available approximate 30-day plugin downloads. Details MUST show a compact lifetime download count by the author. The statistics section MUST label the 30-day and lifetime totals and identify the tracking start date and the approximate redirect-request metric. Missing statistics MUST omit these fields without placeholders.
 
 ## LN-PLUG-071 — Browse: offer Most downloaded sorting through the existing
 

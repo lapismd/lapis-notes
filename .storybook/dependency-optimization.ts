@@ -105,6 +105,7 @@ export const storybookPackedDependencyIncludes = [
   "@lucide/svelte/icons/chevron-right",
   "@lucide/svelte/icons/chevron-up",
   "@lucide/svelte/icons/chevrons-up-down",
+  "@lucide/svelte/icons/cloud-download",
   "@lucide/svelte/icons/download",
   "@lucide/svelte/icons/external-link",
   "@lucide/svelte/icons/globe-2",

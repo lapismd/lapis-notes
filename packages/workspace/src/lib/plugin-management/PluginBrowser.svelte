@@ -24,7 +24,6 @@
     PluginBrowserRoute,
     PluginDirectoryState,
   } from "./plugin-browser-model";
-  import { formatApproximateDownloadCount } from "./plugin-download-stats";
   import PluginBrowserLanding from "./PluginBrowserLanding.svelte";
   import PluginBrowserDirectory from "./PluginBrowserDirectory.svelte";
   import PluginRegistryContentState from "./PluginRegistryContentState.svelte";
@@ -98,6 +97,14 @@
   );
   const selected = $derived(
     registry.catalogEntries.find((p) => p.id === selectedId) ?? null,
+  );
+  const downloadCounts = $derived(
+    selected && registry.downloadStats
+      ? {
+          ...pluginDownloadCounts(registry.downloadStats, selected.id),
+          trackedSince: registry.downloadStats.trackedSince,
+        }
+      : null,
   );
   const update = $derived(
     registry.updates.find((p) => p.id === selected?.id) ?? null,
@@ -326,30 +333,6 @@
   }
 </script>
 
-{#snippet downloadSummary()}
-  {@const counts =
-    selected && registry.downloadStats
-      ? pluginDownloadCounts(registry.downloadStats, selected.id)
-      : null}
-  {#if counts}
-    <dl>
-      <dt>Downloads (30d)</dt>
-      <dd>~{formatApproximateDownloadCount(counts.recent)}</dd>
-      <dt>Lifetime downloads</dt>
-      <dd>~{formatApproximateDownloadCount(counts.lifetime)}</dd>
-    </dl>
-    <p>
-      Tracked downloads since {new Date(
-        registry.downloadStats!.trackedSince + "T00:00:00Z",
-      ).toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-        timeZone: "UTC",
-      })}. Approximate redirect requests.
-    </p>
-  {/if}
-{/snippet}
 {#snippet overviewContent()}
   {#if session.overview.status === "loaded"}<PluginReadmeRenderer
       app={ownedApp}
@@ -556,9 +539,7 @@
                     />
                   {:else if selected && resolved}<PluginBrowserDetail
                       {resolved}
-                      downloadSummary={registry.downloadStats
-                        ? downloadSummary
-                        : undefined}
+                      {downloadCounts}
                       {related}
                       {installAction}
                       {selectedVersion}

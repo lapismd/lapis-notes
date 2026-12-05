@@ -92,7 +92,7 @@ entries, with no duplicate persistence or direct App Shell implementation.
 
 <a id="ln-arch-090"></a>
 
-**Requirement.** Signed catalog metadata and unsigned aggregate download statistics MUST remain separate contracts. API owns summary validation and source access; Workspace owns optional display and sorting. Missing statistics MUST NOT affect signature verification, install availability, updates, or registry errors.
+**Requirement.** Signed catalog metadata and unsigned aggregate download statistics MUST remain separate contracts. API owns summary validation and source access; Workspace uses the validated summary for its optional detail byline, paired 30-day and lifetime statistics, and sorting. Missing statistics MUST NOT affect signature verification, install availability, updates, or registry errors.
 
 The workspace compatibility owner versions explicit API view transitions and
 activations against queued controller projections. Older queued snapshots yield
