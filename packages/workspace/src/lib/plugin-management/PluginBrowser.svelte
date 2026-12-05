@@ -24,7 +24,6 @@
     PluginBrowserRoute,
     PluginDirectoryState,
   } from "./plugin-browser-model";
-  import { formatApproximateDownloadCount } from "./plugin-download-stats";
   import PluginBrowserLanding from "./PluginBrowserLanding.svelte";
   import PluginBrowserDirectory from "./PluginBrowserDirectory.svelte";
   import PluginRegistryContentState from "./PluginRegistryContentState.svelte";
@@ -101,7 +100,10 @@
   );
   const downloadCounts = $derived(
     selected && registry.downloadStats
-      ? pluginDownloadCounts(registry.downloadStats, selected.id)
+      ? {
+          ...pluginDownloadCounts(registry.downloadStats, selected.id),
+          trackedSince: registry.downloadStats.trackedSince,
+        }
       : null,
   );
   const update = $derived(
@@ -331,26 +333,6 @@
   }
 </script>
 
-{#snippet downloadSummary()}
-  {#if downloadCounts && registry.downloadStats}
-    <dl>
-      <dt>Downloads (30d)</dt>
-      <dd>~{formatApproximateDownloadCount(downloadCounts.recent)}</dd>
-      <dt>Lifetime downloads</dt>
-      <dd>~{formatApproximateDownloadCount(downloadCounts.lifetime)}</dd>
-    </dl>
-    <p>
-      Tracked downloads since {new Date(
-        registry.downloadStats.trackedSince + "T00:00:00Z",
-      ).toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-        timeZone: "UTC",
-      })}. Approximate redirect requests.
-    </p>
-  {/if}
-{/snippet}
 {#snippet overviewContent()}
   {#if session.overview.status === "loaded"}<PluginReadmeRenderer
       app={ownedApp}
@@ -557,10 +539,7 @@
                     />
                   {:else if selected && resolved}<PluginBrowserDetail
                       {resolved}
-                      lifetimeDownloads={downloadCounts?.lifetime}
-                      downloadSummary={downloadCounts
-                        ? downloadSummary
-                        : undefined}
+                      {downloadCounts}
                       {related}
                       {installAction}
                       {selectedVersion}

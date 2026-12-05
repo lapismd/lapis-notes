@@ -88,7 +88,7 @@ eligibility, progress, confirmation and mutation ownership.
 
 <a id="ln-ws-089"></a>
 
-**Requirement.** Plugin registry presentation MUST consume optional API-owned download statistics across populated tabs and details, and Browse MUST sort by the 30-day value through its existing expandable Design Core toolbar. When statistics are available, the detail header MUST show the compact lifetime count beside the author with a cloud-download icon. Statistics availability MUST NOT change registry actions or error state.
+**Requirement.** Plugin registry presentation MUST consume optional API-owned download statistics across populated tabs and details, and Browse MUST sort by the 30-day value through its existing expandable Design Core toolbar. When statistics are available, the detail header MUST show the compact lifetime count beside the author. The Downloads section MUST use the same cloud icon and number format for the 30-day and lifetime rows. Statistics availability MUST NOT change registry actions or error state.
 
 ## LN-WS-092 — Plugin registry Sources: render every App-configured source, identify Nostr transport
 

@@ -597,7 +597,24 @@ export const PluginDetails: Story = {
     await expect(
       canvas.getByRole("heading", { name: "About", exact: true }),
     ).toBeVisible();
-    const count = canvas.getByText("1.2M downloads", { exact: true });
+    const count = within(
+      canvasElement.querySelector(
+        ".registry-plugin-detail__hero-meta",
+      ) as HTMLElement,
+    ).getByText("1.2M downloads", { exact: true });
+    const statistics = within(
+      canvas.getByRole("region", { name: "Download statistics" }),
+    );
+    await expect(statistics.getByText("Last 30 days")).toBeVisible();
+    await expect(
+      statistics.getByText("Lifetime", { exact: true }),
+    ).toBeVisible();
+    await expect(statistics.getByText("0 downloads")).toBeVisible();
+    await expect(statistics.getByText("1.2M downloads")).toBeVisible();
+    await expect(statistics.getByText("Aug 1, 2026")).toHaveAttribute(
+      "datetime",
+      "2026-08-01",
+    );
     await expect(count).toBeVisible();
     await expect(
       count.closest(".registry-plugin-detail__hero-meta"),

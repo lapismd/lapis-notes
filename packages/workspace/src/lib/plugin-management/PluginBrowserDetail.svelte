@@ -46,8 +46,7 @@
     currentVersion,
     overview,
     changelog,
-    lifetimeDownloads,
-    downloadSummary,
+    downloadCounts,
     onInstall,
     onUninstall,
     onOpenPlugin,
@@ -62,8 +61,7 @@
     currentVersion?: string;
     overview?: Snippet;
     changelog?: Snippet;
-    lifetimeDownloads?: number;
-    downloadSummary?: Snippet;
+    downloadCounts?: { recent: number; lifetime: number; trackedSince: string } | null;
     onInstall?: (request: RegistryInstallRequest) => void | Promise<void>;
     onUninstall?: () => void | Promise<void>;
     onOpenPlugin: (plugin: RegistryCatalogEntry) => void;
@@ -245,6 +243,11 @@
   }
 </script>
 
+{#snippet downloadCount(value: number)}
+  <CloudDownloadIcon size={16} aria-hidden="true" />
+  <span>{formatApproximateDownloadCount(value)} {value === 1 ? "download" : "downloads"}</span>
+{/snippet}
+
 {#snippet pluginIcon()}
   <PluginIcon aria-hidden="true" />
 {/snippet}
@@ -321,13 +324,12 @@
           <h1>{detail.name}</h1>
           <div class="registry-plugin-detail__hero-meta">
             {@render authorLink()}
-            {#if lifetimeDownloads !== undefined}
+            {#if downloadCounts}
               <span
                 class="registry-plugin-detail__download-count"
                 title="Approximate tracked lifetime downloads"
               >
-                <CloudDownloadIcon size={16} aria-hidden="true" />
-                <span>{formatApproximateDownloadCount(lifetimeDownloads)} {lifetimeDownloads === 1 ? "download" : "downloads"}</span>
+                {@render downloadCount(downloadCounts.lifetime)}
               </span>
             {/if}
             {#each entry.platforms as platform}
@@ -612,6 +614,24 @@
           </div>
         </div>
       </section>
+      {#if downloadCounts}
+        <section aria-label="Download statistics">
+          <h2>Downloads</h2>
+          <div class="download-stats-card">
+            <dl>
+              <div>
+                <dt>Last 30 days</dt>
+                <dd class="registry-plugin-detail__download-count">{@render downloadCount(downloadCounts.recent)}</dd>
+              </div>
+              <div>
+                <dt>Lifetime</dt>
+                <dd class="registry-plugin-detail__download-count">{@render downloadCount(downloadCounts.lifetime)}</dd>
+              </div>
+            </dl>
+            <p>Approximate redirect requests since <time datetime={downloadCounts.trackedSince}>{formatDate(downloadCounts.trackedSince)}</time>.</p>
+          </div>
+        </section>
+      {/if}
       <section>
         <h2>About</h2>
         <p>{detail.description}</p>
@@ -704,10 +724,6 @@
           {@render authorLink(true)}
         </div>
       </section>
-      {#if downloadSummary}<section>
-          <h2>Downloads</h2>
-          {@render downloadSummary()}
-        </section>{/if}
     </aside>
   </div>
 
@@ -1145,6 +1161,46 @@
     min-width: 0;
     margin: 0;
     text-align: end;
+  }
+  .download-stats-card {
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--card);
+    color: var(--card-foreground);
+  }
+  .download-stats-card dl {
+    gap: 0;
+    padding: 0.125rem 0.875rem;
+  }
+  .download-stats-card dl > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    padding: 0.625rem 0;
+  }
+  .download-stats-card dl > div + div,
+  .download-stats-card p {
+    border-top: 1px solid var(--border);
+  }
+  .download-stats-card dt {
+    font-size: 0.8125rem;
+  }
+  .download-stats-card dd {
+    margin-inline-start: auto;
+    font-variant-numeric: tabular-nums;
+  }
+  .download-stats-card dd :global(svg) {
+    color: var(--muted-foreground);
+  }
+  .download-stats-card p {
+    padding: 0.5625rem 0.875rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+  .download-stats-card time {
+    white-space: nowrap;
   }
   .registry-plugin-detail__author {
     display: flex;

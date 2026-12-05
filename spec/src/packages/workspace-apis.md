@@ -1,6 +1,6 @@
 # Packages / Workspace APIs
 
-The workspace plugin browser uses the API’s optional download summary for both the author byline and the detailed statistics under [LN-WS-089](../workspace-shell/plugin-management.md#ln-ws-089).
+The workspace plugin browser uses the API’s optional download summary for both the author byline and the labeled 30-day and lifetime counts under [LN-WS-089](../workspace-shell/plugin-management.md#ln-ws-089).
 
 Live view-state comparison under LN-WS-098 treats omitted undefined optional
 keys as equivalent to their JSON projection. This retains the claimed view
