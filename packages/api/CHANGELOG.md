@@ -1,5 +1,15 @@
 # @lapis-notes/api
 
+## 0.6.23
+
+### Patch Changes
+
+- [#226](https://github.com/lapismd/lapis-notes/pull/226)
+  [`1fa9288`](https://github.com/lapismd/lapis-notes/commit/1fa9288469fd5b46d422b6975a512fae5422d279)
+  Thanks [@stevejuma](https://github.com/stevejuma)! - Preserve the signed
+  release envelope in verified plugin installations so native operations can
+  authenticate their package independently.
+
 ## 0.6.22
 
 ### Patch Changes
