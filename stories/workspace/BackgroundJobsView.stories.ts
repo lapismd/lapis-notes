@@ -56,6 +56,17 @@ export const JobList: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "View runs" }));
     await canvas.findByRole("heading", { name: "Previous runs" });
     await expect(canvas.getByText("3 runs")).toBeVisible();
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Filter runs by status" }),
+    );
+    await userEvent.click(await page.findByRole("option", { name: "Failed" }));
+    await userEvent.click(page.getByRole("option", { name: "Paused" }));
+    await expect(canvas.getByText("2 runs")).toBeVisible();
+    await userEvent.click(page.getByRole("option", { name: "Failed" }));
+    await userEvent.click(page.getByRole("option", { name: "Paused" }));
+    await expect(canvas.getByText("3 runs")).toBeVisible();
+    await userEvent.keyboard("{Escape}");
     await expect(
       canvas.getAllByText("Saved metadata could not be read.").length,
     ).toBeGreaterThan(1);

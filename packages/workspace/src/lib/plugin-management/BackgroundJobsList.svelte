@@ -30,6 +30,7 @@
   import FlagIcon from "@lucide/svelte/icons/flag";
   import HashIcon from "@lucide/svelte/icons/hash";
   import HistoryIcon from "@lucide/svelte/icons/history";
+  import ListFilterIcon from "@lucide/svelte/icons/list-filter";
   import PauseIcon from "@lucide/svelte/icons/pause";
   import PlayIcon from "@lucide/svelte/icons/play";
   import RefreshCwIcon from "@lucide/svelte/icons/refresh-cw";
@@ -97,6 +98,7 @@
   let receipt = $state("");
   let expandedDates = $state<Record<string, boolean>>({});
   let expandedRuns = $state<Record<string, boolean>>({});
+  let statusFilter = $state<string[]>([]);
   let intervalValue = $state(
     untrack(() => String(initialJobs[0]?.seconds ?? "")),
   );
@@ -328,6 +330,19 @@
   function showRuns() {
     if (canvas.pathAt(1) !== "runs") canvas.select(1, "runs");
     if (canvas.isClosed("runs")) canvas.open("runs");
+  }
+
+  function toggleStatusFilter(phase: string) {
+    statusFilter = statusFilter.includes(phase)
+      ? statusFilter.filter((item) => item !== phase)
+      : [...statusFilter, phase];
+  }
+
+  function visibleRuns(runs: BackgroundJobRunRecord[]) {
+    if (statusFilter.length === 0) return runs;
+    return runs.filter((run) =>
+      statusFilter.includes(run.phase.trim() || "unknown"),
+    );
   }
 
   const phaseOrder = [
@@ -597,13 +612,14 @@
             {#if run.id.trim()}
               <CopyButton
                 type="button"
+                class="job-run-id"
                 content={run.id}
                 variant="ghost"
                 size="xs"
                 aria-label="Copy run ID"
                 tooltip="Copy run ID"
               >
-                #{shortRunId(run.id)}
+                <span>#{shortRunId(run.id)}</span>
               </CopyButton>
             {:else}
               Unavailable
@@ -689,18 +705,24 @@
                   "background-job--selected": canvas.isSelected(0, job.id),
                 }}
               >
+                <button
+                  type="button"
+                  class="background-job__hit"
+                  aria-label={job.title}
+                  onclick={() => select(job.id)}
+                ></button>
                 <span class="job-checkbox">
                   <input
                     type="checkbox"
                     checked={job.enabled}
                     aria-label={`Enable ${job.title}`}
-                    onchange={() => toggle(job.id)}
-                    onclick={(event) => event.stopPropagation()}
+                    onchange={() => {
+                      select(job.id);
+                      toggle(job.id);
+                    }}
                   />
                 </span>
-                <button type="button" onclick={() => select(job.id)}>
-                  <span class="background-job__title">{job.title}</span>
-                </button>
+                <span class="background-job__title">{job.title}</span>
                 <span class="background-job__flag">{scheduleLabel(job)}</span>
                 <div class="background-job__chips">
                   <TagList tags={jobTags(job)} label={`${job.title} status`} />
@@ -1209,6 +1231,56 @@
             </ColumnCanvas.Title>
           </div>
           <ColumnCanvas.HeaderActions>
+            <Popover.Root>
+              <Popover.Trigger
+                type="button"
+                class="job-runs-filter"
+                aria-label="Filter runs by status"
+                aria-pressed={statusFilter.length > 0}
+              >
+                <ListFilterIcon aria-hidden="true" />
+              </Popover.Trigger>
+              <Popover.Content
+                align="end"
+                side="bottom"
+                sideOffset={6}
+                class="job-runs-filter-menu"
+                aria-label="Run status filter"
+                onpointerdown={(event) => event.stopPropagation()}
+              >
+                <CommandView.Root label="Filter by status">
+                  <CommandView.Input
+                    placeholder="Search statuses…"
+                    aria-label="Search statuses"
+                    autocomplete="off"
+                    spellcheck={false}
+                  />
+                  <CommandView.List aria-label="Run statuses">
+                    <CommandView.Empty>No matching statuses.</CommandView.Empty>
+                    <CommandView.Group>
+                      {#each phaseOrder as phase (phase)}
+                        <CommandView.Item
+                          value={phaseLabel(phase)}
+                          onSelect={() => toggleStatusFilter(phase)}
+                        >
+                          <CommandView.ItemIcon>
+                            {@render phaseMark(phase)}
+                          </CommandView.ItemIcon>
+                          <CommandView.ItemLabel>
+                            {phaseLabel(phase)}
+                          </CommandView.ItemLabel>
+                          {#if statusFilter.includes(phase)}
+                            <CommandView.Shortcut>
+                              <CheckIcon aria-hidden="true" />
+                            </CommandView.Shortcut>
+                          {/if}
+                        </CommandView.Item>
+                      {/each}
+                    </CommandView.Group>
+                  </CommandView.List>
+                </CommandView.Root>
+              </Popover.Content>
+            </Popover.Root>
             <ColumnCanvas.Toggle />
             <ColumnCanvas.Close />
           </ColumnCanvas.HeaderActions>
@@ -1220,9 +1292,9 @@
             aria-label="Previous runs"
           >
           <div class="background-jobs-canvas__runs-content">
-          {#if draft && draft.runs.length}
+          {#if draft && visibleRuns(draft.runs).length}
             <div class="job-run-history">
-              {#each groupedRuns(draft.runs) as group (group.date)}
+              {#each groupedRuns(visibleRuns(draft.runs)) as group (group.date)}
                 <div class="job-run-day">
                 <Collapsible.Root
                   open={dateOpen(group.date)}
@@ -1267,7 +1339,11 @@
               {/each}
             </div>
           {:else}
-            <p class="job-runs__empty">No previous runs.</p>
+            <p class="job-runs__empty">
+              {draft && draft.runs.length
+                ? "No runs match this filter."
+                : "No previous runs."}
+            </p>
           {/if}
           </div>
           </ScrollArea.Root>
@@ -1384,6 +1460,35 @@
     padding: 0.45rem 0.7rem 1rem;
   }
 
+  .background-jobs-canvas :global(.job-runs-filter) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 0;
+    border-radius: 0.4rem;
+    background: transparent;
+    color: var(--foreground);
+    padding: 0;
+    cursor: pointer;
+  }
+
+  .background-jobs-canvas :global(.job-runs-filter[aria-pressed="true"]) {
+    background: color-mix(in srgb, var(--primary) 16%, transparent);
+    color: var(--primary);
+  }
+
+  .background-jobs-canvas :global(.job-runs-filter svg) {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  .background-jobs-canvas :global(.job-runs-filter-menu) {
+    width: 16rem;
+    padding: 0.35rem;
+  }
+
   ul {
     display: flex;
     width: 100%;
@@ -1410,16 +1515,38 @@
     transition: background-color 120ms ease;
   }
 
+  ul > li {
+    position: relative;
+    cursor: pointer;
+  }
+
   ul > li:hover {
     background: color-mix(in srgb, var(--foreground) 6%, var(--kanban-card));
   }
 
   li > .job-checkbox {
     grid-area: check;
+    position: relative;
+    z-index: 2;
+    align-self: start;
+    height: calc(0.95rem * 1.25);
+    margin-top: 0;
   }
 
-  li > button {
+  .background-job__title {
     grid-area: copy;
+  }
+
+  .background-job__hit {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    margin: 0;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
   }
 
   .background-job__flag {
@@ -1493,19 +1620,7 @@
     );
   }
 
-  li > button {
-    display: block;
-    min-width: 0;
-    margin: 0;
-    border: 0;
-    background: transparent;
-    padding: 0;
-    color: inherit;
-    text-align: start;
-    cursor: pointer;
-  }
-
-  li > button:focus-visible,
+  .background-job__hit:focus-visible,
   .job-checkbox input:focus-visible {
     outline: 2px solid
       color-mix(in srgb, var(--ui-tasks-accent) 38%, transparent);
@@ -1514,6 +1629,7 @@
 
   .background-job__title,
   h2 {
+    min-width: 0;
     margin: 0;
     color: var(--kanban-foreground);
     font-size: 0.95rem;
@@ -2158,9 +2274,35 @@
     align-items: center;
     gap: 0.35rem;
     margin: 0;
+    overflow: hidden;
     overflow-wrap: anywhere;
     font-size: 0.75rem;
     font-weight: 650;
+  }
+
+  .job-run-card__fact dd :global(.job-run-id) {
+    display: inline-flex;
+    max-width: 100%;
+    min-width: 0;
+    flex: 0 1 auto;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--foreground) 6%, var(--background));
+  }
+
+  .job-run-card__fact dd :global(.job-run-id:hover),
+  .job-run-card__fact dd :global(.job-run-id:focus-visible) {
+    background: color-mix(in srgb, var(--foreground) 14%, var(--background));
+  }
+
+  .job-run-card__fact dd :global(.job-run-id span) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .job-run-card__fact dd :global(.job-run-id svg) {
+    flex: none;
   }
 
   @container (min-width: 24rem) {
