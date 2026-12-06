@@ -220,5 +220,8 @@
   "stories/workspace/BackgroundJobs.stories.ts": {
     "kind": "component",
     "subject": "@lapismd/design-core/workspace/settings#WorkspaceSettingsSurface"
+  },
+  "stories/workspace/BackgroundJobsView.stories.ts": {
+    "kind": "application"
   }
 }

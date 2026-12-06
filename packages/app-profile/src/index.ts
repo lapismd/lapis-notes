@@ -10,6 +10,7 @@ import { registerPluginManagementSettings } from "@lapis-notes/workspace";
 
 export * from "./local-plugin-distribution";
 export { registerNotesPluginBrowser } from "./plugin-browser";
+export { registerNotesBackgroundJobs } from "./background-jobs";
 
 export const registerNotesPluginSettings = registerPluginManagementSettings;
 
