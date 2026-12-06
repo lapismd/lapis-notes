@@ -933,6 +933,43 @@
     );
   }
 
+  .background-job--selected .background-job__chips :global(.ui-tag-list__tag) {
+    background-color: var(--background);
+    border-color: color-mix(in srgb, var(--foreground) 62%, var(--border));
+  }
+
+  .background-job--selected
+    .background-job__chips
+    :global(.ui-tag-list__tag[data-tone="accent"]) {
+    border-color: color-mix(in srgb, var(--primary) 48%, var(--foreground));
+  }
+
+  .background-job--selected
+    .background-job__chips
+    :global(.ui-tag-list__tag[data-tone="success"]) {
+    border-color: color-mix(
+      in srgb,
+      var(--success, #15803d) 42%,
+      var(--foreground)
+    );
+  }
+
+  .background-job--selected
+    .background-job__chips
+    :global(.ui-tag-list__tag[data-tone="warning"]) {
+    border-color: color-mix(in srgb, #b45309 55%, var(--foreground));
+  }
+
+  .background-job--selected
+    .background-job__chips
+    :global(.ui-tag-list__tag[data-tone="danger"]) {
+    border-color: color-mix(
+      in srgb,
+      var(--destructive, #dc2626) 50%,
+      var(--foreground)
+    );
+  }
+
   li > button {
     display: block;
     min-width: 0;

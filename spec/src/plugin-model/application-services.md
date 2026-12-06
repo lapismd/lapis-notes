@@ -271,7 +271,7 @@ registers it against its explicitly owned workspace settings controller.
 
 **Requirement.** Hosts with an admitted port MUST expose shared Background jobs settings for the runner ID, vault ID and trust approval. The `background-jobs` workspace view MUST list admitted jobs and call that port for schedule, capability, pause, manual run, interrupted-run acknowledgment, credentials and destination-bound handoff. Local system alerts MUST be optional and shown only when supported. Control errors MUST remain visible without automatic mutation replay.
 
-Credential entry and the handoff receipt use the theme background. An unchecked checkbox on a selected job uses that background and a darker border.
+Credential entry and the handoff receipt use the theme background. An unchecked checkbox on a selected job uses that background and a darker border. Selected job badges keep a solid background and a darker border.
 
 ## LN-PLUG-145 — Explicit job network approval
 
