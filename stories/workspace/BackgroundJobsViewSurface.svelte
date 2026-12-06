@@ -1,0 +1,149 @@
+<script lang="ts">
+  import {
+    App,
+    installApplicationCompatibility,
+    MemoryAppDatabase,
+    MemoryVaultAdapter,
+    provideApplicationState,
+  } from "@lapis-notes/api";
+  import { getWorkspaceHostBinding } from "@lapis-notes/api/workspace-host";
+  import {
+    BackgroundJobsView,
+    WorkspaceShell,
+    type BackgroundJobListItem,
+  } from "@lapis-notes/workspace";
+  import { onMount } from "svelte";
+
+  const jobs: BackgroundJobListItem[] = [
+    {
+      id: "refresh",
+      title: "Refresh saved data",
+      description: "Check saved vault metadata on a schedule.",
+      schedule: "Every 5 minutes",
+      enabled: true,
+    },
+    {
+      id: "digest",
+      title: "Daily digest",
+      description: "Summarize notes changed during the day.",
+      schedule: "Daily at 08:00 Europe/London",
+      enabled: true,
+    },
+    {
+      id: "bank-sync",
+      title: "Sync bank balances",
+      description: "Read balances from the bank on a fixed interval.",
+      schedule: "Every 15 minutes",
+      enabled: false,
+    },
+  ];
+  const layout = {
+    main: {
+      id: "main",
+      type: "split",
+      direction: "vertical",
+      children: [
+        {
+          id: "jobs-tabs",
+          type: "tabs",
+          children: [
+            {
+              id: "background-jobs-leaf",
+              type: "leaf",
+              state: {
+                type: "background-jobs",
+                state: {},
+                title: "Background jobs",
+                icon: "clock",
+              },
+            },
+          ],
+          currentTab: 0,
+        },
+      ],
+    },
+    left: {
+      id: "left",
+      type: "split",
+      direction: "vertical",
+      children: [],
+      width: "0px",
+    },
+    right: {
+      id: "right",
+      type: "split",
+      direction: "vertical",
+      children: [],
+      width: "0px",
+    },
+    bottom: { id: "bottom-panel", type: "tabs", children: [], height: "0px" },
+    floating: [],
+    active: "background-jobs-leaf",
+  };
+  const app = new App({
+    version: "0.1.0-story",
+    configPath: ".lapis/app.json",
+    adapter: new MemoryVaultAdapter({
+      ".lapis/app.json": "{}",
+      ".lapis/workspace.json": JSON.stringify(layout),
+    }),
+    appDatabase: new MemoryAppDatabase("background-jobs-view-story"),
+  });
+  provideApplicationState(app);
+  const disposeCompatibility = installApplicationCompatibility(app);
+  app.workspace.registerView(
+    "background-jobs",
+    (leaf) => new BackgroundJobsView(leaf, jobs),
+  );
+  let ready = $state(false);
+
+  function ownApp(node: HTMLDivElement) {
+    const owned = node as HTMLDivElement & { __lapisApp?: App };
+    owned.__lapisApp = app;
+    return () => {
+      if (owned.__lapisApp === app) delete owned.__lapisApp;
+    };
+  }
+
+  onMount(() => {
+    let disposed = false;
+    void (async () => {
+      await app.vault.load();
+      await app.configuration.load();
+      await app.workspace.loadLayout();
+      await getWorkspaceHostBinding(app.workspace).controller.start();
+      if (!disposed) ready = true;
+    })();
+    return () => {
+      disposed = true;
+      void (async () => {
+        await app.workspace.disposeWorkspaceHost();
+        await app.metadataCache.dispose();
+        await app.appDatabase.close();
+        disposeCompatibility();
+      })();
+    };
+  });
+</script>
+
+<div
+  {@attach ownApp}
+  class="background-jobs-view-story"
+  data-testid="background-jobs-view-story"
+  data-ready={ready || undefined}
+>
+  {#if ready}<WorkspaceShell {app} workspaceLabel="Background jobs" />{/if}
+</div>
+
+<style>
+  .background-jobs-view-story {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--ui-background-primary);
+  }
+</style>

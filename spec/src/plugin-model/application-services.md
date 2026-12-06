@@ -269,7 +269,7 @@ registers it against its explicitly owned workspace settings controller.
 
 ## LN-PLUG-143 — Explicit job controls
 
-**Requirement.** Hosts with an admitted port MUST expose shared Background jobs settings for explicit capability approval, schedule configuration, pause, manual run, interrupted-run acknowledgment and destination-bound handoff. Local system alerts MUST be optional and shown only when supported. Control errors MUST remain visible without automatic mutation replay.
+**Requirement.** Hosts with an admitted port MUST expose shared Background jobs settings for explicit capability approval, schedule configuration, pause, manual run, interrupted-run acknowledgment and destination-bound handoff. Local system alerts MUST be optional and shown only when supported. Control errors MUST remain visible without automatic mutation replay. A presentational `background-jobs` workspace view MAY list jobs for visual review and MUST NOT call the admitted port.
 
 ## LN-PLUG-145 — Explicit job network approval
 
