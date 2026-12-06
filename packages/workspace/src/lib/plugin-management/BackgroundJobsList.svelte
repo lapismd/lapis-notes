@@ -28,6 +28,7 @@
   import ClockIcon from "@lucide/svelte/icons/clock";
   import HistoryIcon from "@lucide/svelte/icons/history";
   import PauseIcon from "@lucide/svelte/icons/pause";
+  import PlayIcon from "@lucide/svelte/icons/play";
   import RefreshCwIcon from "@lucide/svelte/icons/refresh-cw";
   import SquareCheckIcon from "@lucide/svelte/icons/square-check";
   import TriangleAlertIcon from "@lucide/svelte/icons/triangle-alert";
@@ -971,10 +972,14 @@
                       <Button
                         type="button"
                         variant="outline"
-                        onclick={() => toggle(draft.id)}>Pause</Button
+                        onclick={() => toggle(draft.id)}
                       >
+                        <PauseIcon aria-hidden="true" />
+                        Pause
+                      </Button>
                     {:else}
                       <Button type="button" onclick={() => toggle(draft.id)}>
+                        <PlayIcon aria-hidden="true" />
                         Approve and enable
                       </Button>
                     {/if}

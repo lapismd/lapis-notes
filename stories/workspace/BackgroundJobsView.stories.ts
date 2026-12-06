@@ -47,6 +47,15 @@ export const JobList: Story = {
     await canvas.findByRole("heading", { name: "Refresh saved data" });
     await expect(canvas.getByLabelText("Read saved metadata")).toBeChecked();
     await canvas.findByRole("button", { name: "Run now" });
+    await userEvent.click(canvas.getByRole("button", { name: "View runs" }));
+    await canvas.findByRole("heading", { name: "Previous runs" });
+    await expect(canvas.getByText("3 runs")).toBeVisible();
+    await expect(
+      canvas.getAllByText("Saved metadata could not be read.").length,
+    ).toBeGreaterThan(1);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Close Previous runs column" }),
+    );
     await userEvent.click(
       canvas.getByRole("button", { name: "Interval: Every 5 minutes" }),
     );

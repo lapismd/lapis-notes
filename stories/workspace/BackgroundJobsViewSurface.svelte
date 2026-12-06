@@ -42,8 +42,11 @@
     localDate: string,
     phase: BackgroundJobStatus["phase"],
     error: string | null = null,
+    hour = 9,
   ): BackgroundJobStatus["runs"][number] {
-    const startedAt = Date.parse(`${localDate}T09:00:00Z`);
+    const startedAt = Date.parse(
+      `${localDate}T${String(hour).padStart(2, "0")}:00:00Z`,
+    );
     return {
       id,
       occurrence: localDate,
@@ -102,6 +105,20 @@
           "11111111-1111-4111-8111-111111111111",
           "2026-12-01",
           "completed",
+        ),
+        run(
+          "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          "2026-12-03",
+          "completed",
+          null,
+          7,
+        ),
+        run(
+          "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+          "2026-12-03",
+          "paused",
+          null,
+          8,
         ),
         run(
           "22222222-2222-4222-8222-222222222222",
