@@ -33,3 +33,5 @@ exports do not imply final publication, default cutover or installed-provider
 acceptance.
 
 The API exports `SkillManagementHost` and packaged skill types for native adapters, plus a portable installer for standalone browser stores. Native consumers inject the owning service through the vault session.
+
+The API package exports `bindPluginOAuth`, the `PluginOAuth*` types and `createInMemoryPluginOAuthHost` for [LN-PLUG-150](../plugin-model/application-services.md#ln-plug-150). They carry no tokens, native credentials or checkout-specific paths.

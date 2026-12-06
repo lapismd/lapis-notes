@@ -36,6 +36,7 @@ import type {
   ConfigurationOptionSourceRegistration,
 } from "./configuration-option-source-registry";
 import type { HostedPluginCapability } from "./plugin-capability-facade";
+import type { PluginOAuth, PluginOAuthLease } from "./plugin-oauth";
 import type { PluginSecrets, PluginSecretsLease } from "./plugin-secrets";
 import type { PluginServices, PluginServicesLease } from "./plugin-services";
 import type { SyncHostCapabilities } from "./sync-host";
@@ -282,6 +283,7 @@ export interface PluginRuntimeOptions {
   createSyncHostCapabilities?: () => SyncHostCapabilities;
   revokeSyncHostCapabilities?: () => void | Promise<void>;
   openPluginSecrets?: () => PluginSecretsLease;
+  openPluginOAuth?: () => PluginOAuthLease;
   openPluginServices?: () => PluginServicesLease;
 }
 
@@ -318,6 +320,8 @@ export abstract class Plugin extends Component {
   #revokeSyncHostCapabilities: (() => void | Promise<void>) | null = null;
   #openPluginSecrets?: () => PluginSecretsLease;
   #pluginSecrets?: PluginSecretsLease;
+  #openPluginOAuth?: () => PluginOAuthLease;
+  #pluginOAuth?: PluginOAuthLease;
   #acceptsHostCalls = false;
   #openPluginServices?: () => PluginServicesLease;
   #pluginServices?: PluginServicesLease;
@@ -382,6 +386,9 @@ export abstract class Plugin extends Component {
     }
     if (options.openPluginSecrets !== undefined) {
       this.#openPluginSecrets = options.openPluginSecrets;
+    }
+    if (options.openPluginOAuth !== undefined) {
+      this.#openPluginOAuth = options.openPluginOAuth;
     }
   }
 
@@ -514,6 +521,18 @@ export abstract class Plugin extends Component {
     return (this.#pluginSecrets ??= this.#openPluginSecrets()).secrets;
   }
 
+  /** Host-run OAuth for this plugin after the host admits `plugin:oauth`. */
+  get oauth(): PluginOAuth {
+    if (
+      !this.#openPluginOAuth ||
+      !this.#acceptsHostCalls ||
+      (this.state !== "enabling" && this.state !== "enabled")
+    ) {
+      throw new Error("Plugin OAuth is unavailable");
+    }
+    return (this.#pluginOAuth ??= this.#openPluginOAuth()).oauth;
+  }
+
   /** Host-admitted native services for this plugin activation. */
   get services(): PluginServices {
     if (
@@ -529,7 +548,15 @@ export abstract class Plugin extends Component {
   private closePluginServices(): void | Promise<void> {
     const lease = this.#pluginServices;
     this.#pluginServices = undefined;
-    return lease?.close();
+    const oauth = this.#pluginOAuth;
+    this.#pluginOAuth = undefined;
+    if (!oauth) return lease?.close();
+    return Promise.allSettled([lease?.close(), oauth.close()]).then(
+      (results) => {
+        for (const result of results)
+          if (result.status === "rejected") throw result.reason;
+      },
+    );
   }
 
   private closePluginSecrets(): void | Promise<void> {

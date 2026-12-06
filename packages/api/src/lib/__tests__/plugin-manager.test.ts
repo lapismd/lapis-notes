@@ -1013,6 +1013,53 @@ describe("PluginManager", () => {
     expect(close).toHaveBeenCalledTimes(1);
   });
 
+  it("admits approved plugin OAuth only during that plugin's activation", async () => {
+    const close = vi.fn();
+    const open = vi.fn(async () => ({
+      close,
+      oauth: {
+        connect: vi.fn(),
+        list: vi.fn(async () => []),
+        fetch: vi.fn(),
+        disconnect: vi.fn(),
+      },
+    }));
+    const { app } = createTestApp({
+      pluginOAuthHost: { allows: (id) => id === "approved", open },
+    });
+    function plugin(id: string, requested = true) {
+      return class OAuthPlugin extends Plugin {
+        constructor(app: App) {
+          super(app, {
+            id,
+            name: id,
+            version: "1.0.0",
+            minAppVersion: "0.0.0",
+            requiredCapabilities: requested ? ["plugin:oauth"] : [],
+          });
+        }
+        onload() {}
+      };
+    }
+    app.plugins.registerCorePlugins([
+      plugin("approved"),
+      plugin("unapproved"),
+      plugin("undeclared", false),
+    ]);
+    const approved = app.plugins.plugins.get("approved")!;
+    expect(() => approved.oauth).toThrow("unavailable");
+    await app.plugins.loadPlugins();
+    for (const id of ["unapproved", "undeclared"]) {
+      expect(() => app.plugins.plugins.get(id)!.oauth).toThrow("unavailable");
+    }
+    const retained = approved.oauth;
+    await expect(retained.list()).resolves.toEqual([]);
+    expect(open).toHaveBeenCalledExactlyOnceWith("approved");
+    await expect(app.plugins.disablePlugin("approved")).resolves.toBe(true);
+    await expect(retained.list()).rejects.toThrow("closed");
+    expect(close).toHaveBeenCalledTimes(1);
+  });
+
   it.each([
     {
       status: "unsupported",

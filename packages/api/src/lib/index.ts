@@ -33,6 +33,20 @@ export {
   type PluginServiceReply,
 } from "./native-plugin-services";
 export {
+  bindPluginOAuth,
+  type PluginOAuth,
+  type PluginOAuthConnection,
+  type PluginOAuthHost,
+  type PluginOAuthLease,
+  type PluginOAuthRequest,
+  type PluginOAuthRequestInit,
+  type PluginOAuthResponse,
+} from "./plugin-oauth";
+export {
+  createInMemoryPluginOAuthHost,
+  type InMemoryOAuthProvider,
+} from "./plugin-oauth-memory";
+export {
   createNativePluginSecretsHost,
   type PluginCredentialCommand,
   type PluginCredentialReply,
