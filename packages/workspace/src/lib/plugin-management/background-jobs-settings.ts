@@ -1,10 +1,11 @@
 import type { App, BackgroundJobSnapshot } from "@lapis-notes/api";
-import { BACKGROUND_JOBS_ICON } from "./background-jobs-view";
 import type {
   WorkspaceSettingsController,
   WorkspaceSettingsSection,
   WorkspaceSettingsSource,
 } from "@lapismd/design-core/workspace/settings";
+import BackgroundJobsSettingsPage from "./BackgroundJobsSettingsPage.svelte";
+import { BACKGROUND_JOBS_ICON } from "./background-jobs-view";
 
 type SettingsField = NonNullable<WorkspaceSettingsSection["fields"]>[number];
 
@@ -14,6 +15,25 @@ type Binding = {
 };
 
 const SECTION_ID = "background-jobs";
+
+export type BackgroundJobsApproval = {
+  available: boolean;
+  loaded: boolean;
+  blocked: boolean;
+  safeMode: boolean;
+  canApprove: boolean;
+  busy: boolean;
+  failure: string;
+};
+
+const models = new WeakMap<
+  WorkspaceSettingsController,
+  BackgroundJobsSettingsModel
+>();
+
+export function backgroundJobsApproval(controller: WorkspaceSettingsController) {
+  return models.get(controller);
+}
 
 function message(cause: unknown, fallback: string): string {
   return cause instanceof Error ? cause.message : fallback;
@@ -27,6 +47,7 @@ class BackgroundJobsSettingsModel {
     description: "Runner, vault, and trust for background work.",
     icon: BACKGROUND_JOBS_ICON,
     order: 102,
+    page: BackgroundJobsSettingsPage,
     fields: [],
   };
   readonly source: WorkspaceSettingsSource = {
@@ -56,6 +77,7 @@ class BackgroundJobsSettingsModel {
 
   attach(settings: WorkspaceSettingsController): void {
     this.settings = settings;
+    models.set(settings, this);
     const session = this.app.backgroundJobs;
     if (!session) return;
     const ref = session.on("changed", (snapshot) => {
@@ -69,8 +91,43 @@ class BackgroundJobsSettingsModel {
 
   dispose(): void {
     this.disposed = true;
+    if (this.settings) models.delete(this.settings);
     this.stop?.();
     this.listeners.clear();
+  }
+
+  approval(): BackgroundJobsApproval {
+    const loaded = Boolean(this.snapshot);
+    const blocked = this.blocked();
+    return {
+      available: Boolean(this.app.backgroundJobs),
+      loaded,
+      blocked,
+      safeMode: Boolean(this.snapshot?.safeMode),
+      canApprove: loaded && blocked && !this.app.safeMode.active,
+      busy: this.busy,
+      failure: this.failure,
+    };
+  }
+
+  approve(): Promise<void> {
+    return this.approveExecution();
+  }
+
+  revoke(): Promise<void> {
+    return this.revokeExecution();
+  }
+
+  async reload(): Promise<void> {
+    if (this.busy || this.disposed) return;
+    this.busy = true;
+    this.publish();
+    try {
+      await this.refresh();
+    } finally {
+      this.busy = false;
+      if (!this.disposed) this.publish();
+    }
   }
 
   private blocked(): boolean {
@@ -114,6 +171,24 @@ class BackgroundJobsSettingsModel {
     }
   }
 
+  private async revokeExecution(): Promise<void> {
+    try {
+      this.busy = true;
+      this.publish();
+      await this.app.workspaceTrust.revoke();
+      const jobs = this.app.backgroundJobs;
+      if (jobs?.snapshot) this.snapshot = jobs.snapshot;
+      this.failure = "";
+    } catch (cause) {
+      this.failure = message(cause, "Unable to revoke background execution.");
+      this.publish();
+      throw cause instanceof Error ? cause : new Error(this.failure);
+    } finally {
+      this.busy = false;
+      if (!this.disposed) this.publish();
+    }
+  }
+
   private publish(): void {
     const next = JSON.stringify({
       runner: this.snapshot?.runnerId ?? null,
@@ -149,33 +224,11 @@ class BackgroundJobsSettingsModel {
       );
       return fields;
     }
-    if (!this.snapshot) {
-      fields.push(
-        this.text("jobs.loading", "Status", () => "Loading background jobs…"),
-      );
-    } else {
+    if (this.snapshot) {
       fields.push(
         this.copyable("jobs.runner", "Runner ID", () => this.snapshot?.runnerId),
         this.copyable("jobs.vault", "Vault ID", () => this.snapshot?.vaultId),
-        this.text("jobs.trust", "Trust", () =>
-          this.blocked()
-            ? `Background work is blocked by ${this.snapshot?.safeMode ? "Safe Mode" : "workspace trust"}.`
-            : "Trusted",
-        ),
       );
-    }
-    if (this.snapshot && this.blocked() && !this.app.safeMode.active) {
-      fields.push(
-        this.action(
-          "jobs.approve-execution",
-          "Approve background execution",
-          () => this.approveExecution(),
-          () => this.busy,
-        ),
-      );
-    }
-    if (this.failure) {
-      fields.push(this.text("jobs.failure", "Status", () => this.failure));
     }
     return fields;
   }
@@ -200,25 +253,6 @@ class BackgroundJobsSettingsModel {
   private text(id: string, title: string, read: () => string): SettingsField {
     this.bindings.set(id, { read });
     return { id, type: "output", title, presentation: "status" };
-  }
-
-  private action(
-    id: string,
-    label: string,
-    run: () => Promise<unknown> | undefined,
-    isDisabled: () => boolean,
-  ): SettingsField {
-    return {
-      id,
-      type: "action",
-      title: label,
-      label,
-      variant: "outline",
-      isDisabled,
-      run: async () => {
-        await run();
-      },
-    };
   }
 }
 

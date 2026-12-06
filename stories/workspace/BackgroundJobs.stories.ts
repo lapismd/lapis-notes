@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/svelte-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import BackgroundJobsSurface from "./BackgroundJobsSurface.svelte";
 
 const meta = {
@@ -22,6 +22,13 @@ export const RunnerVaultAndTrust: Story = {
       canvas.getByRole("button", { name: /Copy full Vault ID/ }),
     ).toBeVisible();
     await expect(canvas.getByText("Trusted")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Revoke" }));
+    await waitFor(() => {
+      expect(canvas.getByTestId("job-command")).toHaveTextContent(
+        '"trusted":false',
+      );
+      expect(canvas.getByText("Not trusted")).toBeVisible();
+    });
     await expect(
       canvas.queryByRole("button", { name: "Run now" }),
     ).not.toBeInTheDocument();
@@ -56,5 +63,6 @@ export const ControlFailure: Story = {
     await expect(await canvas.findByRole("alert")).toHaveTextContent(
       "native runner is unavailable",
     );
+    await expect(canvas.getByRole("button", { name: "Refresh" })).toBeVisible();
   },
 };
