@@ -44,7 +44,9 @@ export const JobList: Story = {
     await canvas.findByRole("heading", { name: "Refresh saved data" });
     await expect(canvas.getByLabelText("Read saved metadata")).toBeChecked();
     await canvas.findByRole("button", { name: "Run now" });
-    const seconds = canvas.getByLabelText("Interval in seconds");
+    const seconds = canvas.getByRole("spinbutton", {
+      name: "Interval in seconds",
+    });
     await userEvent.clear(seconds);
     await userEvent.type(seconds, "600");
     await userEvent.click(canvas.getByRole("button", { name: "Save changes" }));

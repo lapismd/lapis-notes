@@ -1,4 +1,8 @@
 <script lang="ts">
+  import {
+    QuantityInput,
+    secondsUnits,
+  } from "@lapismd/design-core/forms/quantity-input";
   import { Button } from "@lapismd/design-core/shadcn/button";
   import * as ColumnCanvas from "@lapismd/design-core/shadcn/column-canvas";
   import * as Field from "@lapismd/design-core/shadcn/field";
@@ -41,6 +45,9 @@
   );
   let notice = $state("");
   let receipt = $state("");
+  let intervalValue = $state(
+    untrack(() => String(initialJobs[0]?.seconds ?? "")),
+  );
 
   function clone(job: BackgroundJobListItem): BackgroundJobListItem {
     return {
@@ -70,7 +77,20 @@
     const job = jobs.find((item) => item.id === id);
     canvas.select(0, id);
     draft = job ? clone(job) : null;
+    intervalValue = job ? String(job.seconds) : "";
     notice = "";
+  }
+
+  function setSchedule(kind: string) {
+    if (!draft || (kind !== "interval" && kind !== "daily")) return;
+    draft.kind = kind;
+    if (kind === "interval") intervalValue = String(draft.seconds);
+  }
+
+  function setInterval(canonical: string) {
+    intervalValue = canonical;
+    const next = Number(canonical);
+    if (draft && Number.isSafeInteger(next)) draft.seconds = next;
   }
 
   function toggle(id: string) {
@@ -291,6 +311,41 @@
                   draft.kind === "daily" ? "Daily" : "Fixed interval",
                 )}
               </div>
+              <div class="job-detail__schedule">
+                <Field.Field>
+                  <Field.Label for="{draft.id}-kind">Schedule</Field.Label>
+                  <Select.Root
+                    type="single"
+                    value={draft.kind}
+                    onValueChange={setSchedule}
+                  >
+                    <Select.Trigger id="{draft.id}-kind">
+                      {draft.kind === "daily" ? "Daily" : "Fixed interval"}
+                    </Select.Trigger>
+                    <Select.Content>
+                      <Select.Item value="interval" label="Fixed interval">
+                        Fixed interval
+                      </Select.Item>
+                      <Select.Item value="daily" label="Daily">Daily</Select.Item>
+                    </Select.Content>
+                  </Select.Root>
+                </Field.Field>
+                {#if draft.kind === "interval"}
+                  <QuantityInput
+                    id="{draft.id}-seconds"
+                    label="Interval in seconds"
+                    value={intervalValue}
+                    units={secondsUnits}
+                    preferredUnit="sec"
+                    min={1}
+                    max={86400}
+                    sliderMax={3600}
+                    slider
+                    density="compact"
+                    onValueChange={setInterval}
+                  />
+                {/if}
+              </div>
             </header>
             <div class="job-detail__body">
               <p class="job-detail__properties">Properties</p>
@@ -300,40 +355,9 @@
                   save();
                 }}
               >
-                <section>
-                  <h3>Schedule</h3>
-                  <Field.Field>
-                    <Field.Label for="{draft.id}-kind">Schedule</Field.Label>
-                    <Select.Root
-                      type="single"
-                      value={draft.kind}
-                      onValueChange={(value) => {
-                        if (value === "interval" || value === "daily")
-                          draft.kind = value;
-                      }}
-                    >
-                      <Select.Trigger id="{draft.id}-kind">
-                        {draft.kind === "daily" ? "Daily" : "Fixed interval"}
-                      </Select.Trigger>
-                      <Select.Content>
-                        <Select.Item value="interval" label="Fixed interval">
-                          Fixed interval
-                        </Select.Item>
-                        <Select.Item value="daily" label="Daily">Daily</Select.Item>
-                      </Select.Content>
-                    </Select.Root>
-                  </Field.Field>
-                  {#if draft.kind === "interval"}
-                    <Field.Field>
-                      <Field.Label for="{draft.id}-seconds">Interval in seconds</Field.Label>
-                      <Input
-                        id="{draft.id}-seconds"
-                        type="number"
-                        min="1"
-                        bind:value={draft.seconds}
-                      />
-                    </Field.Field>
-                  {:else}
+                {#if draft.kind === "daily"}
+                  <section>
+                    <h3>Schedule</h3>
                     <Field.Field>
                       <Field.Label for="{draft.id}-time">Daily time</Field.Label>
                       <Input
@@ -349,8 +373,8 @@
                         bind:value={draft.timezone}
                       />
                     </Field.Field>
-                  {/if}
-                </section>
+                  </section>
+                {/if}
 
                 {#if draft.metadataRead !== undefined || draft.frontmatterRead !== undefined || draft.notifications !== undefined || draft.fields.length}
                   <section>
@@ -921,6 +945,12 @@
     gap: 0.75rem;
     background: var(--muted);
     padding: 0.85rem 0.95rem 1rem;
+  }
+
+  .job-detail__schedule {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
   }
 
   .job-detail__top {
