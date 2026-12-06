@@ -1,5 +1,21 @@
 # @lapis-notes/app-profile
 
+## 0.3.6
+
+### Patch Changes
+
+- [#235](https://github.com/lapismd/lapis-notes/pull/235)
+  [`d90432b`](https://github.com/lapismd/lapis-notes/commit/d90432b62e7a5c56b1cd959c7885c0129e085c6e)
+  Thanks [@stevejuma](https://github.com/stevejuma)! - Add host-run plugin
+  OAuth: plugins approved for `plugin:oauth` link accounts and make
+  authenticated requests through `plugin.oauth` without holding tokens, with an
+  in-memory host for tests and Storybook.
+- Updated dependencies
+  [[`d90432b`](https://github.com/lapismd/lapis-notes/commit/d90432b62e7a5c56b1cd959c7885c0129e085c6e)]:
+  - @lapis-notes/api@0.8.0
+  - @lapis-notes/file-explorer@0.2.10
+  - @lapis-notes/workspace@0.4.15
+
 ## 0.3.5
 
 ### Patch Changes
