@@ -73,6 +73,25 @@ export const JobList: Story = {
     await userEvent.click(page.getByRole("option", { name: /^Completed/ }));
     await expect(canvas.getByText("3 runs")).toBeVisible();
     await userEvent.keyboard("{Escape}");
+    const dayTriggers = () =>
+      canvasElement.querySelectorAll<HTMLElement>(".job-run-day__trigger");
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Collapse all runs" }),
+    );
+    await waitFor(() => {
+      expect(dayTriggers().length).toBeGreaterThan(0);
+      for (const trigger of dayTriggers()) {
+        expect(trigger).toHaveAttribute("aria-expanded", "false");
+      }
+    });
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Expand all runs" }),
+    );
+    await waitFor(() => {
+      for (const trigger of dayTriggers()) {
+        expect(trigger).toHaveAttribute("aria-expanded", "true");
+      }
+    });
     await expect(
       canvas.getAllByText("Saved metadata could not be read.").length,
     ).toBeGreaterThan(1);
@@ -92,9 +111,10 @@ export const JobList: Story = {
     await expect(
       canvas.getByRole("button", { name: "Interval: Every 10 minutes" }),
     ).toBeVisible();
-    await waitFor(() =>
-      expect(canvas.getAllByText("Every 10 minutes")).toHaveLength(2),
-    );
+    await waitFor(() => {
+      expect(visibleText(canvasElement, "10m").length).toBeGreaterThan(0);
+      expect(canvas.getAllByText("Every 10 minutes")).toHaveLength(2);
+    });
     await expect(canvas.getByRole("status")).toHaveTextContent("Saved");
     await expect(canvas.getByTestId("job-command")).toHaveTextContent(
       '"seconds":600',

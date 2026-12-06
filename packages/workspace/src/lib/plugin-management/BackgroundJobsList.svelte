@@ -24,6 +24,8 @@
   import CalendarIcon from "@lucide/svelte/icons/calendar";
   import CheckIcon from "@lucide/svelte/icons/check";
   import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
+  import ChevronsDownUpIcon from "@lucide/svelte/icons/chevrons-down-up";
+  import ChevronsUpDownIcon from "@lucide/svelte/icons/chevrons-up-down";
   import CircleAlertIcon from "@lucide/svelte/icons/circle-alert";
   import CircleIcon from "@lucide/svelte/icons/circle";
   import CircleXIcon from "@lucide/svelte/icons/circle-x";
@@ -35,6 +37,7 @@
   import PauseIcon from "@lucide/svelte/icons/pause";
   import PlayIcon from "@lucide/svelte/icons/play";
   import RefreshCwIcon from "@lucide/svelte/icons/refresh-cw";
+  import RepeatIcon from "@lucide/svelte/icons/repeat";
   import SquareCheckIcon from "@lucide/svelte/icons/square-check";
   import TriangleAlertIcon from "@lucide/svelte/icons/triangle-alert";
   import ServerIcon from "@lucide/svelte/icons/server";
@@ -97,7 +100,17 @@
   );
   let notice = $state("");
   let receipt = $state("");
-  let expandedDates = $state<Record<string, boolean>>({});
+  let expandedDates = $state<Record<string, boolean>>(
+    untrack(() => {
+      const dates: Record<string, boolean> = {};
+      for (const job of initialJobs) {
+        for (const run of job.runs) {
+          dates[run.localDate.trim() || "unknown"] = true;
+        }
+      }
+      return dates;
+    }),
+  );
   let expandedRuns = $state<Record<string, boolean>>({});
   let includedStatuses = $state<string[]>([]);
   let excludedStatuses = $state<string[]>([]);
@@ -137,6 +150,24 @@
     if (!job.enabled) return "Paused";
     if (job.kind === "daily") return `Daily at ${job.time}`;
     return intervalPhrase(job.seconds);
+  }
+
+  function compactDuration(totalSeconds: number) {
+    const seconds = Math.max(0, Math.floor(totalSeconds));
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const remaining = seconds % 60;
+    const parts: string[] = [];
+    if (hours) parts.push(`${hours}h`);
+    if (minutes) parts.push(`${minutes}m`);
+    if (remaining || parts.length === 0) parts.push(`${remaining}s`);
+    return parts.join(" ");
+  }
+
+  function scheduleValue(job: BackgroundJobListItem) {
+    if (!job.enabled) return "Paused";
+    if (job.kind === "daily") return job.time;
+    return compactDuration(job.seconds);
   }
 
   function phaseTone(
@@ -179,6 +210,7 @@
     const job = jobs.find((item) => item.id === id);
     canvas.select(0, id);
     draft = job ? clone(job) : null;
+    if (job) seedOpenDates(job.runs);
     intervalValue = job ? String(job.seconds) : "";
     notice = "";
   }
@@ -214,6 +246,7 @@
     draft.interrupted = updated.interrupted;
     draft.interruptedRunId = updated.interruptedRunId;
     draft.runs = updated.runs.map((run) => ({ ...run }));
+    seedOpenDates(draft.runs);
     draft.unavailableReason = updated.unavailableReason;
     draft.credentials = updated.credentials.map((credential) => ({
       ...credential,
@@ -543,8 +576,32 @@
     });
   }
 
+  function seedOpenDates(runs: { localDate: string }[]) {
+    for (const run of runs) {
+      const date = run.localDate.trim() || "unknown";
+      if (expandedDates[date] === undefined) expandedDates[date] = true;
+    }
+  }
+
   function dateOpen(date: string) {
     return expandedDates[date] ?? true;
+  }
+
+  function visibleDateGroups() {
+    if (!draft) return [];
+    return groupedRuns(visibleRuns(draft.runs));
+  }
+
+  function allRunsOpen() {
+    const groups = visibleDateGroups();
+    return groups.length > 0 && groups.every((group) => dateOpen(group.date));
+  }
+
+  function toggleAllRuns() {
+    const groups = visibleDateGroups();
+    if (groups.length === 0) return;
+    const nextOpen = !allRunsOpen();
+    for (const group of groups) expandedDates[group.date] = nextOpen;
   }
 
   function runOpen(run: BackgroundJobRunRecord) {
@@ -750,7 +807,17 @@
                   />
                 </span>
                 <span class="background-job__title">{job.title}</span>
-                <span class="background-job__flag">{scheduleLabel(job)}</span>
+                <span class="background-job__flag">
+                  {#if job.enabled && job.kind === "daily"}
+                    <CalendarIcon aria-hidden="true" />
+                  {:else if job.enabled}
+                    <RepeatIcon aria-hidden="true" />
+                  {/if}
+                  <span class="background-job__flag-value">{scheduleValue(job)}</span>
+                  {#if job.enabled}
+                    <span class="background-job__flag-full">{scheduleLabel(job)}</span>
+                  {/if}
+                </span>
                 <div class="background-job__chips">
                   <TagList tags={jobTags(job)} label={`${job.title} status`} />
                 </div>
@@ -860,7 +927,7 @@
                       class="job-interval-chip"
                       aria-label={`Interval: ${intervalPhrase(draft.seconds)}`}
                     >
-                      <TimerIcon aria-hidden="true" />
+                      <RepeatIcon aria-hidden="true" />
                       <span>{intervalPhrase(draft.seconds)}</span>
                     </Popover.Trigger>
                     <Popover.Content
@@ -1258,6 +1325,19 @@
             </ColumnCanvas.Title>
           </div>
           <ColumnCanvas.HeaderActions>
+            <button
+              type="button"
+              class="job-runs-expand"
+              aria-label={allRunsOpen() ? "Collapse all runs" : "Expand all runs"}
+              disabled={visibleDateGroups().length === 0}
+              onclick={toggleAllRuns}
+            >
+              {#if allRunsOpen()}
+                <ChevronsDownUpIcon aria-hidden="true" />
+              {:else}
+                <ChevronsUpDownIcon aria-hidden="true" />
+              {/if}
+            </button>
             <Popover.Root>
               <Popover.Trigger
                 type="button"
@@ -1346,12 +1426,7 @@
             <div class="job-run-history">
               {#each groupedRuns(visibleRuns(draft.runs)) as group (group.date)}
                 <div class="job-run-day">
-                <Collapsible.Root
-                  open={dateOpen(group.date)}
-                  onOpenChange={(open) => {
-                    expandedDates[group.date] = open;
-                  }}
-                >
+                <Collapsible.Root bind:open={expandedDates[group.date]}>
                   <div class="job-run-day__bar">
                     <Collapsible.Trigger class="job-run-day__trigger">
                       <span class="job-run-day__chevron">
@@ -1510,7 +1585,8 @@
     padding: 0.45rem 0.7rem 1rem;
   }
 
-  .background-jobs-canvas :global(.job-runs-filter) {
+  .background-jobs-canvas :global(.job-runs-filter),
+  .background-jobs-canvas :global(.job-runs-expand) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1524,12 +1600,18 @@
     cursor: pointer;
   }
 
+  .background-jobs-canvas :global(.job-runs-expand:disabled) {
+    opacity: 0.4;
+    cursor: default;
+  }
+
   .background-jobs-canvas :global(.job-runs-filter[aria-pressed="true"]) {
     background: color-mix(in srgb, var(--primary) 16%, transparent);
     color: var(--primary);
   }
 
-  .background-jobs-canvas :global(.job-runs-filter svg) {
+  .background-jobs-canvas :global(.job-runs-filter svg),
+  .background-jobs-canvas :global(.job-runs-expand svg) {
     width: 0.875rem;
     height: 0.875rem;
   }
@@ -1650,11 +1732,40 @@
 
   .background-job__flag {
     grid-area: flag;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    max-width: 4.75rem;
+    min-width: 0;
     color: color-mix(in srgb, #b86a12 40%, var(--foreground));
     font-size: 0.75rem;
     font-weight: 700;
     line-height: 1.2rem;
+  }
+
+  .background-job__flag :global(svg) {
+    width: 0.8rem;
+    height: 0.8rem;
+    flex: none;
+  }
+
+  .background-job__flag-value {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .background-job__flag-full {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+    padding: 0;
   }
 
   .background-job--paused .background-job__flag {
@@ -2130,6 +2241,10 @@
     :global(.job-run-day__trigger[data-state="closed"] .job-run-day__chevron),
   .job-run-card__chevron:not([data-open]) {
     transform: rotate(-90deg);
+  }
+
+  .job-run-day :global([data-ui-part="collapsible-content"][data-state="closed"]) {
+    display: none;
   }
 
   .job-run-day__list {
