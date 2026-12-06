@@ -40,6 +40,9 @@ export const JobList: Story = {
     await expect(
       canvas.getByRole("checkbox", { name: "Enable Sync bank balances" }),
     ).not.toBeChecked();
+    await expect(
+      canvas.getByRole("list", { name: "Sync bank balances status" }),
+    ).toBeVisible();
     await expect(canvas.getByText("Paused")).toBeVisible();
     await canvas.findByRole("heading", { name: "Refresh saved data" });
     await expect(canvas.getByLabelText("Read saved metadata")).toBeChecked();

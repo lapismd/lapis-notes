@@ -12,6 +12,10 @@
   import * as Popover from "@lapismd/design-core/shadcn/popover";
   import * as ScrollArea from "@lapismd/design-core/shadcn/scroll-area";
   import { Switch } from "@lapismd/design-core/shadcn/switch";
+  import {
+    TagList,
+    type TagListItem,
+  } from "@lapismd/design-core/shadcn/tag-list";
   import { Textarea } from "@lapismd/design-core/shadcn/textarea";
   import ArrowRightLeftIcon from "@lucide/svelte/icons/arrow-right-left";
   import CalendarIcon from "@lucide/svelte/icons/calendar";
@@ -99,6 +103,26 @@
     if (!job.enabled) return "Paused";
     if (job.kind === "daily") return `Daily at ${job.time}`;
     return intervalPhrase(job.seconds);
+  }
+
+  function jobTags(job: BackgroundJobListItem): TagListItem[] {
+    return [
+      {
+        id: `${job.id}-schedule`,
+        label: job.kind === "daily" ? "Daily" : "Interval",
+        icon: job.kind === "daily" ? CalendarIcon : TimerIcon,
+      },
+      {
+        id: `${job.id}-phase`,
+        label: job.phase,
+        icon:
+          job.phase === "paused"
+            ? PauseIcon
+            : job.phase === "transferred"
+              ? ArrowRightLeftIcon
+              : CircleIcon,
+      },
+    ];
   }
 
   function currentJob() {
@@ -223,17 +247,6 @@
   }
 </script>
 
-{#snippet scheduleChip(kind: "interval" | "daily", label: string)}
-  <span class="background-job__chip">
-    {#if kind === "daily"}
-      <CalendarIcon aria-hidden="true" />
-    {:else}
-      <TimerIcon aria-hidden="true" />
-    {/if}
-    {label}
-  </span>
-{/snippet}
-
 {#snippet phaseChip(phase: string)}
   <span class="background-job__chip">
     {#if phase === "paused"}
@@ -287,18 +300,12 @@
                   />
                 </span>
                 <button type="button" onclick={() => select(job.id)}>
-                  <span class="background-job__copy">
-                    <span class="background-job__title">{job.title}</span>
-                    <span class="background-job__chips">
-                      {@render scheduleChip(
-                        job.kind,
-                        job.kind === "daily" ? "Daily" : "Interval",
-                      )}
-                      {@render phaseChip(job.phase)}
-                    </span>
-                  </span>
+                  <span class="background-job__title">{job.title}</span>
                 </button>
                 <span class="background-job__flag">{scheduleLabel(job)}</span>
+                <div class="background-job__chips">
+                  <TagList tags={jobTags(job)} label={`${job.title} status`} />
+                </div>
                 {#if canvas.isSelected(0, job.id)}
                   <span class="background-job__open" aria-hidden="true"></span>
                 {/if}
@@ -803,11 +810,40 @@
   li {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "check copy flag open"
+      "chips chips chips chips";
     align-items: start;
-    gap: 0.55rem;
+    column-gap: 0.55rem;
+    row-gap: 0.4rem;
     border-radius: 0.75rem;
     background: var(--kanban-card);
     padding: 0.55rem 0.65rem 0.65rem;
+  }
+
+  .job-checkbox {
+    grid-area: check;
+  }
+
+  li > button {
+    grid-area: copy;
+  }
+
+  .background-job__flag {
+    grid-area: flag;
+    color: color-mix(in srgb, #b86a12 40%, var(--foreground));
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.2rem;
+    white-space: nowrap;
+  }
+
+  .background-job--paused .background-job__flag {
+    color: var(--kanban-muted);
+  }
+
+  .background-job__open {
+    grid-area: open;
   }
 
   .background-job--selected {
@@ -833,13 +869,6 @@
     outline-offset: 2px;
   }
 
-  .background-job__copy {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    gap: 0.35rem;
-  }
-
   .background-job__title,
   h2 {
     margin: 0;
@@ -855,7 +884,11 @@
     text-decoration: line-through;
   }
 
-  .background-job__chips,
+  .background-job__chips {
+    grid-area: chips;
+    min-width: 0;
+  }
+
   .job-detail__chips {
     display: flex;
     flex-wrap: wrap;
@@ -881,18 +914,6 @@
     width: 0.75rem;
     height: 0.75rem;
     flex: none;
-  }
-
-  .background-job__flag {
-    color: color-mix(in srgb, #b86a12 40%, var(--foreground));
-    font-size: 0.75rem;
-    font-weight: 700;
-    line-height: 1.2rem;
-    white-space: nowrap;
-  }
-
-  .background-job--paused .background-job__flag {
-    color: var(--kanban-muted);
   }
 
   .background-job__open {
