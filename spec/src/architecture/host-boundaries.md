@@ -381,4 +381,5 @@ LN-PLUG-147/148 define the optional, explicitly admitted native service port. Ho
 
 Host-run plugin OAuth under [LN-PLUG-150](../plugin-model/application-services.md#ln-plug-150) is a host port. Hosts own consent, token custody and provider policy, and the renderer never receives tokens.
 
-LN-PLUG-143 registers the background-jobs leaf, ribbon, and command from App Profile. The view calls the admitted port. Credential entry and the handoff receipt use the theme background. Hosts still own execution, and standalone Web supplies no scheduler.
+LN-PLUG-143 registers the background-jobs leaf, ribbon, and command from App Profile. The view calls the admitted port. Credential entry and the handoff receipt use the theme background. An unchecked checkbox on a selected job uses that background and a darker border. Hosts still own execution, and standalone Web supplies no scheduler.
+

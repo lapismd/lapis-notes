@@ -924,6 +924,15 @@
     background: color-mix(in srgb, var(--primary) 16%, var(--kanban-card));
   }
 
+  .background-job--selected .job-checkbox input:not(:checked) {
+    background: var(--background);
+    border-color: color-mix(
+      in srgb,
+      var(--foreground) 62%,
+      var(--kanban-border)
+    );
+  }
+
   li > button {
     display: block;
     min-width: 0;
