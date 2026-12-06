@@ -36,7 +36,7 @@ Definition handling satisfies all of the following:
 
 ## LN-PLUG-153 — Query triggers
 
-**Requirement.** A `query` trigger MUST evaluate a metadata, Tasks, Bases or Search query on a native schedule or index change. It MUST default to edge semantics: an item fires when it enters the result set and MUST NOT fire again until it has left. `nonempty` and `threshold` modes MAY be selected. Per-item state MUST survive restart.
+**Requirement.** A `query` trigger MUST evaluate a metadata, Tasks, Bases or Search query on a native schedule or index change. A Bases query MUST be declared as a Bases filter in the definition, and authoring it MUST be offered only while the Bases plugin is enabled. It MUST default to edge semantics: an item fires when it enters the result set and MUST NOT fire again until it has left. `nonempty` and `threshold` modes MAY be selected. Per-item state MUST survive restart.
 
 ### Acceptance details
 
