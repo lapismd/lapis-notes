@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { InlineOptionPicker } from "@lapismd/design-core/forms";
   import {
     QuantityInput,
     secondsUnits,
@@ -7,7 +8,6 @@
   import * as ColumnCanvas from "@lapismd/design-core/shadcn/column-canvas";
   import * as Field from "@lapismd/design-core/shadcn/field";
   import { Input } from "@lapismd/design-core/shadcn/input";
-  import * as Select from "@lapismd/design-core/shadcn/select";
   import { Switch } from "@lapismd/design-core/shadcn/switch";
   import { Textarea } from "@lapismd/design-core/shadcn/textarea";
   import ArrowRightLeftIcon from "@lucide/svelte/icons/arrow-right-left";
@@ -18,6 +18,11 @@
   import TimerIcon from "@lucide/svelte/icons/timer";
   import { untrack } from "svelte";
   import type { BackgroundJobListItem } from "./background-jobs-view";
+
+  const scheduleOptions = [
+    { value: "interval", label: "Fixed interval", icon: TimerIcon },
+    { value: "daily", label: "Daily", icon: CalendarIcon },
+  ];
 
   let { jobs: initialJobs }: { jobs: BackgroundJobListItem[] } = $props();
   let jobs = $state(untrack(() => initialJobs.map((job) => clone(job))));
@@ -306,31 +311,15 @@
               <p>{draft.description}</p>
               <div class="job-detail__chips">
                 {@render phaseChip(draft.phase)}
-                {@render scheduleChip(
-                  draft.kind,
-                  draft.kind === "daily" ? "Daily" : "Fixed interval",
-                )}
+                <InlineOptionPicker
+                  value={draft.kind}
+                  options={scheduleOptions}
+                  ariaLabel="Schedule"
+                  onChange={setSchedule}
+                />
               </div>
-              <div class="job-detail__schedule">
-                <Field.Field>
-                  <Field.Label for="{draft.id}-kind">Schedule</Field.Label>
-                  <Select.Root
-                    type="single"
-                    value={draft.kind}
-                    onValueChange={setSchedule}
-                  >
-                    <Select.Trigger id="{draft.id}-kind">
-                      {draft.kind === "daily" ? "Daily" : "Fixed interval"}
-                    </Select.Trigger>
-                    <Select.Content>
-                      <Select.Item value="interval" label="Fixed interval">
-                        Fixed interval
-                      </Select.Item>
-                      <Select.Item value="daily" label="Daily">Daily</Select.Item>
-                    </Select.Content>
-                  </Select.Root>
-                </Field.Field>
-                {#if draft.kind === "interval"}
+              {#if draft.kind === "interval"}
+                <div class="job-detail__schedule">
                   <QuantityInput
                     id="{draft.id}-seconds"
                     label="Interval in seconds"
@@ -344,8 +333,8 @@
                     density="compact"
                     onValueChange={setInterval}
                   />
-                {/if}
-              </div>
+                </div>
+              {/if}
             </header>
             <div class="job-detail__body">
               <p class="job-detail__properties">Properties</p>
@@ -768,6 +757,7 @@
   .job-detail__chips {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 0.35rem;
   }
 
