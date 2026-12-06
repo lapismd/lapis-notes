@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/svelte-vite";
-import { expect, waitFor, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import type { App } from "@lapis-notes/api";
 import BackgroundJobsViewSurface from "./BackgroundJobsViewSurface.svelte";
 
@@ -27,9 +27,10 @@ export const JobList: Story = {
       "background-jobs",
     );
     await canvas.findByRole("heading", { name: "Background jobs" });
-    await canvas.findByText("Refresh saved data");
-    await canvas.findByText("Daily digest");
-    await canvas.findByText("Sync bank balances");
+    await canvas.findByRole("button", { name: /Refresh saved data/ });
+    await canvas.findByRole("button", { name: /Daily digest/ });
+    await canvas.findByRole("button", { name: /Sync bank balances/ });
+    await canvas.findByRole("heading", { name: "Refresh saved data" });
     await expect(
       canvas.getByRole("checkbox", { name: "Enable Refresh saved data" }),
     ).toBeChecked();
@@ -40,5 +41,12 @@ export const JobList: Story = {
       canvas.getByRole("checkbox", { name: "Enable Sync bank balances" }),
     ).not.toBeChecked();
     await expect(canvas.getByText("Paused")).toBeVisible();
+    await canvas.findByRole("heading", { name: "Refresh saved data" });
+    const minutes = canvas.getByLabelText("Minutes");
+    await userEvent.clear(minutes);
+    await userEvent.type(minutes, "10");
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await expect(canvas.getByText("Every 10 minutes")).toBeVisible();
+    await expect(canvas.getByRole("status")).toHaveTextContent("Saved");
   },
 };

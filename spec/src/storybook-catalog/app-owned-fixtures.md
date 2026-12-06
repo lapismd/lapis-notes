@@ -7,9 +7,9 @@ checks and visual-pending status.
 
 The Background Jobs workspace view is a presentational prototype under the
 same requirement. It opens a `background-jobs` leaf in the production
-WorkspaceShell and lists fixture jobs in a Tasks-style row. Enable and disable
-change only that story state. The view does not call the admitted port and
-remains visual-pending.
+WorkspaceShell and uses the Tasks column canvas: a job list, and a detail
+column for the selected job's settings. Saving changes only that story state.
+The view does not call the admitted port and remains visual-pending.
 
 The Notes Session integration family mounts the production App Profile session
 under LN-PKG-132, covering ready document opening, optional native Repository

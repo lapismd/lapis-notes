@@ -8,8 +8,11 @@ export type BackgroundJobListItem = {
   id: string;
   title: string;
   description: string;
-  schedule: string;
   enabled: boolean;
+  kind: "interval" | "daily";
+  minutes: number;
+  time: string;
+  timezone: string;
 };
 
 /** Presentational jobs leaf. Registration and the admitted port stay outside this view. */
@@ -48,7 +51,7 @@ export class BackgroundJobsView extends ItemView {
     this.unload();
     this.contentEl.style.height = "100%";
     this.contentEl.style.minHeight = "0";
-    this.contentEl.style.overflow = "auto";
+    this.contentEl.style.overflow = "hidden";
     this.component = mount(BackgroundJobsList, {
       target: this.contentEl,
       props: { jobs: this.jobs },
