@@ -4,7 +4,7 @@
 
 Current registry dependency coordinates; qualification remains separate.
 
-Manifest, peer and integrity facts SHA256: `8ec4f965c4f52d957947cd37228b44937f694e5785812f5688f4a428b1ab5fd8`.
+Manifest, peer and integrity facts SHA256: `72dff6e5e9eb339fc9fe4c0b02ba593790efe3e22b4878c94788d944ce9dfdfb`.
 
 <!-- dependency-intake:framework-registry:end -->
 

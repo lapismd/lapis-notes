@@ -151,3 +151,9 @@ The file-icon intake upgrades API-owned Zod to the patched `^4.6.6` package
 while using its public `zod/v3` entry to preserve the existing configuration,
 registry and remote-database schema contracts. This closes the dependency audit
 finding GHSA-mrhx-c7xc-m3w5 without adding an advisory suppression.
+
+## LN-PKG-203 — Modal and suggest-modal rendering
+
+<a id="ln-pkg-203"></a>
+
+**Requirement.** API `Modal` MUST render its dialog in the host document when `open()` is called in the same task that constructed it. `SuggestModal` and `FuzzySuggestModal` MUST place their input, instructions and results inside the open dialog body, so a plugin-opened picker is visible over other dialogs such as Settings. A regression test mounts the real components rather than a mocked `Modal`.

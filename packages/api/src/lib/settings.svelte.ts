@@ -526,6 +526,7 @@ export class SliderComponent extends ValueComponent<number | number[]> {
 
 export class Modal {
   private component!: MountComponent<any>;
+  private openRequest = 0;
   readonly containerEl: HTMLElement | undefined;
 
   constructor(readonly app: App) {
@@ -554,12 +555,27 @@ export class Modal {
 
   onClose(): void {}
 
+  /** Places subclass content in the dialog body before `onOpen` runs. */
+  protected attachContent(): void {}
+
   open(): void {
-    this.component.props.open = true;
-    tick().then(() => setTimeout(() => this.onOpen()));
+    // The dialog does not render when `open` flips in the task that mounted
+    // it, so wait for the mounted component to settle first.
+    const requested = ++this.openRequest;
+    tick().then(() => {
+      if (requested !== this.openRequest) return;
+      this.component.props.open = true;
+      return tick().then(() =>
+        setTimeout(() => {
+          this.attachContent();
+          this.onOpen();
+        }),
+      );
+    });
   }
 
   close(): void {
+    this.openRequest++;
     this.component.props.open = false;
     tick().then(() => setTimeout(() => this.onClose()));
   }

@@ -316,11 +316,6 @@ export abstract class SuggestModal<T>
     this.inputEl.className = "prompt-input";
     this.instructionContainerEl.className = "prompt-instructions";
     this.resultContainerEl.className = "suggestion-container";
-    this.containerEl?.append(
-      this.inputEl,
-      this.instructionContainerEl,
-      this.resultContainerEl,
-    );
     this.inputEl.addEventListener("input", () => {
       void this.updateSuggestions();
     });
@@ -378,8 +373,17 @@ export abstract class SuggestModal<T>
 
   open(): void {
     super.open();
-    this.inputEl.focus?.();
     void this.updateSuggestions();
+  }
+
+  protected override attachContent(): void {
+    // The dialog body exists only while open, so the prompt is placed there.
+    this.contentEl?.append(
+      this.inputEl,
+      this.instructionContainerEl,
+      this.resultContainerEl,
+    );
+    this.inputEl.focus?.();
   }
 
   selectSuggestion(value: T, evt: MouseEvent | KeyboardEvent): void {
