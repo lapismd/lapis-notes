@@ -14,7 +14,7 @@ original acceptance boundary. Historical receipts do not schedule current work.
 
 ## Outstanding topics
 
-- Deliver declarative vault workflows under LN-PLUG-150–162: lapis-server
+- Deliver declarative vault workflows under LN-PLUG-151–164: lapis-server
   `lapis-workflow-*` engine and protocol first, then the Notes admitted port and
   host wiring, the `lapis-plugin-workflows` UI, query/task edge triggers (needs
   a Tasks overdue view) and the Desktop adoption. Remote executors, webhook and

@@ -35,3 +35,9 @@ acceptance.
 The API exports `SkillManagementHost` and packaged skill types for native adapters, plus a portable installer for standalone browser stores. Native consumers inject the owning service through the vault session.
 
 The API package exports `bindPluginOAuth`, the `PluginOAuth*` types and `createInMemoryPluginOAuthHost` for [LN-PLUG-150](../plugin-model/application-services.md#ln-plug-150). They carry no tokens, native credentials or checkout-specific paths. It also exports `createPluginOAuthHost`, `createPopupAuthorizer` and `completeOAuthPopup`, the portable PKCE authorization-code host and its web consent popup.
+
+`@lapis-notes/api/native-workflows` exports the generated workflow DTOs, the
+`NativeWorkflows` admitted port and `NativeWorkflowsSession` under
+[LN-PLUG-161](../plugin-model/workflows.md#ln-plug-161). The session validates
+each reply against its command, never retries a mutation and fences late
+replies on detach; it is a subpath export so the root entry point is unchanged.

@@ -1,4 +1,5 @@
 import { md5, parseLinktext, stripHeadingForLink } from "./utils";
+import { nativeWorkflowsOf } from "./native-workflows";
 import type { App } from "./context.svelte";
 import { EventDispatcher } from "./events";
 import { logging } from "./logging";
@@ -725,6 +726,7 @@ export class MetadataCache extends EventDispatcher<{
   async dispose(options: { persist?: boolean } = {}): Promise<void> {
     if (this.disposePromise) return this.disposePromise;
     const nativeTasksDetached = this.app.nativeTasks?.detach();
+    const nativeWorkflowsDetached = nativeWorkflowsOf(this.app)?.detach();
     const backgroundJobsDetached = this.app.backgroundJobs?.detach();
     const nativeSyncDetached = this.app.nativeSync?.dispose();
     const operationsDetached = this.app.operations?.detach();
@@ -732,6 +734,7 @@ export class MetadataCache extends EventDispatcher<{
     const nativeDetached = Promise.allSettled([
       backgroundJobsDetached,
       nativeTasksDetached,
+      nativeWorkflowsDetached,
       nativeSyncDetached,
       operationsDetached,
     ]);

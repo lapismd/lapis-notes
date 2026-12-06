@@ -3,7 +3,6 @@
 <!-- prettier-ignore -->
 | ID | Chapter | Status | Evidence |
 | --- | --- | --- | --- |
-| LN-PLUG-150 | [plugin-model](../plugin-model/workflows.md#ln-plug-150) | Planned | Specified; engine in lapis-server, port in Notes and UI in lapis-plugin-workflows await qualification. |
 | LN-PLUG-151 | [plugin-model](../plugin-model/workflows.md#ln-plug-151) | Planned | Specified; engine in lapis-server, port in Notes and UI in lapis-plugin-workflows await qualification. |
 | LN-PLUG-152 | [plugin-model](../plugin-model/workflows.md#ln-plug-152) | Planned | Specified; engine in lapis-server, port in Notes and UI in lapis-plugin-workflows await qualification. |
 | LN-PLUG-153 | [plugin-model](../plugin-model/workflows.md#ln-plug-153) | Planned | Specified; engine in lapis-server, port in Notes and UI in lapis-plugin-workflows await qualification. |
@@ -14,8 +13,9 @@
 | LN-PLUG-158 | [plugin-model](../plugin-model/workflows.md#ln-plug-158) | Planned | Specified; engine in lapis-server, port in Notes and UI in lapis-plugin-workflows await qualification. |
 | LN-PLUG-159 | [plugin-model](../plugin-model/workflows.md#ln-plug-159) | Planned | Specified; engine in lapis-server, port in Notes and UI in lapis-plugin-workflows await qualification. |
 | LN-PLUG-160 | [plugin-model](../plugin-model/workflows.md#ln-plug-160) | Planned | Specified; engine in lapis-server, port in Notes and UI in lapis-plugin-workflows await qualification. |
-| LN-PLUG-161 | [plugin-model](../plugin-model/workflows.md#ln-plug-161) | Planned | Specified; engine in lapis-server, port in Notes and UI in lapis-plugin-workflows await qualification. |
+| LN-PLUG-161 | [plugin-model](../plugin-model/workflows.md#ln-plug-161) | Partial | `packages/api/src/lib/native-workflows.test.ts` (4 tests): `NativeWorkflowsSession` validates replies, never retries a mutation, fences late replies on detach and refuses calls afterwards; `admitNativeWorkflows` registers one session per App and the metadata cache detaches it on dispose. Conditional definition writes belong to the plugin adapter. |
 | LN-PLUG-162 | [plugin-model](../plugin-model/workflows.md#ln-plug-162) | Planned | Specified; engine in lapis-server, port in Notes and UI in lapis-plugin-workflows await qualification. |
+| LN-PLUG-163 | [plugin-model](../plugin-model/workflows.md#ln-plug-163) | Planned | Specified; engine in lapis-server, port in Notes and UI in lapis-plugin-workflows await qualification. |
 | LN-PLUG-144 | [plugin-model](../plugin-model/application-services.md#ln-plug-144) | In progress | Plugin Manager and facade regressions cover approval, named access and revocation. Desktop and Server qualify persistence and transport in their owning repositories. |
 | LN-PLUG-129 | [plugin-model](../plugin-model/application-services.md#ln-plug-129) | In progress | [Source qualification](../../records/2026-11-14-plugin-operations.md): 1,788 API tests, root check/test/build, 276 cold interaction/axe scenarios and specification checks pass. Native host adoption and package publication remain separate. |
 | LN-PLUG-127 | [plugin-model](../plugin-model/lifecycle-and-views.md#ln-plug-127) | In progress | [Discovery source](../../records/2026-11-13-deferred-plugin-discovery.md): ribbon regression fails before and passes after; 99 affected, 2,131 package and 276 cold interaction/axe cases pass, plus check/build/spec. Public package and host adoption remain pending. |
@@ -62,3 +62,4 @@
 | LN-PLUG-148 | [plugin-model](../plugin-model/application-services.md#ln-plug-148) | In progress | Lifecycle, cancellation and retained-facade regressions are being qualified. |
 | LN-PLUG-149 | [plugin-model](../plugin-model/application-services.md#ln-plug-149) | In progress | Optional native capability activation and required refusal are under source qualification. |
 | LN-PLUG-150 | [plugin-model](../plugin-model/application-services.md#ln-plug-150) | Implemented | API tests cover declared and approved activation, undeclared and unapproved refusal, tokenless connections, provider-origin and scope enforcement, request validation, and revocation on close, disablement and withdrawn approval.; `plugin-oauth-host.test.ts` covers PKCE linking, state mismatch, origin fencing, refresh on expiry and 401, revocation and the popup authorizer, and `web-plugin-oauth.test.ts` covers the web host's configuration |
+| LN-PLUG-164 | [plugin-model](../plugin-model/workflows.md#ln-plug-164) | Planned | Specified; the Bases filter editor and its availability gate are implemented and tested in lapis-plugin-workflows (LPW-REQ-012); native evaluation awaits the engine. |

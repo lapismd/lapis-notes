@@ -150,6 +150,11 @@
       "import": "./dist/operations.js",
       "default": "./dist/operations.js"
     },
+    "./native-workflows": {
+      "types": "./dist/native-workflows.d.ts",
+      "import": "./dist/native-workflows.js",
+      "default": "./dist/native-workflows.js"
+    },
     ".": {
       "types": "./dist/index.d.ts",
       "svelte": "./dist/index.js",
