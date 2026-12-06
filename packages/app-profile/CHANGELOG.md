@@ -1,5 +1,16 @@
 # @lapis-notes/app-profile
 
+## 0.3.5
+
+### Patch Changes
+
+- Updated dependencies
+  [[`a2e4ec3`](https://github.com/lapismd/lapis-notes/commit/a2e4ec311f7dec944a23b4b6c5bce471062b3bc3),
+  [`4e60b6e`](https://github.com/lapismd/lapis-notes/commit/4e60b6e76e2f78a25c779060125bf274aa694ecc)]:
+  - @lapis-notes/api@0.7.0
+  - @lapis-notes/file-explorer@0.2.9
+  - @lapis-notes/workspace@0.4.14
+
 ## 0.3.4
 
 ### Patch Changes

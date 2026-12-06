@@ -1,6 +1,6 @@
 {
   "name": "@lapis-notes/app-profile",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "type": "module",
   "exports": {
     ".": {
@@ -47,13 +47,13 @@
     "prepack": "pnpm build && publint"
   },
   "dependencies": {
-    "@lapis-notes/api": "^0.6.21",
-    "@lapis-notes/file-explorer": "^0.2.8",
+    "@lapis-notes/api": "^0.7.0",
+    "@lapis-notes/file-explorer": "^0.2.9",
     "@lapis-notes/history": "^0.5.1",
     "@lapis-notes/markdown": "^0.3.3",
     "@lapis-notes/search": "^0.1.13",
     "@lapis-notes/source-editor": "^0.1.12",
-    "@lapis-notes/workspace": "^0.4.11",
+    "@lapis-notes/workspace": "^0.4.14",
     "@lapismd/agent-ui": "^0.2.8",
     "@lapismd/design-core": "^0.14.0",
     "@lapismd/jj-history": "^0.1.0"

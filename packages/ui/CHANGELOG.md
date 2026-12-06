@@ -1,5 +1,22 @@
 # @lapis-notes/ui
 
+## 0.2.9
+
+### Patch Changes
+
+- [#231](https://github.com/lapismd/lapis-notes/pull/231)
+  [`be372bf`](https://github.com/lapismd/lapis-notes/commit/be372bf069c89c5f64c4508925044f0560a94166)
+  Thanks [@stevejuma](https://github.com/stevejuma)! - Style the modal and
+  suggest-modal surfaces so opened modals are centred, layered above the page
+  and readable.
+
+- [#231](https://github.com/lapismd/lapis-notes/pull/231)
+  [`4e60b6e`](https://github.com/lapismd/lapis-notes/commit/4e60b6e76e2f78a25c779060125bf274aa694ecc)
+  Thanks [@stevejuma](https://github.com/stevejuma)! - Resolve declarative
+  settings option sources through `app.configurationOptionSources` when the
+  Workspace Settings registry does not hold them, and accept
+  `@lapismd/design-core` 0.14 as a peer.
+
 ## 0.2.8
 
 ### Patch Changes
