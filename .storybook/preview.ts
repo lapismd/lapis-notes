@@ -92,6 +92,7 @@ const preview: Preview = {
               "Distribution and registry — Part 2",
               "Editor contributions",
               "Application services",
+              "Declarative workflows",
               "App ownership",
               "Context — Part 1",
               "Context — Part 2",

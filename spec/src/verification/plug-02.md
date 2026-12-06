@@ -3,6 +3,19 @@
 <!-- prettier-ignore -->
 | ID | Chapter | Status | Evidence |
 | --- | --- | --- | --- |
+| LN-PLUG-150 | [plugin-model](../plugin-model/workflows.md#ln-plug-150) | Planned | Specified; engine in lapis-server, port in Notes and UI in lapis-plugin-workflows await qualification. |
+| LN-PLUG-151 | [plugin-model](../plugin-model/workflows.md#ln-plug-151) | Planned | Specified; engine in lapis-server, port in Notes and UI in lapis-plugin-workflows await qualification. |
+| LN-PLUG-152 | [plugin-model](../plugin-model/workflows.md#ln-plug-152) | Planned | Specified; engine in lapis-server, port in Notes and UI in lapis-plugin-workflows await qualification. |
+| LN-PLUG-153 | [plugin-model](../plugin-model/workflows.md#ln-plug-153) | Planned | Specified; engine in lapis-server, port in Notes and UI in lapis-plugin-workflows await qualification. |
+| LN-PLUG-154 | [plugin-model](../plugin-model/workflows.md#ln-plug-154) | Planned | Specified; engine in lapis-server, port in Notes and UI in lapis-plugin-workflows await qualification. |
+| LN-PLUG-155 | [plugin-model](../plugin-model/workflows.md#ln-plug-155) | Planned | Specified; engine in lapis-server, port in Notes and UI in lapis-plugin-workflows await qualification. |
+| LN-PLUG-156 | [plugin-model](../plugin-model/workflows.md#ln-plug-156) | Planned | Specified; engine in lapis-server, port in Notes and UI in lapis-plugin-workflows await qualification. |
+| LN-PLUG-157 | [plugin-model](../plugin-model/workflows.md#ln-plug-157) | Planned | Specified; engine in lapis-server, port in Notes and UI in lapis-plugin-workflows await qualification. |
+| LN-PLUG-158 | [plugin-model](../plugin-model/workflows.md#ln-plug-158) | Planned | Specified; engine in lapis-server, port in Notes and UI in lapis-plugin-workflows await qualification. |
+| LN-PLUG-159 | [plugin-model](../plugin-model/workflows.md#ln-plug-159) | Planned | Specified; engine in lapis-server, port in Notes and UI in lapis-plugin-workflows await qualification. |
+| LN-PLUG-160 | [plugin-model](../plugin-model/workflows.md#ln-plug-160) | Planned | Specified; engine in lapis-server, port in Notes and UI in lapis-plugin-workflows await qualification. |
+| LN-PLUG-161 | [plugin-model](../plugin-model/workflows.md#ln-plug-161) | Planned | Specified; engine in lapis-server, port in Notes and UI in lapis-plugin-workflows await qualification. |
+| LN-PLUG-162 | [plugin-model](../plugin-model/workflows.md#ln-plug-162) | Planned | Specified; engine in lapis-server, port in Notes and UI in lapis-plugin-workflows await qualification. |
 | LN-PLUG-144 | [plugin-model](../plugin-model/application-services.md#ln-plug-144) | In progress | Plugin Manager and facade regressions cover approval, named access and revocation. Desktop and Server qualify persistence and transport in their owning repositories. |
 | LN-PLUG-129 | [plugin-model](../plugin-model/application-services.md#ln-plug-129) | In progress | [Source qualification](../../records/2026-11-14-plugin-operations.md): 1,788 API tests, root check/test/build, 276 cold interaction/axe scenarios and specification checks pass. Native host adoption and package publication remain separate. |
 | LN-PLUG-127 | [plugin-model](../plugin-model/lifecycle-and-views.md#ln-plug-127) | In progress | [Discovery source](../../records/2026-11-13-deferred-plugin-discovery.md): ribbon regression fails before and passes after; 99 affected, 2,131 package and 276 cold interaction/axe cases pass, plus check/build/spec. Public package and host adoption remain pending. |

@@ -47,6 +47,7 @@
   - [Plugin Model / Distribution and registry — Part 2](./plugin-model/distribution-and-registry-02.md)
   - [Plugin Model / Editor contributions](./plugin-model/editor-contributions.md)
   - [Plugin Model / Application services](./plugin-model/application-services.md)
+  - [Plugin Model / Declarative workflows](./plugin-model/workflows.md)
   - [Plugin Model / App ownership](./plugin-model/app-ownership.md)
   - [Plugin Model / Context — Part 1](./plugin-model/context-01.md)
   - [Plugin Model / Context — Part 2](./plugin-model/context-02.md)
