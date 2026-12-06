@@ -54,6 +54,9 @@ service lifetime and durable native turn-admission chapters use that same
 metadata-only mirror and SUMMARY order. Adding them does not change production
 stories or their interaction/visual gates.
 
+The declarative workflows host contract is browsable through the same
+metadata-only mirror and SUMMARY order. It adds no workflow story or view.
+
 Notes no longer imports the shared-AI catalog or attaches its controller.
 The retired package/bridge/root dependency boundary is enforced by LN-CAT-123;
 current native AI stays owned by Desktop and App Profile.
