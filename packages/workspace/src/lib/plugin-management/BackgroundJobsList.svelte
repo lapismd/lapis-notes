@@ -401,7 +401,9 @@
                     <h3>Access</h3>
                     {#if draft.metadataRead !== undefined}
                       <Field.Field orientation="horizontal">
-                        <Field.Label for="{draft.id}-metadata">Read saved metadata</Field.Label>
+                        <Field.Content>
+                          <Field.Label for="{draft.id}-metadata">Read saved metadata</Field.Label>
+                        </Field.Content>
                         <Switch
                           id="{draft.id}-metadata"
                           checked={draft.metadataRead}
@@ -412,7 +414,9 @@
                     {/if}
                     {#if draft.frontmatterRead !== undefined}
                       <Field.Field orientation="horizontal">
-                        <Field.Label for="{draft.id}-frontmatter">Read note properties</Field.Label>
+                        <Field.Content>
+                          <Field.Label for="{draft.id}-frontmatter">Read note properties</Field.Label>
+                        </Field.Content>
                         <Switch
                           id="{draft.id}-frontmatter"
                           checked={draft.frontmatterRead}
@@ -423,9 +427,11 @@
                     {/if}
                     {#each draft.fields as field (field.name)}
                       <Field.Field orientation="horizontal">
-                        <Field.Label for="{draft.id}-field-{field.name}">
-                          Update {field.name} properties
-                        </Field.Label>
+                        <Field.Content>
+                          <Field.Label for="{draft.id}-field-{field.name}">
+                            Update {field.name} properties
+                          </Field.Label>
+                        </Field.Content>
                         <Switch
                           id="{draft.id}-field-{field.name}"
                           checked={field.enabled}
@@ -435,7 +441,9 @@
                     {/each}
                     {#if draft.notifications !== undefined}
                       <Field.Field orientation="horizontal">
-                        <Field.Label for="{draft.id}-notifications">Add Lapis notifications</Field.Label>
+                        <Field.Content>
+                          <Field.Label for="{draft.id}-notifications">Add Lapis notifications</Field.Label>
+                        </Field.Content>
                         <Switch
                           id="{draft.id}-notifications"
                           checked={draft.notifications}
@@ -446,7 +454,9 @@
                     {/if}
                     {#if draft.systemAlertsAvailable && draft.nativeNotifications !== undefined}
                       <Field.Field orientation="horizontal">
-                        <Field.Label for="{draft.id}-alerts">Also show local system alerts</Field.Label>
+                        <Field.Content>
+                          <Field.Label for="{draft.id}-alerts">Also show local system alerts</Field.Label>
+                        </Field.Content>
                         <Switch
                           id="{draft.id}-alerts"
                           checked={draft.nativeNotifications}
@@ -463,9 +473,11 @@
                     <h3>Network access</h3>
                     {#each draft.network as grant (grant.origin)}
                       <Field.Field orientation="horizontal">
-                        <Field.Label for="{draft.id}-origin-{grant.origin}">
-                          Connect to {grant.origin} ({grant.methods.join(", ")})
-                        </Field.Label>
+                        <Field.Content>
+                          <Field.Label for="{draft.id}-origin-{grant.origin}">
+                            Connect to {grant.origin} ({grant.methods.join(", ")})
+                          </Field.Label>
+                        </Field.Content>
                         <Switch
                           id="{draft.id}-origin-{grant.origin}"
                           checked={grant.approved}
@@ -474,9 +486,11 @@
                       </Field.Field>
                       {#if grant.allowPrivateNetwork}
                         <Field.Field orientation="horizontal">
-                          <Field.Label for="{draft.id}-private-{grant.origin}">
-                            Allow local/private addresses for {grant.origin}
-                          </Field.Label>
+                          <Field.Content>
+                            <Field.Label for="{draft.id}-private-{grant.origin}">
+                              Allow local/private addresses for {grant.origin}
+                            </Field.Label>
+                          </Field.Content>
                           <Switch
                             id="{draft.id}-private-{grant.origin}"
                             checked={grant.privateNetwork}
@@ -488,9 +502,11 @@
                       {/if}
                       {#if grant.credentialId && grant.header}
                         <Field.Field orientation="horizontal">
-                          <Field.Label for="{draft.id}-binding-{grant.origin}">
-                            Send stored {grant.credentialId} key to {grant.origin} in {grant.header}
-                          </Field.Label>
+                          <Field.Content>
+                            <Field.Label for="{draft.id}-binding-{grant.origin}">
+                              Send stored {grant.credentialId} key to {grant.origin} in {grant.header}
+                            </Field.Label>
+                          </Field.Content>
                           <Switch
                             id="{draft.id}-binding-{grant.origin}"
                             checked={grant.sendCredential}
@@ -1073,6 +1089,20 @@
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
+  }
+
+  .job-detail :global([data-orientation="horizontal"] [data-ui-part="field-content"]) {
+    min-width: 0;
+  }
+
+  .job-detail :global([data-orientation="horizontal"] [data-ui-part="field-label"]) {
+    width: auto;
+    max-width: 100%;
+  }
+
+  .job-detail :global([data-orientation="horizontal"] [data-slot="switch"]) {
+    flex: none;
+    margin-inline-start: auto;
   }
 
   h3 {
