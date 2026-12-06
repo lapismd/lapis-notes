@@ -10,6 +10,7 @@
   import * as Field from "@lapismd/design-core/shadcn/field";
   import { Input } from "@lapismd/design-core/shadcn/input";
   import * as Popover from "@lapismd/design-core/shadcn/popover";
+  import * as ScrollArea from "@lapismd/design-core/shadcn/scroll-area";
   import { Switch } from "@lapismd/design-core/shadcn/switch";
   import { Textarea } from "@lapismd/design-core/shadcn/textarea";
   import ArrowRightLeftIcon from "@lucide/svelte/icons/arrow-right-left";
@@ -386,7 +387,14 @@
               </div>
             </header>
             <div class="job-detail__body">
+              <div class="job-detail__scroll">
+              <ScrollArea.Root
+                scrollStrategy="styled"
+                orientation="vertical"
+                aria-label="Job settings"
+              >
               <form
+                class="job-detail__scroll-content"
                 onsubmit={(event) => {
                   event.preventDefault();
                   save();
@@ -696,6 +704,8 @@
 
                 {#if notice}<p role="status">{notice}</p>{/if}
               </form>
+              </ScrollArea.Root>
+              </div>
             </div>
           </article>
         {/if}
@@ -1115,11 +1125,30 @@
     min-height: 0;
     flex: 1 1 auto;
     flex-direction: column;
-    gap: 0.85rem;
-    overflow: auto;
+    overflow: hidden;
     border-block-start: 1px solid
       color-mix(in srgb, var(--border) 80%, transparent);
     background: var(--background);
+  }
+
+  .job-detail__scroll {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+  }
+
+  .job-detail__scroll :global([data-ui-part="scroll-area"]) {
+    min-height: 0;
+    flex: 1 1 auto;
+  }
+
+  .job-detail__scroll-content {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.85rem;
     padding: 1rem 0.95rem 1.25rem;
   }
 
