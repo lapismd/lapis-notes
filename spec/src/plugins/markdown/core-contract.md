@@ -74,3 +74,5 @@ The optional App-native History observation port changes no Markdown editor,
 preview, embed, parser or authoring contract. Markdown keeps its explicit owning
 App; immutable saved-version reads remain a separately admitted Repository
 capability rather than a Markdown file writer or editor fallback.
+
+Markdown holds no OAuth tokens and uses no plugin OAuth service; [LN-PLUG-150](../../plugin-model/application-services.md#ln-plug-150) stays a host port.

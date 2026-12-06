@@ -9,6 +9,7 @@ import {
   removeObsoleteServiceSecrets,
 } from "./desktop-plugin-policy";
 import { registerWebVaultTransferSettings } from "./vault-transfer-settings";
+import { createWebPluginOAuthHost } from "./web-plugin-oauth";
 import { setPwaRuntimeApplication } from "./pwa-runtime-application";
 
 export function createWebSessionHost(
@@ -45,6 +46,7 @@ export function createWebSessionHost(
     },
   });
   return {
+    pluginOAuthHost: createWebPluginOAuthHost(import.meta.env),
     syncHost: {
       requestCryptoUnlock,
       requestRecoveryPassphrase: async (_pluginId, mode) => {

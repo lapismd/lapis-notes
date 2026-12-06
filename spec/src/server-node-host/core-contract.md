@@ -80,3 +80,5 @@ authority from installing or upgrading the shared profile.
 The [current release evidence](../../records/2026-11-15-profile-registry-security.md)
 keeps public-package qualification and remaining Server/Desktop adoption
 separate, including the explicitly accepted catalog-only limitations.
+
+The Server Node host supplies no `pluginOAuthHost`; plugin OAuth under [LN-PLUG-150](../plugin-model/application-services.md#ln-plug-150) stays unavailable there until a host adapter admits it.

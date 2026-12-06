@@ -384,4 +384,4 @@ History 0.5 registry intake preserves the public Profile session and browser
 adapters. Native host remotes inject admitted services; the standalone Web host
 does not gain token custody, host SSH or remote publication from this intake.
 
-The standalone Web host supplies no `pluginOAuthHost`. A plugin requesting `plugin:oauth` under [LN-PLUG-150](../plugin-model/application-services.md#ln-plug-150) receives an unavailable error there until a host adapter admits it.
+The standalone Web host supplies a `pluginOAuthHost` only when `VITE_LAPIS_OAUTH_GOOGLE_CLIENT_ID` is configured, and then admits only the `contacts` plugin to Google under [LN-PLUG-150](../plugin-model/application-services.md#ln-plug-150). Consent runs in a same-origin popup that redirects to `oauth/callback.html`, and tokens stay in page memory. Without that configuration a plugin requesting `plugin:oauth` receives an unavailable error.

@@ -307,3 +307,13 @@ set `Authorization`, `Cookie`, `Proxy-Authorization` or `Host`. A connection
 handle carries the account, granted scopes and expiry but no token. Hosts own
 provider registration, consent and storage; `createInMemoryPluginOAuthHost`
 provides a tokenless provider for tests and Storybook.
+
+`createPluginOAuthHost` is the portable authorization-code host. It runs PKCE
+(S256) with a random state through an injected authorizer, keeps tokens in a
+host secret store, refreshes them on expiry or a `401`, identifies the account
+through the provider's user-info endpoint and revokes the token on disconnect.
+`createPopupAuthorizer` and `completeOAuthPopup` run consent in a same-origin
+popup. The web host offers Google to the `contacts` plugin only when
+`VITE_LAPIS_OAUTH_GOOGLE_CLIENT_ID` is configured, keeps tokens in page memory
+and takes an optional token-exchange URL because a browser cannot hold a Google
+client secret.
