@@ -383,3 +383,5 @@ boundaries; no sibling source alias or host policy is introduced.
 History 0.5 registry intake preserves the public Profile session and browser
 adapters. Native host remotes inject admitted services; the standalone Web host
 does not gain token custody, host SSH or remote publication from this intake.
+
+The standalone Web host supplies no `pluginOAuthHost`. A plugin requesting `plugin:oauth` under [LN-PLUG-150](../plugin-model/application-services.md#ln-plug-150) receives an unavailable error there until a host adapter admits it.

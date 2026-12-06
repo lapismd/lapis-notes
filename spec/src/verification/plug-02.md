@@ -48,3 +48,4 @@
 | LN-PLUG-147 | [plugin-model](../plugin-model/application-services.md#ln-plug-147) | In progress | Generic service facade and host adapter are being qualified before native host adoption. |
 | LN-PLUG-148 | [plugin-model](../plugin-model/application-services.md#ln-plug-148) | In progress | Lifecycle, cancellation and retained-facade regressions are being qualified. |
 | LN-PLUG-149 | [plugin-model](../plugin-model/application-services.md#ln-plug-149) | In progress | Optional native capability activation and required refusal are under source qualification. |
+| LN-PLUG-150 | [plugin-model](../plugin-model/application-services.md#ln-plug-150) | Implemented | API tests cover declared and approved activation, undeclared and unapproved refusal, tokenless connections, provider-origin and scope enforcement, request validation, and revocation on close, disablement and withdrawn approval. |

@@ -1,6 +1,7 @@
 import { bindPluginServices, type PluginServicesHost } from "./plugin-services";
 import { readPluginEntrySources } from "./plugin-entry-sources";
 import { installManifestDiscovery } from "./plugin-manifest-discovery";
+import { bindPluginOAuth, type PluginOAuthHost } from "./plugin-oauth";
 import { bindPluginSecrets, type PluginSecretsHost } from "./plugin-secrets";
 import type { App } from "./context.svelte";
 import type { DataAdapter } from "./storage/fs";
@@ -164,6 +165,7 @@ export interface CommunityPluginExecutionHost {
 
 export interface PluginManagerOptions {
   pluginSecretsHost?: PluginSecretsHost;
+  pluginOAuthHost?: PluginOAuthHost;
   pluginServicesHost?: PluginServicesHost;
   unavailablePlugins?: PluginHostRestrictions;
   communityPluginHost?: CommunityPluginExecutionHost;
@@ -801,6 +803,7 @@ export class PluginManager extends EventDispatcher<PluginEvents> {
   #createSyncHostCapabilities?: PluginManagerOptions["createSyncHostCapabilities"];
   #revokeSyncHostCapabilities?: PluginManagerOptions["revokeSyncHostCapabilities"];
   #pluginSecretsHost?: PluginSecretsHost;
+  #pluginOAuthHost?: PluginOAuthHost;
   #pluginServicesHost?: PluginServicesHost;
 
   constructor(
@@ -819,6 +822,7 @@ export class PluginManager extends EventDispatcher<PluginEvents> {
     this.#createSyncHostCapabilities = options.createSyncHostCapabilities;
     this.#revokeSyncHostCapabilities = options.revokeSyncHostCapabilities;
     this.#pluginSecretsHost = options.pluginSecretsHost;
+    this.#pluginOAuthHost = options.pluginOAuthHost;
     this.#pluginServicesHost = options.pluginServicesHost;
     const commonJsHost =
       options.communityPluginHost ??
@@ -2099,7 +2103,9 @@ export class PluginManager extends EventDispatcher<PluginEvents> {
             )
     ).filter(
       (capability) =>
-        capability !== "plugin:secrets" && capability !== "plugin:services",
+        capability !== "plugin:secrets" &&
+        capability !== "plugin:oauth" &&
+        capability !== "plugin:services",
     );
     const pluginId = plugin.manifest.id;
     const servicesHost = this.#pluginServicesHost;
@@ -2113,6 +2119,12 @@ export class PluginManager extends EventDispatcher<PluginEvents> {
       this.app.workspaceTrust.trusted && secretsHost?.allows(pluginId) === true;
     if (this.secretsRequested(plugin.manifest) && allowSecrets()) {
       grantedCapabilities.push("plugin:secrets");
+    }
+    const oauthHost = this.#pluginOAuthHost;
+    const allowOAuth = () =>
+      this.app.workspaceTrust.trusted && oauthHost?.allows(pluginId) === true;
+    if (this.oauthRequested(plugin.manifest) && allowOAuth()) {
+      grantedCapabilities.push("plugin:oauth");
     }
     plugin.configureRuntime({
       source: options.source,
@@ -2154,6 +2166,14 @@ export class PluginManager extends EventDispatcher<PluginEvents> {
           ? () =>
               bindPluginServices(
                 { allows: allowServices, open: (id) => servicesHost.open(id) },
+                pluginId,
+              )
+          : undefined,
+      openPluginOAuth:
+        oauthHost && grantedCapabilities.includes("plugin:oauth")
+          ? () =>
+              bindPluginOAuth(
+                { allows: allowOAuth, open: (id) => oauthHost.open(id) },
                 pluginId,
               )
           : undefined,
@@ -2895,6 +2915,7 @@ export class PluginManager extends EventDispatcher<PluginEvents> {
     const validCapabilities = new Set<HostedPluginCapability>([
       ...HOSTED_PLUGIN_CAPABILITIES,
       "plugin:secrets",
+      "plugin:oauth",
       "plugin:services",
     ]);
     return [
@@ -2919,6 +2940,7 @@ export class PluginManager extends EventDispatcher<PluginEvents> {
     const validCapabilities = new Set<HostedPluginCapability>([
       ...HOSTED_PLUGIN_CAPABILITIES,
       "plugin:secrets",
+      "plugin:oauth",
       "plugin:services",
     ]);
     return normalizeStringArray(
@@ -2934,6 +2956,13 @@ export class PluginManager extends EventDispatcher<PluginEvents> {
       ...normalizeStringArray(manifest.requiredCapabilities),
       ...normalizeStringArray(manifest.optionalCapabilities),
     ].includes("plugin:services");
+  }
+
+  private oauthRequested(manifest: PluginManifest): boolean {
+    return [
+      ...normalizeStringArray(manifest.requiredCapabilities),
+      ...normalizeStringArray(manifest.optionalCapabilities),
+    ].includes("plugin:oauth");
   }
 
   private secretsRequested(manifest: PluginManifest): boolean {
@@ -2960,6 +2989,12 @@ export class PluginManager extends EventDispatcher<PluginEvents> {
       this.#pluginSecretsHost?.allows(manifest.id)
     ) {
       granted.push("plugin:secrets");
+    }
+    if (
+      this.oauthRequested(manifest) &&
+      this.#pluginOAuthHost?.allows(manifest.id)
+    ) {
+      granted.push("plugin:oauth");
     }
     if (
       this.servicesRequested(manifest) &&

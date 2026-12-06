@@ -166,6 +166,7 @@ export type AppStateProperties = {
   createCommunityPluginDependencyResolver?: PluginDependencyResolverFactory;
   pluginAssetServer?: PluginAssetServer;
   pluginSecretsHost?: import("./plugin-secrets").PluginSecretsHost;
+  pluginOAuthHost?: import("./plugin-oauth").PluginOAuthHost;
   pluginServicesHost?: import("./plugin-services").PluginServicesHost;
   pluginDistributionOptions?: AppPluginDistributionOptions;
   /** Host restrictions apply to discovery, installation and external loading. */
@@ -507,6 +508,7 @@ export class App {
           props.createCommunityPluginDependencyResolver,
         pluginAssetServer: props.pluginAssetServer,
         pluginSecretsHost: props.pluginSecretsHost,
+        pluginOAuthHost: props.pluginOAuthHost,
         pluginServicesHost: props.pluginServicesHost,
         unavailablePlugins: props.unavailablePlugins,
         createSyncHostCapabilities: (pluginId, grants) =>

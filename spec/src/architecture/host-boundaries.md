@@ -378,3 +378,5 @@ browser detach never transfers native writer ownership to its replacement view.
 Notebook qualification MUST prove generated host modules against the aligned Design Core range in each affected Web and desktop host, including cold loading and released-registry acceptance. Admission MUST use the public versioned Svelte renderer namespace. Producer builds MUST externalize compiler imports to that namespace; npm hosts MUST resolve admitted entries to their shared runtime through both development optimization and production builds. Both MUST reject unknown renderer modules and version mismatches.
 
 LN-PLUG-147/148 define the optional, explicitly admitted native service port. Hosts own execution and custody; App Profile forwards the port without a renderer scheduler.
+
+Host-run plugin OAuth under [LN-PLUG-150](../plugin-model/application-services.md#ln-plug-150) is a host port. Hosts own consent, token custody and provider policy, and the renderer never receives tokens.

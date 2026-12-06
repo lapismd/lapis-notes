@@ -126,3 +126,5 @@ registry before the host call; Sync does not add a Markdown save path, infer
 clean state from view absence or take ownership of retained draft bytes.
 
 The packaged Markdown workflow is installed explicitly under vault `.agents/skills`. Updating it preserves locally edited skill directories and does not change note persistence or frontmatter ownership.
+
+The API exports added for LN-PLUG-150 (`plugin:oauth` and its host port) give Markdown file handling no new dependency, writer or persistence.

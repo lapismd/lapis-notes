@@ -290,3 +290,18 @@ registers it against its explicitly owned workspace settings controller.
 ## LN-PLUG-149 — Optional plugin capabilities
 
 **Requirement.** A manifest MAY declare `optionalCapabilities` independently of required capabilities. Missing optional grants MUST NOT prevent plugin activation or grant authority. Native services and secrets MUST still require declaration, trusted activation and explicit host approval; unavailable optional facades MUST fail explicitly. Required capability refusal MUST remain unchanged.
+
+## LN-PLUG-150 — Host-run plugin OAuth
+
+<a id="ln-plug-150"></a>
+
+**Requirement.** An enabled, trusted plugin approved for `plugin:oauth` MAY link an account through its async `oauth` API without ever holding a token. The host MUST run consent, store and refresh tokens, attach them to requests and restrict each request to the provider's admitted origins and scopes, and MUST revoke the session on disablement, unload or detach.
+
+Plugins declare `plugin:oauth` in `requiredCapabilities` or `optionalCapabilities`
+and call `connect`, `list`, `fetch` and `disconnect` while active. A provider id
+uses lowercase ASCII letters, digits and hyphens. Requests use `https` without
+embedded credentials, an allowed method and a body of at most 1 MiB, and cannot
+set `Authorization`, `Cookie`, `Proxy-Authorization` or `Host`. A connection
+handle carries the account, granted scopes and expiry but no token. Hosts own
+provider registration, consent and storage; `createInMemoryPluginOAuthHost`
+provides a tokenless provider for tests and Storybook.

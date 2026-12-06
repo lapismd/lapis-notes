@@ -3,6 +3,7 @@ export type HostedPluginCapability =
   | "vault:write"
   | "plugin:data"
   | "plugin:secrets"
+  | "plugin:oauth"
   | "plugin:services"
   | "commands"
   | "notices"
