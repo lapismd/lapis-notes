@@ -316,12 +316,19 @@
     if (canvas.isClosed("runs")) canvas.open("runs");
   }
 
-  function runLabel(run: BackgroundJobRunRecord) {
-    if (run.startedAt < 1_000_000_000_000) return run.localDate;
-    return new Date(run.startedAt).toLocaleString(undefined, {
-      dateStyle: "medium",
-      timeStyle: "short",
+  function runClock(value: number): string {
+    if (value < 1_000_000_000_000) return "Unknown time";
+    return new Date(value).toLocaleString(undefined, {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
     });
+  }
+
+  function runInstant(value: number): string | undefined {
+    if (value < 1_000_000_000_000) return undefined;
+    return new Date(value).toISOString();
   }
 </script>
 
@@ -856,19 +863,48 @@
         </ColumnCanvas.Header>
         <div class="background-jobs-canvas__pane">
           {#if draft && draft.runs.length}
-            <ul class="job-runs">
+            <ol class="job-runs">
               {#each [...draft.runs].reverse() as run (run.id)}
-                <li class="job-run">
-                  <div class="job-run__row">
-                    {@render phaseChip(run.phase)}
-                    <time class="job-run__when" datetime={run.localDate}>
-                      {runLabel(run)}
-                    </time>
+                <li class="job-run" data-phase={run.phase}>
+                  <span class="job-run__marker" aria-hidden="true"></span>
+                  <div class="job-run__body">
+                    <div class="job-run__row">
+                      {@render phaseChip(run.phase)}
+                      <time class="job-run__when" datetime={run.localDate}>
+                        {run.localDate}
+                      </time>
+                    </div>
+                    <dl class="job-run__facts">
+                      <dt>Scheduled</dt>
+                      <dd>
+                        <time datetime={runInstant(run.scheduledAt)}>
+                          {runClock(run.scheduledAt)}
+                        </time>
+                      </dd>
+                      <dt>Started</dt>
+                      <dd>
+                        <time datetime={runInstant(run.startedAt)}>
+                          {runClock(run.startedAt)}
+                        </time>
+                      </dd>
+                      <dt>Finished</dt>
+                      <dd>
+                        {#if run.finishedAt == null}
+                          Still running
+                        {:else}
+                          <time datetime={runInstant(run.finishedAt)}>
+                            {runClock(run.finishedAt)}
+                          </time>
+                        {/if}
+                      </dd>
+                      <dt>Occurrence</dt>
+                      <dd>{run.occurrence}</dd>
+                    </dl>
+                    {#if run.error}<p class="job-run__error">{run.error}</p>{/if}
                   </div>
-                  {#if run.error}<p>{run.error}</p>{/if}
                 </li>
               {/each}
-            </ul>
+            </ol>
           {:else}
             <p class="job-runs__empty">No previous runs.</p>
           {/if}
@@ -1400,11 +1436,89 @@
     gap: 0.4rem;
   }
 
-  .job-runs li {
+  .job-runs {
     display: flex;
+    width: 100%;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 0.35rem;
+    gap: 0;
+    margin: 0.15rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .job-runs li {
+    position: relative;
+    display: block;
+    grid-template-columns: none;
+    grid-template-areas: none;
+    background: transparent;
+    border-radius: 0;
+    padding: 0 0 1.15rem 1.35rem;
+  }
+
+  .job-runs li::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0.28rem;
+    top: 0.72rem;
+    bottom: 0;
+    width: 1px;
+    background: var(--border);
+  }
+
+  .job-runs li:last-child::before {
+    display: none;
+  }
+
+  .job-run__marker {
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0.38rem;
+    box-sizing: border-box;
+    width: 0.62rem;
+    height: 0.62rem;
+    border: 2px solid var(--border);
+    border-radius: 999px;
+    background: var(--background);
+  }
+
+  .job-run[data-phase="completed"] .job-run__marker,
+  .job-run[data-phase="ready"] .job-run__marker {
+    border-color: color-mix(
+      in srgb,
+      var(--success, #16a34a) 70%,
+      var(--foreground)
+    );
+    background: color-mix(
+      in srgb,
+      var(--success, #16a34a) 22%,
+      var(--background)
+    );
+  }
+
+  .job-run[data-phase="paused"] .job-run__marker,
+  .job-run[data-phase="interrupted"] .job-run__marker {
+    border-color: color-mix(in srgb, #b45309 72%, var(--foreground));
+    background: color-mix(in srgb, #b45309 20%, var(--background));
+  }
+
+  .job-run[data-phase="failed"] .job-run__marker {
+    border-color: color-mix(
+      in srgb,
+      var(--destructive, #dc2626) 72%,
+      var(--foreground)
+    );
+    background: color-mix(
+      in srgb,
+      var(--destructive, #dc2626) 18%,
+      var(--background)
+    );
+  }
+
+  .job-run[data-phase="running"] .job-run__marker,
+  .job-run[data-phase="transferred"] .job-run__marker {
+    border-color: color-mix(in srgb, var(--primary) 72%, var(--foreground));
+    background: color-mix(in srgb, var(--primary) 20%, var(--background));
   }
 
   .job-run__row {
@@ -1413,11 +1527,35 @@
     gap: 0.55rem;
   }
 
+  .job-run__facts {
+    display: grid;
+    grid-template-columns: 5.4rem minmax(0, 1fr);
+    gap: 0.22rem 0.4rem;
+    margin: 0.45rem 0 0;
+  }
+
+  .job-run__facts dt,
   .job-run__when,
   .job-runs__empty {
     color: var(--kanban-muted);
+    font-size: 0.72rem;
+    font-weight: 650;
+  }
+
+  .job-run__facts dd {
+    margin: 0;
     font-size: 0.75rem;
     font-weight: 650;
+  }
+
+  .job-run__error {
+    margin: 0.4rem 0 0;
+    color: color-mix(
+      in srgb,
+      var(--destructive, #dc2626) 62%,
+      var(--foreground)
+    );
+    font-size: 0.75rem;
   }
 
   .job-detail :global([data-ui-part="column-close"]),

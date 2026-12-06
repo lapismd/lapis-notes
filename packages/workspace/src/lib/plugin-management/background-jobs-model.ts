@@ -25,7 +25,9 @@ export type BackgroundJobCredentialSetting = {
 export type BackgroundJobRunRecord = {
   id: string;
   phase: string;
+  occurrence: string;
   localDate: string;
+  scheduledAt: number;
   startedAt: number;
   finishedAt: number | null;
   error?: string;
@@ -164,7 +166,9 @@ export function listItems(
       runs: job.runs.map((run) => ({
         id: run.id,
         phase: run.phase,
+        occurrence: run.occurrence,
         localDate: run.localDate,
+        scheduledAt: run.scheduledAt,
         startedAt: run.startedAt,
         finishedAt: run.finishedAt,
         error: run.error ?? undefined,
