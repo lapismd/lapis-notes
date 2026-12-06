@@ -410,6 +410,7 @@
                 {#if draft.kind === "daily"}
                   <section>
                     <h3>Schedule</h3>
+                    <div class="job-detail__section-body">
                     <Field.Field>
                       <Field.Label for="{draft.id}-time">Daily time</Field.Label>
                       <Input
@@ -425,12 +426,14 @@
                         bind:value={draft.timezone}
                       />
                     </Field.Field>
+                    </div>
                   </section>
                 {/if}
 
                 {#if draft.metadataRead !== undefined || draft.frontmatterRead !== undefined || draft.notifications !== undefined || draft.fields.length}
                   <section>
                     <h3>Access</h3>
+                    <div class="job-detail__section-body">
                     {#if draft.metadataRead !== undefined}
                       <Field.Field orientation="horizontal">
                         <Field.Content>
@@ -497,12 +500,14 @@
                         />
                       </Field.Field>
                     {/if}
+                    </div>
                   </section>
                 {/if}
 
                 {#if draft.network.length}
                   <section>
                     <h3>Network access</h3>
+                    <div class="job-detail__section-body">
                     {#each draft.network as grant (grant.origin)}
                       <Field.Field orientation="horizontal">
                         <Field.Content>
@@ -549,12 +554,14 @@
                         </Field.Field>
                       {/if}
                     {/each}
+                    </div>
                   </section>
                 {/if}
 
                 {#if draft.credentials.length}
                   <section>
                     <h3>Credentials</h3>
+                    <div class="job-detail__section-body">
                     {#each draft.credentials as credential (credential.id)}
                       <p>
                         {credential.id}: {credential.configured
@@ -601,11 +608,13 @@
                         </Button>
                       </div>
                     {/each}
+                    </div>
                   </section>
                 {/if}
 
                 <section>
                   <h3>Runs</h3>
+                  <div class="job-detail__section-body">
                   {#if draft.unavailableReason}<p>{draft.unavailableReason}</p>{/if}
                   {#if draft.nextRun}<p>Next run: {draft.nextRun}</p>{/if}
                   {#if draft.lastRun}<p>Last run: {draft.lastRun}</p>{/if}
@@ -634,10 +643,12 @@
                     {/if}
                     <Button type="submit">Save changes</Button>
                   </div>
+                  </div>
                 </section>
 
                 <section>
                   <h3>Move to another runner</h3>
+                  <div class="job-detail__section-body">
                   <p>
                     Pause this job and finish any interrupted run first. Choose
                     the destination vault.
@@ -691,10 +702,12 @@
                   >
                     Release to destination
                   </Button>
+                  </div>
                 </section>
 
                 <section>
                   <h3>Import a job handoff</h3>
+                  <div class="job-detail__section-body">
                   <Field.Field>
                     <Field.Label for="job-handoff-receipt">Handoff receipt</Field.Label>
                     <Textarea id="job-handoff-receipt" bind:value={receipt} />
@@ -707,6 +720,7 @@
                   >
                     Import paused job
                   </Button>
+                  </div>
                 </section>
 
                 {#if notice}<p role="status">{notice}</p>{/if}
@@ -1216,6 +1230,17 @@
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
+  }
+
+  .job-detail__section-body {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.75rem;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    background: var(--ui-workspace-panel);
+    padding: 0.85rem 1rem;
   }
 
   .job-detail :global([data-orientation="horizontal"] [data-ui-part="field-content"]) {
