@@ -89,6 +89,7 @@ import {
   setWorkspaceHostBinding,
 } from "./workspace-host-internal";
 import { getWorkspaceHostBinding } from "./workspace-host";
+import { installConfigurationOptionSourceBridge } from "./configuration-option-source-bridge";
 import {
   DiagnosticsManager,
   pathFromDiagnosticResource,
@@ -2092,6 +2093,7 @@ export class Workspace extends EventDispatcher<{
   readonly #workspaceHostViewDisposers = new Map<string, () => void>();
   #configurationBridgeDisposer: (() => void) | null = null;
   #editorViewBridgeDisposer: (() => void) | null = null;
+  #optionSourceBridgeDisposer: (() => void) | null = null;
   #pluginSettingsBridgeDisposer: (() => void) | null = null;
   #statusBarBridgeDisposer: (() => void) | null = null;
   #notificationProgressBridgeDisposer: (() => void) | null = null;
@@ -3127,6 +3129,10 @@ export class Workspace extends EventDispatcher<{
     });
     this.installStatusBarBridge(this.#workspaceHostController);
     this.installNotificationProgressBridge(this.#workspaceHostController);
+    this.#optionSourceBridgeDisposer = installConfigurationOptionSourceBridge(
+      this.app,
+      this.#workspaceHostController,
+    );
     this.diagnostics = new DiagnosticsManager(
       this.#workspaceHostController.diagnostics,
       () => new Menu(),
@@ -3332,6 +3338,8 @@ export class Workspace extends EventDispatcher<{
     this.#commandBridgeDisposer = null;
     this.#editorViewBridgeDisposer?.();
     this.#editorViewBridgeDisposer = null;
+    this.#optionSourceBridgeDisposer?.();
+    this.#optionSourceBridgeDisposer = null;
     this.#workspaceHostViewDisposers.forEach((dispose) => dispose());
     this.#workspaceHostViewDisposers.clear();
     await this.#workspaceHostController?.dispose();
