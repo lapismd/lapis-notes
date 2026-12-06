@@ -5,7 +5,7 @@ LN-PLUG-149 optional declarations permit local plugin features without granting 
 Disabling or unloading a plugin retires its active LN-PLUG-144 credential
 facade, including references retained by earlier plugin code.
 
-Background jobs settings under LN-PLUG-143 shares the owning workspace Settings controller. Approval, capability selection, pause, manual runs and handoff use the App-owned port; status refresh is passive observation. A presentational Background jobs workspace view opens fixture jobs in a column canvas. Selecting a job shows its details and settings, and saving changes only that story state. The view does not call the admitted port.
+Background jobs settings under LN-PLUG-143 share the owning workspace Settings controller and show the runner ID, vault ID, and trust approval. The background-jobs workspace view lists admitted jobs and calls the App-owned port for schedule, capability, pause, manual run, acknowledgment, credentials, and destination-bound handoff. Control errors stay visible and are not replayed.
 
 LN-PLUG-145/146 keep network origin, private-network and credential-binding
 approval explicit. New grants start unapproved; write-only key replacement and

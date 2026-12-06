@@ -25,11 +25,12 @@
   import PauseIcon from "@lucide/svelte/icons/pause";
   import ServerIcon from "@lucide/svelte/icons/server";
   import TimerIcon from "@lucide/svelte/icons/timer";
-  import { untrack } from "svelte";
+  import { tick, untrack } from "svelte";
   import type {
+    BackgroundJobActions,
     BackgroundJobDestination,
     BackgroundJobListItem,
-  } from "./background-jobs-view";
+  } from "./background-jobs-model";
 
   const scheduleOptions = [
     { value: "interval", label: "Fixed interval", icon: TimerIcon },
@@ -39,11 +40,13 @@
   let {
     jobs: initialJobs,
     destinations = [],
+    actions,
   }: {
     jobs: BackgroundJobListItem[];
     destinations?: BackgroundJobDestination[];
+    actions: BackgroundJobActions;
   } = $props();
-  let jobs = $state(untrack(() => initialJobs.map((job) => clone(job))));
+  const jobs = $derived(initialJobs.map((job) => clone(job)));
   const canvas = ColumnCanvas.createColumnCanvasController({
     columns: {
       jobs: {
@@ -105,12 +108,23 @@
     return intervalPhrase(job.seconds);
   }
 
+  function phaseTone(
+    phase: string,
+  ): "neutral" | "accent" | "success" | "warning" | "danger" {
+    if (phase === "ready" || phase === "completed") return "success";
+    if (phase === "paused" || phase === "interrupted") return "warning";
+    if (phase === "failed") return "danger";
+    if (phase === "running") return "accent";
+    return "neutral";
+  }
+
   function jobTags(job: BackgroundJobListItem): TagListItem[] {
     return [
       {
         id: `${job.id}-schedule`,
         label: job.kind === "daily" ? "Daily" : "Interval",
         icon: job.kind === "daily" ? CalendarIcon : TimerIcon,
+        tone: job.kind === "daily" ? "accent" : "neutral",
       },
       {
         id: `${job.id}-phase`,
@@ -121,6 +135,7 @@
             : job.phase === "transferred"
               ? ArrowRightLeftIcon
               : CircleIcon,
+        tone: phaseTone(job.phase),
       },
     ];
   }
@@ -149,70 +164,99 @@
     if (draft && Number.isSafeInteger(next)) draft.seconds = next;
   }
 
-  function toggle(id: string) {
+  function failure(cause: unknown): string {
+    return cause instanceof Error
+      ? cause.message
+      : "Background job control failed.";
+  }
+
+  async function adoptServerStatus() {
+    await tick();
+    if (!draft) return;
+    const updated = jobs.find((job) => job.id === draft.id);
+    if (!updated) return;
+    draft.enabled = updated.enabled;
+    draft.phase = updated.phase;
+    draft.lastRun = updated.lastRun;
+    draft.lastError = updated.lastError;
+    draft.nextRun = updated.nextRun;
+    draft.interrupted = updated.interrupted;
+    draft.interruptedRunId = updated.interruptedRunId;
+    draft.unavailableReason = updated.unavailableReason;
+    draft.credentials = updated.credentials.map((credential) => ({
+      ...credential,
+    }));
+  }
+
+  async function toggle(id: string) {
     const job = jobs.find((item) => item.id === id);
     if (!job) return;
-    job.enabled = !job.enabled;
-    job.phase = job.enabled ? "idle" : "paused";
-    if (draft?.id === id) {
-      draft.enabled = job.enabled;
-      draft.phase = job.phase;
+    try {
+      await actions.setEnabled(job, !job.enabled);
+      await adoptServerStatus();
+    } catch (cause) {
+      notice = failure(cause);
     }
   }
 
-  function save() {
-    const job = currentJob();
-    if (!draft || !job) return;
-    Object.assign(job, clone(draft));
-    notice = "Saved";
+  async function save() {
+    if (!draft) return;
+    try {
+      await actions.save(clone(draft));
+      notice = "Saved";
+      await adoptServerStatus();
+    } catch (cause) {
+      notice = failure(cause);
+    }
   }
 
-  function runNow() {
+  async function runNow() {
     const job = currentJob();
     if (!draft || !job || !draft.enabled) return;
-    draft.lastRun = "Just now · succeeded";
-    job.lastRun = draft.lastRun;
-    notice = "Run requested";
+    try {
+      await actions.runNow(job);
+      notice = "Run requested";
+      await adoptServerStatus();
+    } catch (cause) {
+      notice = failure(cause);
+    }
   }
 
-  function acknowledge() {
+  async function acknowledge() {
     const job = currentJob();
     if (!draft || !job) return;
-    draft.interrupted = false;
-    draft.enabled = false;
-    draft.phase = "paused";
-    draft.lastRun = "Acknowledged · paused";
-    Object.assign(job, {
-      interrupted: false,
-      enabled: false,
-      phase: "paused",
-      lastRun: draft.lastRun,
-    });
-    notice = "Interrupted run acknowledged";
+    try {
+      await actions.acknowledge(job);
+      notice = "Interrupted run acknowledged";
+      await adoptServerStatus();
+    } catch (cause) {
+      notice = failure(cause);
+    }
   }
 
-  function replaceKey(id: string) {
-    const job = currentJob();
-    if (!draft || !job) return;
+  async function replaceKey(id: string) {
+    if (!draft) return;
     const value = draft.credentialDrafts[id] ?? "";
     if (!value) return;
-    const credential = draft.credentials.find((item) => item.id === id);
-    const stored = job.credentials.find((item) => item.id === id);
-    if (credential) credential.configured = true;
-    if (stored) stored.configured = true;
     draft.credentialDrafts[id] = "";
-    job.credentialDrafts[id] = "";
-    notice = "Key replaced";
+    try {
+      await actions.replaceKey(draft, id, value);
+      notice = "Key replaced";
+      await adoptServerStatus();
+    } catch (cause) {
+      notice = failure(cause);
+    }
   }
 
-  function removeKey(id: string) {
-    const job = currentJob();
-    if (!draft || !job) return;
-    const credential = draft.credentials.find((item) => item.id === id);
-    const stored = job.credentials.find((item) => item.id === id);
-    if (credential) credential.configured = false;
-    if (stored) stored.configured = false;
-    notice = "Key removed";
+  async function removeKey(id: string) {
+    if (!draft) return;
+    try {
+      await actions.removeKey(draft, id);
+      notice = "Key removed";
+      await adoptServerStatus();
+    } catch (cause) {
+      notice = failure(cause);
+    }
   }
 
   function chooseDestination(destination: BackgroundJobDestination) {
@@ -221,23 +265,30 @@
     draft.destinationVault = destination.vaultId;
   }
 
-  function release() {
-    const job = currentJob();
-    if (!draft || !job) return;
+  async function release() {
+    if (!draft) return;
     if (!draft.destination.trim() || !draft.destinationVault.trim()) return;
-    draft.enabled = false;
-    draft.phase = "transferred";
-    job.enabled = false;
-    job.phase = "transferred";
-    job.destination = draft.destination;
-    job.destinationVault = draft.destinationVault;
-    notice = "Released to the destination. This job stays paused here.";
+    try {
+      await actions.release(clone(draft));
+      notice = "Released to the destination. This job stays paused here.";
+      await adoptServerStatus();
+    } catch (cause) {
+      notice = failure(cause);
+    }
   }
 
-  function importReceipt() {
+  async function importReceipt() {
     if (!receipt.trim()) return;
-    notice = "Imported as a paused job";
+    const submitted = receipt;
     receipt = "";
+    try {
+      await actions.importReceipt(submitted);
+      notice = "Imported as a paused job";
+      await adoptServerStatus();
+    } catch (cause) {
+      receipt = submitted;
+      notice = failure(cause);
+    }
   }
 
   function closeDetail() {
@@ -248,7 +299,7 @@
 </script>
 
 {#snippet phaseChip(phase: string)}
-  <span class="background-job__chip">
+  <span class="background-job__chip" data-phase={phase}>
     {#if phase === "paused"}
       <PauseIcon aria-hidden="true" />
     {:else if phase === "transferred"}
@@ -344,19 +395,23 @@
                     onchange={() => toggle(draft.id)}
                   />
                 </span>
-                <h2 class={{ "job-detail__title--paused": !draft.enabled }}>
-                  {draft.title}
-                </h2>
+                <div class="job-detail__heading">
+                  <h2 class={{ "job-detail__title--paused": !draft.enabled }}>
+                    {draft.title}
+                  </h2>
+                  <p>{draft.description}</p>
+                </div>
               </div>
-              <p>{draft.description}</p>
               <div class="job-detail__chips">
                 {@render phaseChip(draft.phase)}
-                <InlineOptionPicker
-                  value={draft.kind}
-                  options={scheduleOptions}
-                  ariaLabel="Schedule"
-                  onChange={setSchedule}
-                />
+                <span class="job-detail__kind" data-kind={draft.kind}>
+                  <InlineOptionPicker
+                    value={draft.kind}
+                    options={scheduleOptions}
+                    ariaLabel="Schedule"
+                    onChange={setSchedule}
+                  />
+                </span>
                 {#if draft.kind === "interval"}
                   <Popover.Root>
                     <Popover.Trigger
@@ -710,7 +765,11 @@
                   <div class="job-detail__section-body">
                   <Field.Field>
                     <Field.Label for="job-handoff-receipt">Handoff receipt</Field.Label>
-                    <Textarea id="job-handoff-receipt" bind:value={receipt} />
+                    <Textarea
+                      id="job-handoff-receipt"
+                      class="job-handoff-receipt"
+                      bind:value={receipt}
+                    />
                   </Field.Field>
                   <Button
                     type="button"
@@ -835,7 +894,7 @@
     padding: 0.55rem 0.65rem 0.65rem;
   }
 
-  .job-checkbox {
+  li > .job-checkbox {
     grid-area: check;
   }
 
@@ -908,6 +967,66 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.35rem;
+  }
+
+  .job-detail__chips .background-job__chip {
+    height: auto;
+    min-height: 1.75rem;
+    gap: 0.4rem;
+    padding: 0 0.6rem;
+    font-size: 0.78rem;
+    font-weight: 650;
+  }
+
+  .job-detail__chips .background-job__chip :global(svg) {
+    width: 0.86rem;
+    height: 0.86rem;
+  }
+
+  .job-detail__chips .background-job__chip[data-phase="ready"],
+  .job-detail__chips .background-job__chip[data-phase="completed"] {
+    color: color-mix(in srgb, var(--success, #16a34a) 60%, var(--foreground));
+    border-color: color-mix(
+      in srgb,
+      var(--success, #16a34a) 44%,
+      var(--border)
+    );
+    background: color-mix(
+      in srgb,
+      var(--success, #16a34a) 14%,
+      var(--background)
+    );
+  }
+
+  .job-detail__chips .background-job__chip[data-phase="paused"],
+  .job-detail__chips .background-job__chip[data-phase="interrupted"] {
+    border-color: color-mix(in srgb, #b45309 42%, var(--border));
+    background: color-mix(in srgb, #b45309 13%, var(--background));
+  }
+
+  .job-detail__chips .background-job__chip[data-phase="failed"] {
+    border-color: color-mix(
+      in srgb,
+      var(--destructive, #dc2626) 42%,
+      var(--border)
+    );
+    background: color-mix(
+      in srgb,
+      var(--destructive, #dc2626) 10%,
+      var(--background)
+    );
+  }
+
+  .job-detail__chips .background-job__chip[data-phase="running"],
+  .job-detail__kind[data-kind="daily"]
+    :global(.cv-form-inline-option-trigger) {
+    border-color: color-mix(in srgb, var(--primary) 38%, var(--border));
+    background: color-mix(in srgb, var(--primary) 12%, var(--background));
+  }
+
+  .job-detail__kind {
+    display: inline-flex;
+    max-width: 100%;
   }
 
   .background-job__chip {
@@ -1145,10 +1264,21 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
-    gap: 0.55rem;
+    column-gap: 0.55rem;
   }
 
-  header > p,
+  .job-detail__title-row .job-checkbox {
+    margin-top: 0.05rem;
+  }
+
+  .job-detail__heading {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .job-detail__heading p,
   section p {
     margin: 0;
     color: var(--muted-foreground);
@@ -1241,6 +1371,10 @@
     border-radius: 0.5rem;
     background: var(--ui-workspace-panel);
     padding: 0.85rem 1rem;
+  }
+
+  .job-detail :global(.job-handoff-receipt) {
+    background-color: var(--background);
   }
 
   .job-detail :global([data-orientation="horizontal"] [data-ui-part="field-content"]) {

@@ -3,9 +3,10 @@
     App,
     MemoryAppDatabase,
     MemoryVaultAdapter,
-    type BackgroundJobSnapshot,
-    type BackgroundJobCommand,
-  } from "@lapis-notes/api";
+  type BackgroundJobSnapshot,
+  type BackgroundJobStatus,
+  type BackgroundJobCommand,
+} from "@lapis-notes/api";
   import { getWorkspaceHostBinding } from "@lapis-notes/api/workspace-host";
   import { registerPluginManagementSettings } from "@lapis-notes/workspace";
   import { WorkspaceSettingsSurface } from "@lapismd/design-core/workspace/settings";
@@ -15,13 +16,104 @@
     network = false,
     locked = false,
     changed = false,
+    several = false,
+    untrusted = false,
   }: {
     fail?: boolean;
     network?: boolean;
     locked?: boolean;
     changed?: boolean;
+    several?: boolean;
+    untrusted?: boolean;
   } = $props();
   let lastCommand = $state("");
+  function enabledJob(
+    descriptor: BackgroundJobStatus["descriptor"],
+    extra: Partial<BackgroundJobStatus> = {},
+  ): BackgroundJobStatus {
+    const job: BackgroundJobStatus = {
+      pluginId: "example",
+      fingerprint: "a".repeat(64),
+      configuration: null,
+      phase: "ready",
+      runs: [],
+      nextRunAt: null,
+      unavailableReason: null,
+      descriptor,
+      ...extra,
+    };
+    job.configuration = {
+      fingerprint: job.fingerprint,
+      schedule: descriptor.schedule,
+      permissions: descriptor.permissions,
+      enabled: true,
+      nativeNotifications: false,
+    };
+    return job;
+  }
+  function enabledJobs(): BackgroundJobStatus[] {
+    return [
+      enabledJob({
+        id: "refresh",
+        title: "Refresh saved data",
+        description: "Check saved vault metadata on a schedule.",
+        entry: "jobs/refresh.js",
+        schedule: { kind: "interval", seconds: 300 },
+        permissions: {
+          metadataRead: true,
+          frontmatterRead: false,
+          notifications: true,
+          frontmatterFields: [],
+        },
+      }),
+      enabledJob({
+        id: "digest",
+        title: "Daily digest",
+        description: "Summarize notes changed during the day.",
+        entry: "jobs/digest.js",
+        schedule: {
+          kind: "daily",
+          hour: 8,
+          minute: 0,
+          timezone: "Europe/London",
+        },
+        permissions: {
+          metadataRead: true,
+          frontmatterRead: true,
+          notifications: true,
+          frontmatterFields: [],
+        },
+      }),
+      enabledJob(
+        {
+          id: "bank-sync",
+          title: "Sync bank balances",
+          description: "Read balances from the bank on a fixed interval.",
+          entry: "jobs/bank-sync.js",
+          schedule: { kind: "interval", seconds: 900 },
+          permissions: {
+            metadataRead: false,
+            frontmatterRead: false,
+            notifications: false,
+            frontmatterFields: [],
+            network: [
+              {
+                origin: "https://bank.example",
+                methods: ["GET"],
+                allowPrivateNetwork: false,
+                credentials: [
+                  { id: "bank", header: "authorization", prefix: "Bearer " },
+                ],
+              },
+            ],
+          },
+        },
+        {
+          credentials: [{ id: "bank", configured: true, unavailableReason: null }],
+        },
+      ),
+    ];
+  }
   let snapshot: BackgroundJobSnapshot = {
     revision: 0,
     runnerId: "89b52d9a-2fe1-43f1-877f-09581c5533c6",
@@ -99,6 +191,8 @@
         "Plugin changed; review its background permissions again";
       if (job.credentials) job.credentials[0].configured = true;
     }
+    if (several) snapshot.jobs = enabledJobs();
+    if (untrusted) snapshot.trusted = false;
   });
   const app = new App({
     version: "0.1.0-story",
@@ -120,7 +214,14 @@
             throw new Error(
               "The native runner is unavailable. Refresh status before retrying.",
             );
-          const job = snapshot.jobs[0];
+          const job =
+            "jobId" in command
+              ? (snapshot.jobs.find(
+                  (item) =>
+                    item.pluginId === command.pluginId &&
+                    item.descriptor.id === command.jobId,
+                ) ?? snapshot.jobs[0])
+              : snapshot.jobs[0];
           if (command.kind === "storeCredential") {
             if (locked) throw new Error("Native credential store is locked");
             job.credentials = [
@@ -141,6 +242,10 @@
             job.phase = "paused";
           }
           if (command.kind === "runNow") job.phase = "completed";
+          if (command.kind === "fence") {
+            snapshot.trusted = command.trusted;
+            snapshot.safeMode = command.safeMode;
+          }
           snapshot.revision++;
         }
         return JSON.parse(JSON.stringify(snapshot)) as BackgroundJobSnapshot;
@@ -172,7 +277,22 @@
   });
 </script>
 
-<div data-ready={ready || undefined}>
+<div class="background-jobs-story" data-ready={ready || undefined}>
   {#if ready}<WorkspaceSettingsSurface {controller} />{/if}
   <output class="sr-only" data-testid="job-command">{lastCommand}</output>
 </div>
+
+<style>
+  .background-jobs-story {
+    display: flex;
+    height: 100%;
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  .background-jobs-story :global([data-app-settings-root]) {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+  }
+</style>

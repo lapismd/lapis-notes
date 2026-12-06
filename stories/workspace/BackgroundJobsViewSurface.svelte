@@ -5,13 +5,12 @@
     MemoryAppDatabase,
     MemoryVaultAdapter,
     provideApplicationState,
+    type BackgroundJobCommand,
+    type BackgroundJobSnapshot,
+    type BackgroundJobStatus,
   } from "@lapis-notes/api";
   import { getWorkspaceHostBinding } from "@lapis-notes/api/workspace-host";
-  import {
-    BackgroundJobsView,
-    WorkspaceShell,
-    type BackgroundJobListItem,
-  } from "@lapis-notes/workspace";
+  import { BackgroundJobsView, WorkspaceShell } from "@lapis-notes/workspace";
   import { onMount } from "svelte";
 
   const destinations = [
@@ -26,79 +25,116 @@
       vaultId: "vault-archive",
     },
   ];
-  const jobs: BackgroundJobListItem[] = [
-    {
+  const fingerprint = "a".repeat(64);
+  let lastCommand = $state("");
+  let snapshot: BackgroundJobSnapshot = {
+    revision: 0,
+    runnerId: "89b52d9a-2fe1-43f1-877f-09581c5533c6",
+    vaultId: "6c9a720b-21d6-46fd-8326-5640693cd1fd",
+    nativeNotificationsAvailable: true,
+    trusted: true,
+    safeMode: false,
+    transfer: null,
+    jobs: [],
+  };
+  function job(
+    descriptor: BackgroundJobStatus["descriptor"],
+    extra: Partial<BackgroundJobStatus> = {},
+    enabled = true,
+  ): BackgroundJobStatus {
+    return {
+      pluginId: "example",
+      fingerprint,
+      phase: enabled ? "ready" : "paused",
+      runs: [],
+      nextRunAt: null,
+      unavailableReason: null,
+      descriptor,
+      configuration: {
+        fingerprint,
+        schedule: descriptor.schedule,
+        permissions: {
+          metadataRead: descriptor.permissions.metadataRead,
+          frontmatterRead: descriptor.permissions.frontmatterRead,
+          notifications: descriptor.permissions.notifications,
+          frontmatterFields: [...descriptor.permissions.frontmatterFields],
+        },
+        enabled,
+        nativeNotifications: false,
+      },
+      ...extra,
+    };
+  }
+  snapshot.jobs = [
+    job({
       id: "refresh",
       title: "Refresh saved data",
       description: "Check saved vault metadata on a schedule.",
-      enabled: true,
-      phase: "idle",
-      kind: "interval",
-      seconds: 300,
-      time: "08:00",
-      timezone: "Europe/London",
-      metadataRead: true,
-      notifications: true,
-      nativeNotifications: false,
-      systemAlertsAvailable: true,
-      fields: [],
-      network: [],
-      credentials: [],
-      credentialDrafts: {},
-      nextRun: "In 4 minutes",
-      lastRun: "Today at 09:00 · succeeded",
-      destination: "",
-      destinationVault: "",
-    },
-    {
+      entry: "jobs/refresh.js",
+      schedule: { kind: "interval", seconds: 300 },
+      permissions: {
+        metadataRead: true,
+        frontmatterRead: false,
+        notifications: true,
+        frontmatterFields: [],
+      },
+    }),
+    job({
       id: "digest",
       title: "Daily digest",
       description: "Summarize notes changed during the day.",
-      enabled: true,
-      phase: "idle",
-      kind: "daily",
-      seconds: 86400,
-      time: "08:00",
-      timezone: "Europe/London",
-      frontmatterRead: true,
-      fields: [{ name: "tags", enabled: true }],
-      network: [],
-      credentials: [],
-      credentialDrafts: {},
-      destination: "",
-      destinationVault: "",
-    },
-    {
-      id: "bank-sync",
-      title: "Sync bank balances",
-      description: "Read balances from the bank on a fixed interval.",
-      enabled: false,
-      phase: "paused",
-      kind: "interval",
-      seconds: 900,
-      time: "08:00",
-      timezone: "Europe/London",
-      fields: [],
-      network: [
-        {
-          origin: "https://bank.example",
-          methods: ["GET"],
-          allowPrivateNetwork: true,
-          approved: false,
-          privateNetwork: false,
-          credentialId: "bank-token",
-          header: "Authorization",
-          sendCredential: false,
+      entry: "jobs/digest.js",
+      schedule: { kind: "daily", hour: 8, minute: 0, timezone: "Europe/London" },
+      permissions: {
+        metadataRead: true,
+        frontmatterRead: true,
+        notifications: false,
+        frontmatterFields: ["tags"],
+      },
+    }),
+    job(
+      {
+        id: "bank-sync",
+        title: "Sync bank balances",
+        description: "Read balances from the bank on a fixed interval.",
+        entry: "jobs/bank-sync.js",
+        schedule: { kind: "interval", seconds: 900 },
+        permissions: {
+          metadataRead: false,
+          frontmatterRead: false,
+          notifications: false,
+          frontmatterFields: [],
+          network: [
+            {
+              origin: "https://bank.example",
+              methods: ["GET"],
+              allowPrivateNetwork: true,
+              credentials: [
+                { id: "bank-token", header: "authorization", prefix: "Bearer " },
+              ],
+            },
+          ],
         },
-      ],
-      credentials: [{ id: "bank-token", configured: false }],
-      credentialDrafts: {},
-      lastRun: "Yesterday · interrupted",
-      lastError: "The connection closed before balances were saved.",
-      interrupted: true,
-      destination: "",
-      destinationVault: "",
-    },
+      },
+      {
+        credentials: [
+          { id: "bank-token", configured: false, unavailableReason: null },
+        ],
+        runs: [
+          {
+            id: "4f6a1c20-6a1e-4b5d-9c33-0a1b2c3d4e5f",
+            occurrence: "2026-12-05",
+            localDate: "2026-12-05",
+            scheduledAt: 1,
+            startedAt: 1,
+            finishedAt: 2,
+            phase: "interrupted",
+            error: "The connection closed before balances were saved.",
+          },
+        ],
+      },
+      false,
+    ),
   ];
   const layout = {
     main: {
@@ -151,12 +187,66 @@
       ".lapis/workspace.json": JSON.stringify(layout),
     }),
     appDatabase: new MemoryAppDatabase("background-jobs-view-story"),
+    nativeBackgroundJobs: {
+      async call(command: BackgroundJobCommand) {
+        if (command.kind !== "list") {
+          lastCommand = JSON.stringify(command);
+          const current =
+            "jobId" in command
+              ? snapshot.jobs.find(
+                  (item) =>
+                    item.pluginId === command.pluginId &&
+                    item.descriptor.id === command.jobId,
+                )
+              : undefined;
+          if (current && command.kind === "configure") {
+            current.configuration = command.configuration;
+            current.phase = command.configuration.enabled ? "ready" : "paused";
+            current.unavailableReason = null;
+          }
+          if (current && command.kind === "pause" && current.configuration) {
+            current.configuration = {
+              ...current.configuration,
+              enabled: false,
+            };
+            current.phase = "paused";
+          }
+          if (current && command.kind === "runNow") current.phase = "completed";
+          if (current && command.kind === "resolve") {
+            current.runs = current.runs.map((run) =>
+              run.id === command.runId
+                ? { ...run, phase: "completed", error: null }
+                : run,
+            );
+          }
+          if (current && command.kind === "storeCredential") {
+            current.credentials = [
+              {
+                id: command.credentialId,
+                configured: command.value !== null,
+                unavailableReason: null,
+              },
+            ];
+          }
+          if (current && command.kind === "transfer") {
+            if (current.configuration)
+              current.configuration = {
+                ...current.configuration,
+                enabled: false,
+              };
+            current.phase = "transferred";
+          }
+          snapshot.revision += 1;
+        }
+        return JSON.parse(JSON.stringify(snapshot)) as BackgroundJobSnapshot;
+      },
+    },
   });
   provideApplicationState(app);
   const disposeCompatibility = installApplicationCompatibility(app);
   app.workspace.registerView(
     "background-jobs",
-    (leaf) => new BackgroundJobsView(leaf, jobs, destinations),
+    (leaf) => new BackgroundJobsView(leaf, destinations),
   );
   let ready = $state(false);
 
@@ -180,6 +270,7 @@
     return () => {
       disposed = true;
       void (async () => {
+        await app.backgroundJobs?.detach();
         await app.workspace.disposeWorkspaceHost();
         await app.metadataCache.dispose();
         await app.appDatabase.close();
@@ -196,6 +287,7 @@
   data-ready={ready || undefined}
 >
   {#if ready}<WorkspaceShell {app} workspaceLabel="Background jobs" />{/if}
+  <div class="sr-only" data-testid="job-command">{lastCommand}</div>
 </div>
 
 <style>

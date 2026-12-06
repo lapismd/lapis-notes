@@ -2,6 +2,8 @@
 
 The workspace plugin browser uses the API’s optional download summary for both the author byline and the labeled 30-day and lifetime counts under [LN-WS-089](../workspace-shell/plugin-management.md#ln-ws-089).
 
+The background-jobs workspace view under LN-PLUG-143 lists admitted jobs and calls the App-owned port for schedule, capability, pause, manual run, acknowledgment, credentials, and destination-bound handoff. Settings keep the runner ID, vault ID, and trust approval. The package exports the view type and leaf without a new public contract.
+
 Live view-state comparison under LN-WS-098 treats omitted undefined optional
 keys as equivalent to their JSON projection. This retains the claimed view
 and its interaction state without changing public exports, explicit

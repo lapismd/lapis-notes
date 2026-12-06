@@ -60,8 +60,13 @@ export const JobList: Story = {
     await expect(
       canvas.getByRole("button", { name: "Interval: Every 10 minutes" }),
     ).toBeVisible();
-    await expect(canvas.getAllByText("Every 10 minutes")).toHaveLength(2);
+    await waitFor(() =>
+      expect(canvas.getAllByText("Every 10 minutes")).toHaveLength(2),
+    );
     await expect(canvas.getByRole("status")).toHaveTextContent("Saved");
+    await expect(canvas.getByTestId("job-command")).toHaveTextContent(
+      '"seconds":600',
+    );
     await userEvent.click(
       canvas.getByRole("button", { name: /Sync bank balances/ }),
     );
@@ -81,6 +86,17 @@ export const JobList: Story = {
     await expect(
       canvas.getByRole("button", { name: "Release to destination" }),
     ).toBeEnabled();
-    await canvas.findByRole("button", { name: "Acknowledge interrupted run" });
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Release to destination" }),
+    );
+    await expect(canvas.getByTestId("job-command")).toHaveTextContent(
+      '"toVaultId":"vault-archive"',
+    );
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Acknowledge interrupted run" }),
+    );
+    await expect(canvas.getByTestId("job-command")).toHaveTextContent(
+      '"kind":"resolve"',
+    );
   },
 };

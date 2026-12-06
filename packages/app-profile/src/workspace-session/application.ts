@@ -6,6 +6,7 @@ import {
 } from "@lapis-notes/api";
 import { appStatePath } from "@lapis-notes/api/path";
 import {
+  registerNotesBackgroundJobs,
   registerNotesPluginBrowser,
   registerNotesPluginSettings,
 } from "../index";
@@ -40,6 +41,7 @@ export function createNotesApplication(options: NotesWorkspaceSessionProps) {
   const releaseCompatibility = installApplicationCompatibility(app);
   const releaseSettings = registerNotesPluginSettings(app);
   const releaseBrowser = registerNotesPluginBrowser(app);
+  const releaseBackgroundJobs = registerNotesBackgroundJobs(app);
   const daily = registerDefaultDailyDocumentProvider(app);
   const releaseHost = options.host?.attach?.(app, syncHost);
   return {
@@ -52,6 +54,7 @@ export function createNotesApplication(options: NotesWorkspaceSessionProps) {
     release() {
       daily.dispose();
       releaseBrowser();
+      releaseBackgroundJobs();
       releaseSettings();
       releaseHost?.();
       releaseCompatibility();

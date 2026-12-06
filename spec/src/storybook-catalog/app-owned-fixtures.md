@@ -2,14 +2,13 @@
 
 The Background Jobs settings fixture under LN-PLUG-143 mounts the production
 WorkspaceSettingsSurface with a real App and admitted simulated transport.
-Its approval/schedule/pause and control-failure stories retain accessibility
-checks and visual-pending status.
+It shows the runner ID, vault ID, and trust approval. Its stories retain
+accessibility checks and visual-pending status.
 
-The Background Jobs workspace view is a presentational prototype under the
-same requirement. It opens a `background-jobs` leaf in the production
-WorkspaceShell and uses the Tasks column canvas: a job list, and a detail
-column for the selected job's settings. Saving changes only that story state.
-The view does not call the admitted port and remains visual-pending.
+The Background Jobs workspace view opens a `background-jobs` leaf in the
+production WorkspaceShell. Selecting a job shows its details and settings.
+Saving, releasing, and acknowledging call the admitted simulated port. The
+view remains visual-pending.
 
 The Notes Session integration family mounts the production App Profile session
 under LN-PKG-132, covering ready document opening, optional native Repository

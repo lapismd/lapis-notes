@@ -380,3 +380,5 @@ Notebook qualification MUST prove generated host modules against the aligned Des
 LN-PLUG-147/148 define the optional, explicitly admitted native service port. Hosts own execution and custody; App Profile forwards the port without a renderer scheduler.
 
 Host-run plugin OAuth under [LN-PLUG-150](../plugin-model/application-services.md#ln-plug-150) is a host port. Hosts own consent, token custody and provider policy, and the renderer never receives tokens.
+
+LN-PLUG-143 registers the background-jobs leaf, ribbon, and command from App Profile. The view calls the admitted port. Hosts still own execution, and standalone Web supplies no scheduler.
