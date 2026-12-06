@@ -14,6 +14,18 @@
   } from "@lapis-notes/workspace";
   import { onMount } from "svelte";
 
+  const destinations = [
+    {
+      vaultName: "Field notes",
+      runnerId: "9f2c1a40-7b18-4e2d-9c55-1a0e6d4b8821",
+      vaultId: "vault-field",
+    },
+    {
+      vaultName: "Archive",
+      runnerId: "c31e88b2-0a44-4f91-b6d0-77a91c2e10ab",
+      vaultId: "vault-archive",
+    },
+  ];
   const jobs: BackgroundJobListItem[] = [
     {
       id: "refresh",
@@ -144,7 +156,7 @@
   const disposeCompatibility = installApplicationCompatibility(app);
   app.workspace.registerView(
     "background-jobs",
-    (leaf) => new BackgroundJobsView(leaf, jobs),
+    (leaf) => new BackgroundJobsView(leaf, jobs, destinations),
   );
   let ready = $state(false);
 

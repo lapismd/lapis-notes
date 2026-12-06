@@ -21,6 +21,12 @@ export type BackgroundJobCredentialSetting = {
   unavailableReason?: string;
 };
 
+export type BackgroundJobDestination = {
+  runnerId: string;
+  vaultId: string;
+  vaultName: string;
+};
+
 export type BackgroundJobListItem = {
   id: string;
   title: string;
@@ -56,6 +62,7 @@ export class BackgroundJobsView extends ItemView {
   constructor(
     leaf: WorkspaceLeaf,
     private readonly jobs: BackgroundJobListItem[],
+    private readonly destinations: BackgroundJobDestination[] = [],
   ) {
     super(leaf);
     this.icon = "clock";
@@ -88,7 +95,7 @@ export class BackgroundJobsView extends ItemView {
     this.contentEl.style.overflow = "hidden";
     this.component = mount(BackgroundJobsList, {
       target: this.contentEl,
-      props: { jobs: this.jobs },
+      props: { jobs: this.jobs, destinations: this.destinations },
     });
   }
 

@@ -6,6 +6,7 @@
   } from "@lapismd/design-core/forms/quantity-input";
   import { Button } from "@lapismd/design-core/shadcn/button";
   import * as ColumnCanvas from "@lapismd/design-core/shadcn/column-canvas";
+  import * as CommandView from "@lapismd/design-core/shadcn/command-view";
   import * as Field from "@lapismd/design-core/shadcn/field";
   import { Input } from "@lapismd/design-core/shadcn/input";
   import * as Popover from "@lapismd/design-core/shadcn/popover";
@@ -13,19 +14,30 @@
   import { Textarea } from "@lapismd/design-core/shadcn/textarea";
   import ArrowRightLeftIcon from "@lucide/svelte/icons/arrow-right-left";
   import CalendarIcon from "@lucide/svelte/icons/calendar";
+  import SquareCheckIcon from "@lucide/svelte/icons/square-check";
   import CircleIcon from "@lucide/svelte/icons/circle";
   import ClockIcon from "@lucide/svelte/icons/clock";
   import PauseIcon from "@lucide/svelte/icons/pause";
+  import ServerIcon from "@lucide/svelte/icons/server";
   import TimerIcon from "@lucide/svelte/icons/timer";
   import { untrack } from "svelte";
-  import type { BackgroundJobListItem } from "./background-jobs-view";
+  import type {
+    BackgroundJobDestination,
+    BackgroundJobListItem,
+  } from "./background-jobs-view";
 
   const scheduleOptions = [
     { value: "interval", label: "Fixed interval", icon: TimerIcon },
     { value: "daily", label: "Daily", icon: CalendarIcon },
   ];
 
-  let { jobs: initialJobs }: { jobs: BackgroundJobListItem[] } = $props();
+  let {
+    jobs: initialJobs,
+    destinations = [],
+  }: {
+    jobs: BackgroundJobListItem[];
+    destinations?: BackgroundJobDestination[];
+  } = $props();
   let jobs = $state(untrack(() => initialJobs.map((job) => clone(job))));
   const canvas = ColumnCanvas.createColumnCanvasController({
     columns: {
@@ -176,6 +188,12 @@
     if (credential) credential.configured = false;
     if (stored) stored.configured = false;
     notice = "Key removed";
+  }
+
+  function chooseDestination(destination: BackgroundJobDestination) {
+    if (!draft) return;
+    draft.destination = destination.runnerId;
+    draft.destinationVault = destination.vaultId;
   }
 
   function release() {
@@ -606,21 +624,49 @@
                 <section>
                   <h3>Move to another runner</h3>
                   <p>
-                    Pause this job and finish any interrupted run first. Enter the
-                    destination runner and vault IDs from its Background jobs
-                    settings.
+                    Pause this job and finish any interrupted run first. Choose
+                    the destination vault.
                   </p>
-                  <Field.Field>
-                    <Field.Label for="{draft.id}-runner">Destination runner ID</Field.Label>
-                    <Input id="{draft.id}-runner" bind:value={draft.destination} />
-                  </Field.Field>
-                  <Field.Field>
-                    <Field.Label for="{draft.id}-vault">Destination vault ID</Field.Label>
-                    <Input
-                      id="{draft.id}-vault"
-                      bind:value={draft.destinationVault}
-                    />
-                  </Field.Field>
+                  <div class="job-destination-picker">
+                    <CommandView.Root label="Move to another runner">
+                      <CommandView.Input
+                        placeholder="Search vaults…"
+                        aria-label="Search destination vaults"
+                        autocomplete="off"
+                        spellcheck={false}
+                      />
+                      <CommandView.List aria-label="Destination vaults">
+                        <CommandView.Empty>No matching vaults.</CommandView.Empty>
+                        <CommandView.Group>
+                          {#each destinations as destination (`${destination.runnerId}:${destination.vaultId}`)}
+                            {@const chosen =
+                              draft.destination === destination.runnerId &&
+                              draft.destinationVault === destination.vaultId}
+                            <CommandView.Item
+                              value={`${destination.vaultName} ${destination.runnerId}`}
+                              aria-label={`${destination.vaultName}, runner ${destination.runnerId}`}
+                              onSelect={() => chooseDestination(destination)}
+                            >
+                              <CommandView.ItemIcon>
+                                <ServerIcon aria-hidden="true" />
+                              </CommandView.ItemIcon>
+                              <CommandView.ItemLabel>
+                                {destination.vaultName}
+                              </CommandView.ItemLabel>
+                              <CommandView.ItemDescription>
+                                {destination.runnerId}
+                              </CommandView.ItemDescription>
+                              {#if chosen}
+                                <CommandView.Shortcut>
+                                  <SquareCheckIcon aria-hidden="true" />
+                                </CommandView.Shortcut>
+                              {/if}
+                            </CommandView.Item>
+                          {/each}
+                        </CommandView.Group>
+                      </CommandView.List>
+                    </CommandView.Root>
+                  </div>
                   <Button
                     type="button"
                     variant="outline"
@@ -1075,6 +1121,44 @@
       color-mix(in srgb, var(--border) 80%, transparent);
     background: var(--background);
     padding: 1rem 0.95rem 1.25rem;
+  }
+
+  .job-destination-picker {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius, 0.625rem) * 0.8);
+    background: var(--background);
+    --ui-command-view-list-max-height: 11rem;
+  }
+
+  .job-destination-picker
+    :global([data-ui-component="command-view"][data-ui-part="item"]) {
+    grid-template-areas:
+      "icon label shortcut"
+      "icon description shortcut";
+  }
+
+  .job-destination-picker
+    :global([data-ui-component="command-view"][data-ui-part="item-icon"]) {
+    align-self: center;
+  }
+
+  .job-destination-picker :global([data-ui-part="item-description"]) {
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .job-destination-picker
+    :global([data-ui-component="command-view"][data-ui-part="shortcut"]) {
+    border: 0;
+    background: transparent;
+    padding: 0;
+  }
+
+  .job-destination-picker :global([data-ui-part="shortcut"] svg) {
+    width: 1.125rem;
+    height: 1.125rem;
   }
 
   form,

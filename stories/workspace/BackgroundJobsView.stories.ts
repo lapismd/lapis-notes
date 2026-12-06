@@ -67,7 +67,17 @@ export const JobList: Story = {
       "Connect to https://bank.example (GET)",
     );
     await canvas.findByLabelText("New key for bank-token");
-    await canvas.findByLabelText("Destination runner ID");
+    await canvas.findByRole("option", {
+      name: "Field notes, runner 9f2c1a40-7b18-4e2d-9c55-1a0e6d4b8821",
+    });
+    await userEvent.click(
+      canvas.getByRole("option", {
+        name: "Archive, runner c31e88b2-0a44-4f91-b6d0-77a91c2e10ab",
+      }),
+    );
+    await expect(
+      canvas.getByRole("button", { name: "Release to destination" }),
+    ).toBeEnabled();
     await canvas.findByRole("button", { name: "Acknowledge interrupted run" });
   },
 };
