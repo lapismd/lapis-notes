@@ -8,6 +8,7 @@
   import * as ColumnCanvas from "@lapismd/design-core/shadcn/column-canvas";
   import * as Field from "@lapismd/design-core/shadcn/field";
   import { Input } from "@lapismd/design-core/shadcn/input";
+  import * as Popover from "@lapismd/design-core/shadcn/popover";
   import { Switch } from "@lapismd/design-core/shadcn/switch";
   import { Textarea } from "@lapismd/design-core/shadcn/textarea";
   import ArrowRightLeftIcon from "@lucide/svelte/icons/arrow-right-left";
@@ -67,11 +68,24 @@
     };
   }
 
+  function intervalPhrase(totalSeconds: number) {
+    const seconds = Math.max(0, Math.floor(totalSeconds));
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const remaining = seconds % 60;
+    const parts: string[] = [];
+    if (hours) parts.push(hours === 1 ? "1 hour" : `${hours} hours`);
+    if (minutes) parts.push(minutes === 1 ? "1 minute" : `${minutes} minutes`);
+    if (remaining || parts.length === 0) {
+      parts.push(remaining === 1 ? "1 second" : `${remaining} seconds`);
+    }
+    return `Every ${parts.join(" ")}`;
+  }
+
   function scheduleLabel(job: BackgroundJobListItem) {
     if (!job.enabled) return "Paused";
     if (job.kind === "daily") return `Daily at ${job.time}`;
-    if (job.seconds % 60 === 0) return `Every ${job.seconds / 60} minutes`;
-    return `Every ${job.seconds} seconds`;
+    return intervalPhrase(job.seconds);
   }
 
   function currentJob() {
@@ -317,24 +331,41 @@
                   ariaLabel="Schedule"
                   onChange={setSchedule}
                 />
+                {#if draft.kind === "interval"}
+                  <Popover.Root>
+                    <Popover.Trigger
+                      type="button"
+                      class="job-interval-chip"
+                      aria-label={`Interval: ${intervalPhrase(draft.seconds)}`}
+                    >
+                      <TimerIcon aria-hidden="true" />
+                      <span>{intervalPhrase(draft.seconds)}</span>
+                    </Popover.Trigger>
+                    <Popover.Content
+                      align="start"
+                      sideOffset={6}
+                      class="job-interval-popover"
+                      aria-label="Interval in seconds"
+                      onpointerdown={(event) => event.stopPropagation()}
+                    >
+                      <QuantityInput
+                        id="{draft.id}-seconds"
+                        label="Interval in seconds"
+                        value={intervalValue}
+                        units={secondsUnits}
+                        preferredUnit="sec"
+                        min={1}
+                        max={86400}
+                        sliderMax={3600}
+                        slider
+                        density="compact"
+                        layout="control"
+                        onValueChange={setInterval}
+                      />
+                    </Popover.Content>
+                  </Popover.Root>
+                {/if}
               </div>
-              {#if draft.kind === "interval"}
-                <div class="job-detail__schedule">
-                  <QuantityInput
-                    id="{draft.id}-seconds"
-                    label="Interval in seconds"
-                    value={intervalValue}
-                    units={secondsUnits}
-                    preferredUnit="sec"
-                    min={1}
-                    max={86400}
-                    sliderMax={3600}
-                    slider
-                    density="compact"
-                    onValueChange={setInterval}
-                  />
-                </div>
-              {/if}
             </header>
             <div class="job-detail__body">
               <p class="job-detail__properties">Properties</p>
@@ -937,10 +968,49 @@
     padding: 0.85rem 0.95rem 1rem;
   }
 
-  .job-detail__schedule {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
+  :global(.job-interval-chip) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 1.75rem;
+    border: 1px solid var(--ui-form-border, var(--border));
+    border-radius: 999px;
+    background: color-mix(
+      in srgb,
+      var(--ui-form-popover, var(--card)) 82%,
+      transparent
+    );
+    color: var(--foreground);
+    font-size: 0.78rem;
+    font-weight: 650;
+    padding: 0 0.6rem;
+    cursor: pointer;
+  }
+
+  :global(.job-interval-chip:hover),
+  :global(.job-interval-chip:focus-visible),
+  :global(.job-interval-chip[data-state="open"]) {
+    border-color: color-mix(
+      in srgb,
+      var(--primary) 28%,
+      var(--ui-form-border, var(--border))
+    );
+    background: color-mix(
+      in srgb,
+      var(--primary) 8%,
+      var(--ui-form-popover, var(--card))
+    );
+    outline: 0;
+  }
+
+  :global(.job-interval-chip svg) {
+    width: 0.86rem;
+    height: 0.86rem;
+    flex: none;
+  }
+
+  :global(.job-interval-popover) {
+    --ui-popover-width: 22rem;
   }
 
   .job-detail__top {

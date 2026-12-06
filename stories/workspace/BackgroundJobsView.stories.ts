@@ -44,13 +44,20 @@ export const JobList: Story = {
     await canvas.findByRole("heading", { name: "Refresh saved data" });
     await expect(canvas.getByLabelText("Read saved metadata")).toBeChecked();
     await canvas.findByRole("button", { name: "Run now" });
-    const seconds = canvas.getByRole("spinbutton", {
-      name: "Interval in seconds",
-    });
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Interval: Every 5 minutes" }),
+    );
+    const seconds = within(canvasElement.ownerDocument.body).getByRole(
+      "spinbutton",
+      { name: "Interval in seconds" },
+    );
     await userEvent.clear(seconds);
     await userEvent.type(seconds, "600");
     await userEvent.click(canvas.getByRole("button", { name: "Save changes" }));
-    await expect(canvas.getByText("Every 10 minutes")).toBeVisible();
+    await expect(
+      canvas.getByRole("button", { name: "Interval: Every 10 minutes" }),
+    ).toBeVisible();
+    await expect(canvas.getAllByText("Every 10 minutes")).toHaveLength(2);
     await expect(canvas.getByRole("status")).toHaveTextContent("Saved");
     await userEvent.click(
       canvas.getByRole("button", { name: /Sync bank balances/ }),
