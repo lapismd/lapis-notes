@@ -5,8 +5,8 @@ WorkspaceSettingsSurface with a real App and admitted simulated transport.
 It shows the runner ID, vault ID, and trust approval. Its stories retain
 accessibility checks and visual-pending status.
 
-The Background Jobs workspace view opens a `background-jobs` leaf in the
-production WorkspaceShell. Selecting a job shows its details and settings.
+The Background Jobs workspace view story is application coverage. It opens a
+`background-jobs` leaf in the production WorkspaceShell. Selecting a job shows its details and settings.
 Saving, releasing, and acknowledging call the admitted simulated port. The
 view remains visual-pending.
 
