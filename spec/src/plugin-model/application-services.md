@@ -271,6 +271,8 @@ registers it against its explicitly owned workspace settings controller.
 
 **Requirement.** Hosts with an admitted port MUST expose shared Background jobs settings for the runner ID, vault ID and trust approval. The `background-jobs` workspace view MUST list admitted jobs and call that port for schedule, capability, pause, manual run, interrupted-run acknowledgment, credentials and destination-bound handoff. Local system alerts MUST be optional and shown only when supported. Control errors MUST remain visible without automatic mutation replay.
 
+Credential entry and the handoff receipt use the theme background.
+
 ## LN-PLUG-145 — Explicit job network approval
 
 **Requirement.** Job declarations MAY request bounded exact-origin and method grants. Notes MUST validate those declarations and native snapshots without granting renderer network authority. Shared controls MUST make origin, private-network and credential-binding approval explicit. New network grants MUST start unapproved; guests MUST use the native broker, and standalone Web MUST NOT add a background network fallback.

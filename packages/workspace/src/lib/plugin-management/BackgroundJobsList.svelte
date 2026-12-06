@@ -636,6 +636,7 @@
                         </Field.Label>
                         <Input
                           id="{draft.id}-key-{credential.id}"
+                          class="job-credential-key"
                           type="password"
                           value={draft.credentialDrafts[credential.id] ?? ""}
                           oninput={(event) => {
@@ -1373,7 +1374,8 @@
     padding: 0.85rem 1rem;
   }
 
-  .job-detail :global(.job-handoff-receipt) {
+  .job-detail :global(.job-handoff-receipt),
+  .job-detail :global(.job-credential-key) {
     background-color: var(--background);
   }
 
