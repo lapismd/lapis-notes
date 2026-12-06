@@ -71,6 +71,18 @@ export const JobList: Story = {
       canvas.getByRole("button", { name: /Sync bank balances/ }),
     );
     await canvas.findByRole("heading", { name: "Sync bank balances" });
+    await userEvent.click(canvas.getByRole("button", { name: "View runs" }));
+    await canvas.findByRole("heading", { name: "Previous runs" });
+    await expect(canvas.getByText("completed")).toBeVisible();
+    await expect(canvas.getByText("failed")).toBeVisible();
+    await expect(canvas.getByText("running")).toBeVisible();
+    await expect(canvas.getByText("interrupted")).toBeVisible();
+    await expect(
+      canvas.getByText("The bank returned an unexpected response."),
+    ).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Close Previous runs column" }),
+    );
     await canvas.findByLabelText(
       "Connect to https://bank.example (GET)",
     );

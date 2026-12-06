@@ -22,6 +22,7 @@
   import SquareCheckIcon from "@lucide/svelte/icons/square-check";
   import CircleIcon from "@lucide/svelte/icons/circle";
   import ClockIcon from "@lucide/svelte/icons/clock";
+  import HistoryIcon from "@lucide/svelte/icons/history";
   import PauseIcon from "@lucide/svelte/icons/pause";
   import ServerIcon from "@lucide/svelte/icons/server";
   import TimerIcon from "@lucide/svelte/icons/timer";
@@ -30,6 +31,7 @@
     BackgroundJobActions,
     BackgroundJobDestination,
     BackgroundJobListItem,
+    BackgroundJobRunRecord,
   } from "./background-jobs-model";
 
   const scheduleOptions = [
@@ -63,6 +65,15 @@
         closeable: true,
         resizable: true,
       },
+      runs: {
+        defaultWidth: 320,
+        minWidth: 240,
+        maxWidth: 420,
+        pathLevel: 2,
+        closeable: true,
+        closed: true,
+        resizable: true,
+      },
     },
     initialPath: untrack(() => (initialJobs[0] ? [initialJobs[0].id] : [])),
   });
@@ -85,6 +96,7 @@
       })),
       credentials: job.credentials.map((credential) => ({ ...credential })),
       credentialDrafts: { ...job.credentialDrafts },
+      runs: job.runs.map((run) => ({ ...run })),
     };
   }
 
@@ -182,6 +194,7 @@
     draft.nextRun = updated.nextRun;
     draft.interrupted = updated.interrupted;
     draft.interruptedRunId = updated.interruptedRunId;
+    draft.runs = updated.runs.map((run) => ({ ...run }));
     draft.unavailableReason = updated.unavailableReason;
     draft.credentials = updated.credentials.map((credential) => ({
       ...credential,
@@ -296,6 +309,19 @@
     draft = null;
     notice = "";
   }
+
+  function showRuns() {
+    if (canvas.pathAt(1) !== "runs") canvas.select(1, "runs");
+    if (canvas.isClosed("runs")) canvas.open("runs");
+  }
+
+  function runLabel(run: BackgroundJobRunRecord) {
+    if (run.startedAt < 1_000_000_000_000) return run.localDate;
+    return new Date(run.startedAt).toLocaleString(undefined, {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
+  }
 </script>
 
 {#snippet phaseChip(phase: string)}
@@ -372,19 +398,32 @@
             <header>
               <div class="job-detail__top">
                 <ColumnCanvas.Close onclick={closeDetail} />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  class="job-detail__icon"
-                  aria-label="Run now"
-                  disabled={!draft.enabled}
-                  onclick={runNow}
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M8 5v14l11-7z" fill="currentColor" />
-                  </svg>
-                </Button>
+                <div class="job-detail__top-actions">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    class="job-detail__icon"
+                    aria-label="View runs"
+                    aria-pressed={canvas.isColumnVisible("runs")}
+                    onclick={showRuns}
+                  >
+                    <HistoryIcon aria-hidden="true" />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    class="job-detail__icon"
+                    aria-label="Run now"
+                    disabled={!draft.enabled}
+                    onclick={runNow}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M8 5v14l11-7z" fill="currentColor" />
+                    </svg>
+                  </Button>
+                </div>
               </div>
               <div class="job-detail__title-row">
                 <span class="job-checkbox" data-size="md">
@@ -791,6 +830,46 @@
           </article>
         {/if}
       </ColumnCanvas.Column>
+
+      <ColumnCanvas.Column
+        id="runs"
+        columnTitle="Previous runs"
+        aria-label="Previous runs"
+      >
+        <ColumnCanvas.Header>
+          <div
+            data-ui-component="column-canvas"
+            data-ui-part="column-header-main"
+          >
+            <ColumnCanvas.Title role="heading" aria-level={2}>
+              <span class="background-jobs-canvas__title">
+                <HistoryIcon aria-hidden="true" />
+                <span>Previous runs</span>
+              </span>
+            </ColumnCanvas.Title>
+          </div>
+          <ColumnCanvas.Close />
+        </ColumnCanvas.Header>
+        <div class="background-jobs-canvas__pane">
+          {#if draft && draft.runs.length}
+            <ul class="job-runs">
+              {#each [...draft.runs].reverse() as run (run.id)}
+                <li class="job-run">
+                  <div class="job-run__row">
+                    {@render phaseChip(run.phase)}
+                    <time class="job-run__when" datetime={run.localDate}>
+                      {runLabel(run)}
+                    </time>
+                  </div>
+                  {#if run.error}<p>{run.error}</p>{/if}
+                </li>
+              {/each}
+            </ul>
+          {:else}
+            <p class="job-runs__empty">No previous runs.</p>
+          {/if}
+        </div>
+      </ColumnCanvas.Column>
     </ColumnCanvas.Root>
   </div>
 </div>
@@ -838,11 +917,18 @@
   }
 
   .background-jobs-canvas__canvas
-    :global([data-column-id="detail"][data-ui-part="column"]) {
+    :global([data-column-id="detail"][data-ui-part="column"]),
+  .background-jobs-canvas__canvas
+    :global([data-column-id="runs"][data-ui-part="column"]) {
     margin-inline-start: var(--jobs-column-gap);
     border: 0;
     border-radius: 0;
     background: transparent;
+  }
+
+  .background-jobs-canvas__canvas
+    :global([data-column-id="runs"][data-ui-part="column"]) {
+    background: var(--background);
   }
 
   .background-jobs-canvas__title {
@@ -1031,7 +1117,9 @@
   }
 
   .job-detail__chips .background-job__chip[data-phase="ready"],
-  .job-detail__chips .background-job__chip[data-phase="completed"] {
+  .job-detail__chips .background-job__chip[data-phase="completed"],
+  .job-runs .background-job__chip[data-phase="ready"],
+  .job-runs .background-job__chip[data-phase="completed"] {
     color: color-mix(in srgb, var(--success, #16a34a) 60%, var(--foreground));
     border-color: color-mix(
       in srgb,
@@ -1046,12 +1134,15 @@
   }
 
   .job-detail__chips .background-job__chip[data-phase="paused"],
-  .job-detail__chips .background-job__chip[data-phase="interrupted"] {
+  .job-detail__chips .background-job__chip[data-phase="interrupted"],
+  .job-runs .background-job__chip[data-phase="paused"],
+  .job-runs .background-job__chip[data-phase="interrupted"] {
     border-color: color-mix(in srgb, #b45309 42%, var(--border));
     background: color-mix(in srgb, #b45309 13%, var(--background));
   }
 
-  .job-detail__chips .background-job__chip[data-phase="failed"] {
+  .job-detail__chips .background-job__chip[data-phase="failed"],
+  .job-runs .background-job__chip[data-phase="failed"] {
     border-color: color-mix(
       in srgb,
       var(--destructive, #dc2626) 42%,
@@ -1065,6 +1156,7 @@
   }
 
   .job-detail__chips .background-job__chip[data-phase="running"],
+  .job-runs .background-job__chip[data-phase="running"],
   .job-detail__kind[data-kind="daily"]
     :global(.cv-form-inline-option-trigger) {
     border-color: color-mix(in srgb, var(--primary) 38%, var(--border));
@@ -1289,10 +1381,38 @@
     --ui-popover-width: 22rem;
   }
 
-  .job-detail__top {
+  .job-detail__top,
+  .job-detail__top-actions {
     display: flex;
     align-items: center;
+  }
+
+  .job-detail__top {
     justify-content: space-between;
+  }
+
+  .job-detail__top-actions {
+    gap: 0.4rem;
+  }
+
+  .job-runs li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+  }
+
+  .job-run__row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .job-run__when,
+  .job-runs__empty {
+    color: var(--kanban-muted);
+    font-size: 0.75rem;
+    font-weight: 650;
   }
 
   .job-detail :global([data-ui-part="column-close"]),

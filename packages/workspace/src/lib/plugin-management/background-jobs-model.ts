@@ -22,6 +22,15 @@ export type BackgroundJobCredentialSetting = {
   unavailableReason?: string;
 };
 
+export type BackgroundJobRunRecord = {
+  id: string;
+  phase: string;
+  localDate: string;
+  startedAt: number;
+  finishedAt: number | null;
+  error?: string;
+};
+
 export type BackgroundJobDestination = {
   runnerId: string;
   vaultId: string;
@@ -51,6 +60,7 @@ export type BackgroundJobListItem = {
   network: BackgroundJobNetworkSetting[];
   credentials: BackgroundJobCredentialSetting[];
   credentialDrafts: Record<string, string>;
+  runs: BackgroundJobRunRecord[];
   nextRun?: string;
   lastRun?: string;
   lastError?: string;
@@ -151,6 +161,14 @@ export function listItems(
         unavailableReason: status.unavailableReason ?? undefined,
       })),
       credentialDrafts: {},
+      runs: job.runs.map((run) => ({
+        id: run.id,
+        phase: run.phase,
+        localDate: run.localDate,
+        startedAt: run.startedAt,
+        finishedAt: run.finishedAt,
+        error: run.error ?? undefined,
+      })),
       nextRun: job.nextRunAt
         ? new Date(job.nextRunAt).toLocaleString()
         : undefined,

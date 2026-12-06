@@ -37,6 +37,24 @@
     transfer: null,
     jobs: [],
   };
+  function run(
+    id: string,
+    localDate: string,
+    phase: BackgroundJobStatus["phase"],
+    error: string | null = null,
+  ): BackgroundJobStatus["runs"][number] {
+    const startedAt = Date.parse(`${localDate}T09:00:00Z`);
+    return {
+      id,
+      occurrence: localDate,
+      localDate,
+      scheduledAt: startedAt,
+      startedAt,
+      finishedAt: phase === "running" ? null : startedAt + 60_000,
+      phase,
+      error,
+    };
+  }
   function job(
     descriptor: BackgroundJobStatus["descriptor"],
     extra: Partial<BackgroundJobStatus> = {},
@@ -78,6 +96,20 @@
         notifications: true,
         frontmatterFields: [],
       },
+    }, {
+      runs: [
+        run(
+          "11111111-1111-4111-8111-111111111111",
+          "2026-12-01",
+          "completed",
+        ),
+        run(
+          "22222222-2222-4222-8222-222222222222",
+          "2026-12-03",
+          "failed",
+          "Saved metadata could not be read.",
+        ),
+      ],
     }),
     job({
       id: "digest",
@@ -91,6 +123,15 @@
         notifications: false,
         frontmatterFields: ["tags"],
       },
+    }, {
+      runs: [
+        run(
+          "33333333-3333-4333-8333-333333333333",
+          "2026-12-04",
+          "completed",
+        ),
+        run("44444444-4444-4444-8444-444444444444", "2026-12-05", "running"),
+      ],
     }),
     job(
       {
@@ -121,16 +162,24 @@
           { id: "bank-token", configured: false, unavailableReason: null },
         ],
         runs: [
-          {
-            id: "4f6a1c20-6a1e-4b5d-9c33-0a1b2c3d4e5f",
-            occurrence: "2026-12-05",
-            localDate: "2026-12-05",
-            scheduledAt: 1,
-            startedAt: 1,
-            finishedAt: 2,
-            phase: "interrupted",
-            error: "The connection closed before balances were saved.",
-          },
+          run(
+            "55555555-5555-4555-8555-555555555555",
+            "2026-12-02",
+            "completed",
+          ),
+          run(
+            "66666666-6666-4666-8666-666666666666",
+            "2026-12-03",
+            "failed",
+            "The bank returned an unexpected response.",
+          ),
+          run("77777777-7777-4777-8777-777777777777", "2026-12-04", "running"),
+          run(
+            "4f6a1c20-6a1e-4b5d-9c33-0a1b2c3d4e5f",
+            "2026-12-05",
+            "interrupted",
+            "The connection closed before balances were saved.",
+          ),
         ],
       },
       false,
