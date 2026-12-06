@@ -593,6 +593,11 @@
   }
 
   .background-jobs-canvas__canvas
+    :global([data-column-id="jobs"][data-ui-part="column"]) {
+    background: var(--background);
+  }
+
+  .background-jobs-canvas__canvas
     :global([data-column-id="detail"][data-ui-part="column"]) {
     margin-inline-start: var(--jobs-column-gap);
     border: 0;
@@ -621,6 +626,7 @@
     min-width: 0;
     min-height: 0;
     overflow: auto;
+    background: var(--background);
     padding: 0.45rem 0.7rem 1rem;
   }
 
