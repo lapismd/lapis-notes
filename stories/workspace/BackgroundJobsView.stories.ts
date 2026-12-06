@@ -42,11 +42,23 @@ export const JobList: Story = {
     ).not.toBeChecked();
     await expect(canvas.getByText("Paused")).toBeVisible();
     await canvas.findByRole("heading", { name: "Refresh saved data" });
-    const minutes = canvas.getByLabelText("Minutes");
-    await userEvent.clear(minutes);
-    await userEvent.type(minutes, "10");
-    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await expect(canvas.getByLabelText("Read saved metadata")).toBeChecked();
+    await canvas.findByRole("button", { name: "Run now" });
+    const seconds = canvas.getByLabelText("Interval in seconds");
+    await userEvent.clear(seconds);
+    await userEvent.type(seconds, "600");
+    await userEvent.click(canvas.getByRole("button", { name: "Save changes" }));
     await expect(canvas.getByText("Every 10 minutes")).toBeVisible();
     await expect(canvas.getByRole("status")).toHaveTextContent("Saved");
+    await userEvent.click(
+      canvas.getByRole("button", { name: /Sync bank balances/ }),
+    );
+    await canvas.findByRole("heading", { name: "Sync bank balances" });
+    await canvas.findByLabelText(
+      "Connect to https://bank.example (GET)",
+    );
+    await canvas.findByLabelText("New key for bank-token");
+    await canvas.findByLabelText("Destination runner ID");
+    await canvas.findByRole("button", { name: "Acknowledge interrupted run" });
   },
 };

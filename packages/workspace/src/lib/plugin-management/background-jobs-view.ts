@@ -4,15 +4,49 @@ import BackgroundJobsList from "./BackgroundJobsList.svelte";
 
 export const BACKGROUND_JOBS_VIEW_TYPE = "background-jobs";
 
+export type BackgroundJobNetworkSetting = {
+  origin: string;
+  methods: string[];
+  allowPrivateNetwork: boolean;
+  approved: boolean;
+  privateNetwork: boolean;
+  credentialId?: string;
+  header?: string;
+  sendCredential: boolean;
+};
+
+export type BackgroundJobCredentialSetting = {
+  id: string;
+  configured: boolean;
+  unavailableReason?: string;
+};
+
 export type BackgroundJobListItem = {
   id: string;
   title: string;
   description: string;
   enabled: boolean;
+  phase: string;
+  unavailableReason?: string;
   kind: "interval" | "daily";
-  minutes: number;
+  seconds: number;
   time: string;
   timezone: string;
+  metadataRead?: boolean;
+  frontmatterRead?: boolean;
+  notifications?: boolean;
+  nativeNotifications?: boolean;
+  systemAlertsAvailable?: boolean;
+  fields: { name: string; enabled: boolean }[];
+  network: BackgroundJobNetworkSetting[];
+  credentials: BackgroundJobCredentialSetting[];
+  credentialDrafts: Record<string, string>;
+  nextRun?: string;
+  lastRun?: string;
+  lastError?: string;
+  interrupted?: boolean;
+  destination: string;
+  destinationVault: string;
 };
 
 /** Presentational jobs leaf. Registration and the admitted port stay outside this view. */

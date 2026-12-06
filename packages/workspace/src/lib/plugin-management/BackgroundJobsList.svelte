@@ -9,7 +9,7 @@
   import type { BackgroundJobListItem } from "./background-jobs-view";
 
   let { jobs: initialJobs }: { jobs: BackgroundJobListItem[] } = $props();
-  let jobs = $state(untrack(() => initialJobs.map((job) => ({ ...job }))));
+  let jobs = $state(untrack(() => initialJobs.map((job) => clone(job))));
   const canvas = ColumnCanvas.createColumnCanvasController({
     columns: {
       jobs: {
@@ -19,55 +19,142 @@
         resizable: true,
       },
       detail: {
-        defaultWidth: 360,
-        minWidth: 280,
+        defaultWidth: 380,
+        minWidth: 300,
         maxWidth: null,
         pathLevel: 1,
         closeable: true,
         resizable: true,
       },
     },
-    initialPath: untrack(() =>
-      initialJobs[0] ? [initialJobs[0].id] : [],
-    ),
+    initialPath: untrack(() => (initialJobs[0] ? [initialJobs[0].id] : [])),
   });
   let draft = $state<BackgroundJobListItem | null>(
-    untrack(() => (initialJobs[0] ? { ...initialJobs[0] } : null)),
+    untrack(() => (initialJobs[0] ? clone(initialJobs[0]) : null)),
   );
-  let saved = $state(false);
+  let notice = $state("");
+  let receipt = $state("");
+
+  function clone(job: BackgroundJobListItem): BackgroundJobListItem {
+    return {
+      ...job,
+      fields: job.fields.map((field) => ({ ...field })),
+      network: job.network.map((grant) => ({
+        ...grant,
+        methods: [...grant.methods],
+      })),
+      credentials: job.credentials.map((credential) => ({ ...credential })),
+      credentialDrafts: { ...job.credentialDrafts },
+    };
+  }
 
   function scheduleLabel(job: BackgroundJobListItem) {
     if (!job.enabled) return "Paused";
-    if (job.kind === "daily") return `Daily at ${job.time} ${job.timezone}`;
-    return `Every ${job.minutes} minutes`;
+    if (job.kind === "daily") return `Daily at ${job.time}`;
+    if (job.seconds % 60 === 0) return `Every ${job.seconds / 60} minutes`;
+    return `Every ${job.seconds} seconds`;
+  }
+
+  function currentJob() {
+    return jobs.find((job) => job.id === draft?.id);
   }
 
   function select(id: string) {
     const job = jobs.find((item) => item.id === id);
     canvas.select(0, id);
-    draft = job ? { ...job } : null;
-    saved = false;
+    draft = job ? clone(job) : null;
+    notice = "";
   }
 
   function toggle(id: string) {
     const job = jobs.find((item) => item.id === id);
     if (!job) return;
     job.enabled = !job.enabled;
-    if (draft?.id === id) draft.enabled = job.enabled;
+    job.phase = job.enabled ? "idle" : "paused";
+    if (draft?.id === id) {
+      draft.enabled = job.enabled;
+      draft.phase = job.phase;
+    }
   }
 
   function save() {
-    if (!draft) return;
-    const job = jobs.find((item) => item.id === draft.id);
-    if (!job) return;
-    Object.assign(job, draft);
-    saved = true;
+    const job = currentJob();
+    if (!draft || !job) return;
+    Object.assign(job, clone(draft));
+    notice = "Saved";
+  }
+
+  function runNow() {
+    const job = currentJob();
+    if (!draft || !job || !draft.enabled) return;
+    draft.lastRun = "Just now · succeeded";
+    job.lastRun = draft.lastRun;
+    notice = "Run requested";
+  }
+
+  function acknowledge() {
+    const job = currentJob();
+    if (!draft || !job) return;
+    draft.interrupted = false;
+    draft.enabled = false;
+    draft.phase = "paused";
+    draft.lastRun = "Acknowledged · paused";
+    Object.assign(job, {
+      interrupted: false,
+      enabled: false,
+      phase: "paused",
+      lastRun: draft.lastRun,
+    });
+    notice = "Interrupted run acknowledged";
+  }
+
+  function replaceKey(id: string) {
+    const job = currentJob();
+    if (!draft || !job) return;
+    const value = draft.credentialDrafts[id] ?? "";
+    if (!value) return;
+    const credential = draft.credentials.find((item) => item.id === id);
+    const stored = job.credentials.find((item) => item.id === id);
+    if (credential) credential.configured = true;
+    if (stored) stored.configured = true;
+    draft.credentialDrafts[id] = "";
+    job.credentialDrafts[id] = "";
+    notice = "Key replaced";
+  }
+
+  function removeKey(id: string) {
+    const job = currentJob();
+    if (!draft || !job) return;
+    const credential = draft.credentials.find((item) => item.id === id);
+    const stored = job.credentials.find((item) => item.id === id);
+    if (credential) credential.configured = false;
+    if (stored) stored.configured = false;
+    notice = "Key removed";
+  }
+
+  function release() {
+    const job = currentJob();
+    if (!draft || !job) return;
+    if (!draft.destination.trim() || !draft.destinationVault.trim()) return;
+    draft.enabled = false;
+    draft.phase = "transferred";
+    job.enabled = false;
+    job.phase = "transferred";
+    job.destination = draft.destination;
+    job.destinationVault = draft.destinationVault;
+    notice = "Released to the destination. This job stays paused here.";
+  }
+
+  function importReceipt() {
+    if (!receipt.trim()) return;
+    notice = "Imported as a paused job";
+    receipt = "";
   }
 
   function closeDetail() {
     canvas.clear();
     draft = null;
-    saved = false;
+    notice = "";
   }
 </script>
 
@@ -101,7 +188,7 @@
                   "background-job--selected": canvas.isSelected(0, job.id),
                 }}
               >
-                <label>
+                <span class="job-checkbox">
                   <input
                     type="checkbox"
                     checked={job.enabled}
@@ -109,16 +196,22 @@
                     onchange={() => toggle(job.id)}
                     onclick={(event) => event.stopPropagation()}
                   />
-                </label>
+                </span>
                 <button type="button" onclick={() => select(job.id)}>
                   <span class="background-job__copy">
                     <span class="background-job__title">{job.title}</span>
-                    <span class="background-job__description">
-                      {job.description}
+                    <span class="background-job__chips">
+                      <span class="background-job__chip">
+                        {job.kind === "daily" ? "Daily" : "Interval"}
+                      </span>
+                      <span class="background-job__chip">{job.phase}</span>
                     </span>
                   </span>
-                  <span class="background-job__meta">{scheduleLabel(job)}</span>
                 </button>
+                <span class="background-job__flag">{scheduleLabel(job)}</span>
+                {#if canvas.isSelected(0, job.id)}
+                  <span class="background-job__open" aria-hidden="true"></span>
+                {/if}
               </li>
             {/each}
           </ul>
@@ -127,57 +220,334 @@
 
       <ColumnCanvas.Column id="detail" class="background-jobs-canvas__detail">
         {#if draft}
-          <article class="background-job-detail" aria-label={draft.title}>
+          <article class="job-detail" aria-label={draft.title}>
             <header>
-              <ColumnCanvas.Close onclick={closeDetail} />
-              <h2>{draft.title}</h2>
+              <div class="job-detail__top">
+                <ColumnCanvas.Close onclick={closeDetail} />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  class="job-detail__icon"
+                  aria-label="Run now"
+                  disabled={!draft.enabled}
+                  onclick={runNow}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M8 5v14l11-7z" fill="currentColor" />
+                  </svg>
+                </Button>
+              </div>
+              <div class="job-detail__title-row">
+                <span class="job-checkbox" data-size="md">
+                  <input
+                    type="checkbox"
+                    checked={draft.enabled}
+                    aria-label={`Mark ${draft.title} enabled`}
+                    onchange={() => toggle(draft.id)}
+                  />
+                </span>
+                <h2 class={{ "job-detail__title--paused": !draft.enabled }}>
+                  {draft.title}
+                </h2>
+              </div>
               <p>{draft.description}</p>
+              <div class="job-detail__chips">
+                <span class="background-job__chip">{draft.phase}</span>
+                <span class="background-job__chip">
+                  {draft.kind === "daily" ? "Daily" : "Fixed interval"}
+                </span>
+              </div>
             </header>
-            <form
-              onsubmit={(event) => {
-                event.preventDefault();
-                save();
-              }}
-            >
-              <div class="background-job-detail__switch">
-                <Label for="{draft.id}-enabled">Enabled</Label>
-                <Switch id="{draft.id}-enabled" bind:checked={draft.enabled} />
-              </div>
-              <div class="background-job-detail__field">
-                <Label for="{draft.id}-kind">Schedule</Label>
-                <select id="{draft.id}-kind" bind:value={draft.kind}>
-                  <option value="interval">Interval</option>
-                  <option value="daily">Daily</option>
-                </select>
-              </div>
-              {#if draft.kind === "interval"}
-                <div class="background-job-detail__field">
-                  <Label for="{draft.id}-minutes">Minutes</Label>
-                  <Input
-                    id="{draft.id}-minutes"
-                    type="number"
-                    min="1"
-                    bind:value={draft.minutes}
-                  />
-                </div>
-              {:else}
-                <div class="background-job-detail__field">
-                  <Label for="{draft.id}-time">Time</Label>
-                  <Input id="{draft.id}-time" type="time" bind:value={draft.time} />
-                </div>
-                <div class="background-job-detail__field">
-                  <Label for="{draft.id}-timezone">Time zone</Label>
-                  <Input
-                    id="{draft.id}-timezone"
-                    bind:value={draft.timezone}
-                  />
-                </div>
-              {/if}
-              <div class="background-job-detail__actions">
-                <Button type="submit">Save</Button>
-                {#if saved}<p role="status">Saved</p>{/if}
-              </div>
-            </form>
+            <div class="job-detail__body">
+              <p class="job-detail__properties">Properties</p>
+              <form
+                onsubmit={(event) => {
+                  event.preventDefault();
+                  save();
+                }}
+              >
+                <section>
+                  <h3>Schedule</h3>
+                  <div class="job-detail__field">
+                    <Label for="{draft.id}-kind">Schedule</Label>
+                    <select id="{draft.id}-kind" bind:value={draft.kind}>
+                      <option value="interval">Fixed interval</option>
+                      <option value="daily">Daily</option>
+                    </select>
+                  </div>
+                  {#if draft.kind === "interval"}
+                    <div class="job-detail__field">
+                      <Label for="{draft.id}-seconds">Interval in seconds</Label>
+                      <Input
+                        id="{draft.id}-seconds"
+                        type="number"
+                        min="1"
+                        bind:value={draft.seconds}
+                      />
+                    </div>
+                  {:else}
+                    <div class="job-detail__field">
+                      <Label for="{draft.id}-time">Daily time</Label>
+                      <Input
+                        id="{draft.id}-time"
+                        type="time"
+                        bind:value={draft.time}
+                      />
+                    </div>
+                    <div class="job-detail__field">
+                      <Label for="{draft.id}-timezone">Time zone</Label>
+                      <Input
+                        id="{draft.id}-timezone"
+                        bind:value={draft.timezone}
+                      />
+                    </div>
+                  {/if}
+                </section>
+
+                {#if draft.metadataRead !== undefined || draft.frontmatterRead !== undefined || draft.notifications !== undefined || draft.fields.length}
+                  <section>
+                    <h3>Access</h3>
+                    {#if draft.metadataRead !== undefined}
+                      <div class="job-detail__switch">
+                        <Label for="{draft.id}-metadata">Read saved metadata</Label>
+                        <Switch
+                          id="{draft.id}-metadata"
+                          checked={draft.metadataRead}
+                          onCheckedChange={(checked) =>
+                            (draft.metadataRead = checked)}
+                        />
+                      </div>
+                    {/if}
+                    {#if draft.frontmatterRead !== undefined}
+                      <div class="job-detail__switch">
+                        <Label for="{draft.id}-frontmatter">Read note properties</Label>
+                        <Switch
+                          id="{draft.id}-frontmatter"
+                          checked={draft.frontmatterRead}
+                          onCheckedChange={(checked) =>
+                            (draft.frontmatterRead = checked)}
+                        />
+                      </div>
+                    {/if}
+                    {#each draft.fields as field (field.name)}
+                      <div class="job-detail__switch">
+                        <Label for="{draft.id}-field-{field.name}">
+                          Update {field.name} properties
+                        </Label>
+                        <Switch
+                          id="{draft.id}-field-{field.name}"
+                          checked={field.enabled}
+                          onCheckedChange={(checked) => (field.enabled = checked)}
+                        />
+                      </div>
+                    {/each}
+                    {#if draft.notifications !== undefined}
+                      <div class="job-detail__switch">
+                        <Label for="{draft.id}-notifications">Add Lapis notifications</Label>
+                        <Switch
+                          id="{draft.id}-notifications"
+                          checked={draft.notifications}
+                          onCheckedChange={(checked) =>
+                            (draft.notifications = checked)}
+                        />
+                      </div>
+                    {/if}
+                    {#if draft.systemAlertsAvailable && draft.nativeNotifications !== undefined}
+                      <div class="job-detail__switch">
+                        <Label for="{draft.id}-alerts">Also show local system alerts</Label>
+                        <Switch
+                          id="{draft.id}-alerts"
+                          checked={draft.nativeNotifications}
+                          onCheckedChange={(checked) =>
+                            (draft.nativeNotifications = checked)}
+                        />
+                      </div>
+                    {/if}
+                  </section>
+                {/if}
+
+                {#if draft.network.length}
+                  <section>
+                    <h3>Network access</h3>
+                    {#each draft.network as grant (grant.origin)}
+                      <div class="job-detail__switch">
+                        <Label for="{draft.id}-origin-{grant.origin}">
+                          Connect to {grant.origin} ({grant.methods.join(", ")})
+                        </Label>
+                        <Switch
+                          id="{draft.id}-origin-{grant.origin}"
+                          checked={grant.approved}
+                          onCheckedChange={(checked) => (grant.approved = checked)}
+                        />
+                      </div>
+                      {#if grant.allowPrivateNetwork}
+                        <div class="job-detail__switch">
+                          <Label for="{draft.id}-private-{grant.origin}">
+                            Allow local/private addresses for {grant.origin}
+                          </Label>
+                          <Switch
+                            id="{draft.id}-private-{grant.origin}"
+                            checked={grant.privateNetwork}
+                            disabled={!grant.approved}
+                            onCheckedChange={(checked) =>
+                              (grant.privateNetwork = checked)}
+                          />
+                        </div>
+                      {/if}
+                      {#if grant.credentialId && grant.header}
+                        <div class="job-detail__switch">
+                          <Label for="{draft.id}-binding-{grant.origin}">
+                            Send stored {grant.credentialId} key to {grant.origin} in {grant.header}
+                          </Label>
+                          <Switch
+                            id="{draft.id}-binding-{grant.origin}"
+                            checked={grant.sendCredential}
+                            disabled={!grant.approved}
+                            onCheckedChange={(checked) =>
+                              (grant.sendCredential = checked)}
+                          />
+                        </div>
+                      {/if}
+                    {/each}
+                  </section>
+                {/if}
+
+                {#if draft.credentials.length}
+                  <section>
+                    <h3>Credentials</h3>
+                    {#each draft.credentials as credential (credential.id)}
+                      <p>
+                        {credential.id}: {credential.configured
+                          ? "Configured"
+                          : "Not configured"}
+                      </p>
+                      {#if credential.unavailableReason}
+                        <p>{credential.unavailableReason}</p>
+                      {/if}
+                      <p>
+                        Stored on this runner for this vault and job. Moving the
+                        job does not copy keys.
+                      </p>
+                      <div class="job-detail__field">
+                        <Label for="{draft.id}-key-{credential.id}">
+                          New key for {credential.id}
+                        </Label>
+                        <Input
+                          id="{draft.id}-key-{credential.id}"
+                          type="password"
+                          value={draft.credentialDrafts[credential.id] ?? ""}
+                          oninput={(event) => {
+                            draft.credentialDrafts[credential.id] =
+                              event.currentTarget.value;
+                          }}
+                        />
+                      </div>
+                      <div class="job-detail__actions">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          disabled={!(draft.credentialDrafts[credential.id] ?? "")}
+                          onclick={() => replaceKey(credential.id)}
+                        >
+                          Replace key
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          disabled={!credential.configured}
+                          onclick={() => removeKey(credential.id)}
+                        >
+                          Remove key
+                        </Button>
+                      </div>
+                    {/each}
+                  </section>
+                {/if}
+
+                <section>
+                  <h3>Runs</h3>
+                  {#if draft.unavailableReason}<p>{draft.unavailableReason}</p>{/if}
+                  {#if draft.nextRun}<p>Next run: {draft.nextRun}</p>{/if}
+                  {#if draft.lastRun}<p>Last run: {draft.lastRun}</p>{/if}
+                  {#if draft.lastError}<p>Last error: {draft.lastError}</p>{/if}
+                  {#if draft.interrupted}
+                    <p>
+                      Inspect affected notes, external operations and saved state
+                      before acknowledging this run. Acknowledgment keeps the job
+                      paused.
+                    </p>
+                    <Button type="button" variant="outline" onclick={acknowledge}>
+                      Acknowledge interrupted run
+                    </Button>
+                  {/if}
+                  <div class="job-detail__actions">
+                    {#if draft.enabled}
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onclick={() => toggle(draft.id)}>Pause</Button
+                      >
+                    {:else}
+                      <Button type="button" onclick={() => toggle(draft.id)}>
+                        Approve and enable
+                      </Button>
+                    {/if}
+                    <Button type="submit">Save changes</Button>
+                  </div>
+                </section>
+
+                <section>
+                  <h3>Move to another runner</h3>
+                  <p>
+                    Pause this job and finish any interrupted run first. Enter the
+                    destination runner and vault IDs from its Background jobs
+                    settings.
+                  </p>
+                  <div class="job-detail__field">
+                    <Label for="{draft.id}-runner">Destination runner ID</Label>
+                    <Input id="{draft.id}-runner" bind:value={draft.destination} />
+                  </div>
+                  <div class="job-detail__field">
+                    <Label for="{draft.id}-vault">Destination vault ID</Label>
+                    <Input
+                      id="{draft.id}-vault"
+                      bind:value={draft.destinationVault}
+                    />
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={!draft.destination.trim() ||
+                      !draft.destinationVault.trim()}
+                    onclick={release}
+                  >
+                    Release to destination
+                  </Button>
+                </section>
+
+                <section>
+                  <h3>Import a job handoff</h3>
+                  <div class="job-detail__field">
+                    <Label for="job-handoff-receipt">Handoff receipt</Label>
+                    <textarea
+                      id="job-handoff-receipt"
+                      bind:value={receipt}
+                    ></textarea>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={!receipt.trim()}
+                    onclick={importReceipt}
+                  >
+                    Import paused job
+                  </Button>
+                </section>
+
+                {#if notice}<p role="status">{notice}</p>{/if}
+              </form>
+            </div>
           </article>
         {/if}
       </ColumnCanvas.Column>
@@ -187,6 +557,14 @@
 
 <style>
   .background-jobs-canvas {
+    --kanban-card: var(--card);
+    --kanban-foreground: var(--foreground);
+    --kanban-muted: var(--muted-foreground);
+    --kanban-border: var(--border);
+    --ui-tasks-accent: var(--primary);
+    --ui-tasks-accent-text: var(--primary);
+    --card-color: var(--primary);
+
     box-sizing: border-box;
     display: flex;
     width: 100%;
@@ -194,13 +572,10 @@
     min-width: 0;
     min-height: 0;
     overflow: hidden;
+    color: var(--kanban-foreground);
   }
 
   .background-jobs-canvas__canvas {
-    --kanban-card: var(--card);
-    --kanban-foreground: var(--foreground);
-    --kanban-muted: var(--muted-foreground);
-    --kanban-border: var(--border);
     --ui-column-canvas-background: var(--sidebar);
     --ui-column-canvas-padding: 0.5rem;
     --ui-column-canvas-scrollbar-gap: 0px;
@@ -246,7 +621,7 @@
     min-width: 0;
     min-height: 0;
     overflow: auto;
-    padding: 0.35rem 0.7rem 1rem;
+    padding: 0.45rem 0.7rem 1rem;
   }
 
   ul {
@@ -254,7 +629,7 @@
     width: 100%;
     min-width: 0;
     flex-direction: column;
-    gap: 2px;
+    gap: 0.45rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -262,73 +637,21 @@
 
   li {
     display: grid;
-    grid-template-columns: 1rem minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
     align-items: start;
-    gap: 0.5rem;
-    border-radius: 0.45rem;
+    gap: 0.55rem;
+    border-radius: 0.75rem;
     background: var(--kanban-card);
-    padding: 0.45rem 0.5rem 0.55rem;
-    transition:
-      background-color 140ms ease,
-      box-shadow 140ms ease;
-  }
-
-  li:hover,
-  li:focus-within {
-    background: color-mix(in srgb, var(--primary) 8%, var(--kanban-card));
-    box-shadow: inset 0 0 0 1px
-      color-mix(in srgb, var(--primary) 12%, transparent);
+    padding: 0.55rem 0.65rem 0.65rem;
   }
 
   .background-job--selected {
-    background: color-mix(in srgb, var(--primary) 13%, var(--kanban-card));
-    box-shadow:
-      inset 1px 0 color-mix(in srgb, var(--primary) 30%, transparent),
-      inset -1px 0 color-mix(in srgb, var(--primary) 30%, transparent);
-  }
-
-  input[type="checkbox"] {
-    width: 1rem;
-    height: 1rem;
-    margin: 0.1rem 0 0;
-    appearance: none;
-    display: grid;
-    place-content: center;
-    border: 1.5px solid var(--kanban-border);
-    border-radius: 0.32rem;
-    background: transparent;
-    cursor: pointer;
-  }
-
-  input[type="checkbox"]::after {
-    content: "";
-    width: 0.22rem;
-    height: 0.4rem;
-    border: solid transparent;
-    border-width: 0 1.5px 1.5px 0;
-    transform: rotate(40deg) translate(-0.04rem, -0.04rem);
-  }
-
-  input[type="checkbox"]:checked {
-    border-color: var(--primary);
-    background: var(--primary);
-  }
-
-  input[type="checkbox"]:checked::after {
-    border-color: var(--primary-foreground);
-  }
-
-  input[type="checkbox"]:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
+    background: color-mix(in srgb, var(--primary) 16%, var(--kanban-card));
   }
 
   li > button {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
-    gap: 0.5rem;
-    width: 100%;
+    display: block;
+    min-width: 0;
     margin: 0;
     border: 0;
     background: transparent;
@@ -338,8 +661,10 @@
     cursor: pointer;
   }
 
-  li > button:focus-visible {
-    outline: 2px solid var(--primary);
+  li > button:focus-visible,
+  .job-checkbox input:focus-visible {
+    outline: 2px solid
+      color-mix(in srgb, var(--ui-tasks-accent) 38%, transparent);
     outline-offset: 2px;
   }
 
@@ -347,47 +672,182 @@
     display: flex;
     min-width: 0;
     flex-direction: column;
-    gap: 0.1rem;
+    gap: 0.35rem;
   }
 
-  .background-job__title {
-    overflow: hidden;
+  .background-job__title,
+  h2 {
+    margin: 0;
     color: var(--kanban-foreground);
-    font-size: 0.92rem;
-    font-weight: 650;
-    line-height: 1rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.25;
   }
 
-  .background-job__description,
-  .background-job__meta {
-    overflow: hidden;
-    color: var(--kanban-muted);
-    font-size: 0.8rem;
-    line-height: 1.3;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .background-job__meta {
-    font-size: 0.75rem;
-    line-height: 1rem;
-  }
-
-  .background-job--paused .background-job__title {
+  .background-job--paused .background-job__title,
+  .job-detail__title--paused {
     color: var(--kanban-muted);
     text-decoration: line-through;
   }
 
-  .background-job-detail {
+  .background-job__chips,
+  .job-detail__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .background-job__chip {
+    display: inline-flex;
+    align-items: center;
+    height: 1.35rem;
+    border: 1px solid var(--kanban-border);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--background) 72%, var(--muted));
+    padding: 0 0.5rem;
+    color: var(--kanban-foreground);
+    font-size: 0.68rem;
+    font-weight: 600;
+  }
+
+  .background-job__flag {
+    color: color-mix(in srgb, #b86a12 40%, var(--foreground));
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.2rem;
+    white-space: nowrap;
+  }
+
+  .background-job--paused .background-job__flag {
+    color: var(--kanban-muted);
+  }
+
+  .background-job__open {
+    width: 1.35rem;
+    height: 1.35rem;
+    border-radius: 999px;
+    background: var(--foreground);
+  }
+
+  .background-job__open::before {
+    content: "";
+    display: block;
+    width: 0.38rem;
+    height: 0.38rem;
+    margin: 0.46rem 0 0 0.42rem;
+    border-top: 1.5px solid var(--background);
+    border-right: 1.5px solid var(--background);
+    transform: rotate(45deg);
+  }
+
+  .job-checkbox {
+    --task-checkbox-size: 1rem;
+    --task-checkbox-radius: 0.32rem;
+    --task-checkbox-inset-size: 0.68rem;
+    --task-checkbox-inset-radius: 0.19rem;
+    --task-checkbox-tick-width: 0.22rem;
+    --task-checkbox-tick-height: 0.4rem;
+    --task-checkbox-tick-border: 1.5px;
+    --task-checkbox-tick-nudge: -0.04rem;
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    margin-top: 0.05rem;
+  }
+
+  .job-checkbox[data-size="md"] {
+    --task-checkbox-size: 1.35rem;
+    --task-checkbox-radius: 0.4rem;
+    --task-checkbox-inset-size: 0.92rem;
+    --task-checkbox-inset-radius: 0.24rem;
+    --task-checkbox-tick-width: 0.3rem;
+    --task-checkbox-tick-height: 0.54rem;
+    --task-checkbox-tick-border: 2px;
+    --task-checkbox-tick-nudge: -0.05rem;
+  }
+
+  .job-checkbox input {
+    width: var(--task-checkbox-size);
+    height: var(--task-checkbox-size);
+    margin: 0;
+    appearance: none;
+    display: grid;
+    place-content: center;
+    border: 1.5px solid var(--kanban-border);
+    border-radius: var(--task-checkbox-radius);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .job-checkbox input::before,
+  .job-checkbox input::after {
+    content: "";
+    grid-area: 1 / 1;
+    place-self: center;
+    pointer-events: none;
+  }
+
+  .job-checkbox input::before {
+    width: var(--task-checkbox-inset-size);
+    height: var(--task-checkbox-inset-size);
+    border-radius: var(--task-checkbox-inset-radius);
+    background: transparent;
+  }
+
+  .job-checkbox input::after {
+    width: var(--task-checkbox-tick-width);
+    height: var(--task-checkbox-tick-height);
+    border: var(--task-checkbox-tick-border) solid transparent;
+    border-top-width: 0;
+    border-left-width: 0;
+    opacity: 0;
+    transform: translateY(var(--task-checkbox-tick-nudge)) rotate(45deg);
+  }
+
+  .job-checkbox input:hover:not(:checked)::before,
+  .job-checkbox input:focus-visible:not(:checked)::before {
+    background: color-mix(in srgb, var(--ui-tasks-accent) 16%, transparent);
+  }
+
+  .job-checkbox input:hover:not(:checked),
+  .job-checkbox input:focus-visible:not(:checked) {
+    border-color: color-mix(
+      in srgb,
+      var(--ui-tasks-accent) 52%,
+      var(--kanban-border)
+    );
+  }
+
+  .job-checkbox input:hover:not(:checked)::after,
+  .job-checkbox input:focus-visible:not(:checked)::after {
+    border-color: var(--ui-tasks-accent);
+    opacity: 1;
+  }
+
+  .job-checkbox input:checked {
+    border-color: var(--ui-tasks-accent);
+  }
+
+  .job-checkbox input:checked::before {
+    background: var(--ui-tasks-accent);
+  }
+
+  .job-checkbox input:checked::after {
+    border-color: var(--kanban-card);
+    opacity: 1;
+  }
+
+  .job-detail {
     box-sizing: border-box;
     display: flex;
     min-width: 0;
     min-height: 100%;
     flex: 1 1 auto;
     flex-direction: column;
-    overflow: auto;
+    overflow: hidden;
     border: 1px solid color-mix(in srgb, var(--foreground) 14%, var(--border));
     border-radius: calc(var(--radius, 0.625rem) + 0.2rem);
     background: var(--muted);
@@ -397,59 +857,125 @@
       0 8px 24px color-mix(in srgb, var(--foreground) 10%, transparent);
   }
 
-  .background-job-detail header,
-  form {
+  header {
     display: flex;
+    flex: none;
     flex-direction: column;
-    gap: 0.85rem;
+    gap: 0.75rem;
+    background: var(--muted);
     padding: 0.85rem 0.95rem 1rem;
   }
 
-  form {
-    padding-top: 0;
+  .job-detail__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
 
-  h2 {
-    margin: 0;
-    font-size: 1.05rem;
-    font-weight: 750;
-    line-height: 1.3;
+  .job-detail :global([data-ui-part="column-close"]),
+  .job-detail :global(.job-detail__icon) {
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--background);
+    color: var(--foreground);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
   }
 
-  header p,
-  .background-job-detail__actions p {
+  .job-detail :global(.job-detail__icon svg) {
+    width: 0.85rem;
+    height: 0.85rem;
+  }
+
+  .job-detail__title-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 0.55rem;
+  }
+
+  header > p,
+  section p,
+  .job-detail__properties {
     margin: 0;
     color: var(--muted-foreground);
     font-size: 0.85rem;
   }
 
-  .background-job-detail__switch,
-  .background-job-detail__field,
-  .background-job-detail__actions {
+  .job-detail__body {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.85rem;
+    overflow: auto;
+    border-block-start: 1px solid
+      color-mix(in srgb, var(--border) 80%, transparent);
+    background: var(--background);
+    padding: 1rem 0.95rem 1.25rem;
+  }
+
+  .job-detail__properties {
+    color: var(--foreground);
+    font-weight: 650;
+  }
+
+  form,
+  section {
+    display: flex;
+    flex-direction: column;
     gap: 0.75rem;
   }
 
-  .background-job-detail__field {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 0.35rem;
+  h3 {
+    margin: 0.35rem 0 0;
+    font-size: 0.78rem;
+    font-weight: 750;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
 
-  select {
+  .job-detail__field,
+  .job-detail__switch,
+  .job-detail__actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .job-detail__switch,
+  .job-detail__actions {
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .job-detail__field {
+    flex-direction: column;
+  }
+
+  select,
+  textarea {
     box-sizing: border-box;
     width: 100%;
-    height: 2.25rem;
     border: 1px solid var(--border);
     border-radius: var(--radius, 0.5rem);
     background: var(--background);
     color: var(--foreground);
+    font: inherit;
+  }
+
+  select {
+    height: 2.25rem;
     padding: 0 0.7rem;
   }
 
-  select:focus-visible {
+  textarea {
+    min-height: 4.5rem;
+    padding: 0.55rem 0.7rem;
+  }
+
+  select:focus-visible,
+  textarea:focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
   }
