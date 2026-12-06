@@ -18,6 +18,7 @@
     type TagListItem,
   } from "@lapismd/design-core/shadcn/tag-list";
   import { Textarea } from "@lapismd/design-core/shadcn/textarea";
+  import * as Tooltip from "@lapismd/design-core/shadcn/tooltip";
   import ArrowRightLeftIcon from "@lucide/svelte/icons/arrow-right-left";
   import CalendarIcon from "@lucide/svelte/icons/calendar";
   import CheckIcon from "@lucide/svelte/icons/check";
@@ -26,6 +27,8 @@
   import CircleIcon from "@lucide/svelte/icons/circle";
   import CircleXIcon from "@lucide/svelte/icons/circle-x";
   import ClockIcon from "@lucide/svelte/icons/clock";
+  import FlagIcon from "@lucide/svelte/icons/flag";
+  import HashIcon from "@lucide/svelte/icons/hash";
   import HistoryIcon from "@lucide/svelte/icons/history";
   import PauseIcon from "@lucide/svelte/icons/pause";
   import PlayIcon from "@lucide/svelte/icons/play";
@@ -531,47 +534,72 @@
         </p>
       {/if}
       <dl class="job-run-card__facts">
-        <dt>Run ID</dt>
-        <dd>
-          {#if run.id.trim()}
-            <CopyButton
-              type="button"
-              content={run.id}
-              variant="ghost"
-              size="xs"
-              aria-label="Copy run ID"
-              tooltip="Copy run ID"
-            >
-              #{shortRunId(run.id)}
-            </CopyButton>
-          {:else}
-            Unavailable
-          {/if}
-        </dd>
-        <dt>Occurrence</dt>
-        <dd>{presentText(run.occurrence)}</dd>
-        <dt>Scheduled at</dt>
-        <dd>
-          <time datetime={runInstant(knownTime(run.scheduledAt))}>
-            {runStamp(knownTime(run.scheduledAt))}
-          </time>
-        </dd>
-        <dt>Started at</dt>
-        <dd>
-          <time datetime={runInstant(knownTime(run.startedAt))}>
-            {runStamp(knownTime(run.startedAt))}
-          </time>
-        </dd>
-        <dt>Finished at</dt>
-        <dd>
-          {#if run.finishedAt == null}
-            Still running
-          {:else}
-            <time datetime={runInstant(knownTime(run.finishedAt))}>
-              {runStamp(knownTime(run.finishedAt))}
+        <div class="job-run-card__fact">
+          <dt>
+            <HashIcon aria-hidden="true" />
+            <span>Run ID</span>
+          </dt>
+          <dd>
+            {#if run.id.trim()}
+              <CopyButton
+                type="button"
+                content={run.id}
+                variant="ghost"
+                size="xs"
+                aria-label="Copy run ID"
+                tooltip="Copy run ID"
+              >
+                #{shortRunId(run.id)}
+              </CopyButton>
+            {:else}
+              Unavailable
+            {/if}
+          </dd>
+        </div>
+        <div class="job-run-card__fact">
+          <dt>
+            <CalendarIcon aria-hidden="true" />
+            <span>Occurrence</span>
+          </dt>
+          <dd>{presentText(run.occurrence)}</dd>
+        </div>
+        <div class="job-run-card__fact">
+          <dt>
+            <ClockIcon aria-hidden="true" />
+            <span>Scheduled at</span>
+          </dt>
+          <dd>
+            <time datetime={runInstant(knownTime(run.scheduledAt))}>
+              {runStamp(knownTime(run.scheduledAt))}
             </time>
-          {/if}
-        </dd>
+          </dd>
+        </div>
+        <div class="job-run-card__fact">
+          <dt>
+            <PlayIcon aria-hidden="true" />
+            <span>Started at</span>
+          </dt>
+          <dd>
+            <time datetime={runInstant(knownTime(run.startedAt))}>
+              {runStamp(knownTime(run.startedAt))}
+            </time>
+          </dd>
+        </div>
+        <div class="job-run-card__fact">
+          <dt>
+            <FlagIcon aria-hidden="true" />
+            <span>Finished at</span>
+          </dt>
+          <dd>
+            {#if run.finishedAt == null}
+              Still running
+            {:else}
+              <time datetime={runInstant(knownTime(run.finishedAt))}>
+                {runStamp(knownTime(run.finishedAt))}
+              </time>
+            {/if}
+          </dd>
+        </div>
       </dl>
     {/if}
   </article>
@@ -636,35 +664,66 @@
         {#if draft}
           <article class="job-detail" aria-label={draft.title}>
             <header>
-              <div class="job-detail__top">
-                <ColumnCanvas.Close onclick={closeDetail} />
-                <div class="job-detail__top-actions">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    class="job-detail__icon"
-                    aria-label="View runs"
-                    aria-pressed={canvas.isColumnVisible("runs")}
-                    onclick={showRuns}
-                  >
-                    <HistoryIcon aria-hidden="true" />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    class="job-detail__icon"
-                    aria-label="Run now"
-                    disabled={!draft.enabled}
-                    onclick={runNow}
-                  >
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M8 5v14l11-7z" fill="currentColor" />
-                    </svg>
-                  </Button>
+              <Tooltip.Provider>
+                <div class="job-detail__top">
+                  <Tooltip.Root>
+                    <Tooltip.Trigger>
+                      {#snippet child({ props })}
+                        <ColumnCanvas.Close
+                          {...props}
+                          class="job-detail__icon"
+                          title=""
+                          onclick={closeDetail}
+                        />
+                      {/snippet}
+                    </Tooltip.Trigger>
+                    <Tooltip.Content side="bottom">Close</Tooltip.Content>
+                  </Tooltip.Root>
+                  <div class="job-detail__top-actions">
+                    <Tooltip.Root>
+                      <Tooltip.Trigger>
+                        {#snippet child({ props })}
+                          <Button
+                            {...props}
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            class="job-detail__icon"
+                            aria-label="View runs"
+                            aria-pressed={canvas.isColumnVisible("runs")}
+                            onclick={showRuns}
+                          >
+                            <HistoryIcon aria-hidden="true" />
+                          </Button>
+                        {/snippet}
+                      </Tooltip.Trigger>
+                      <Tooltip.Content side="bottom">View runs</Tooltip.Content>
+                    </Tooltip.Root>
+                    <Tooltip.Root>
+                      <Tooltip.Trigger>
+                        {#snippet child({ props })}
+                          <span class="job-detail__tip" {...props}>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              class="job-detail__icon"
+                              aria-label="Run now"
+                              disabled={!draft.enabled}
+                              onclick={runNow}
+                            >
+                              <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M8 5v14l11-7z" fill="currentColor" />
+                              </svg>
+                            </Button>
+                          </span>
+                        {/snippet}
+                      </Tooltip.Trigger>
+                      <Tooltip.Content side="bottom">Run now</Tooltip.Content>
+                    </Tooltip.Root>
+                  </div>
                 </div>
-              </div>
+              </Tooltip.Provider>
               <div class="job-detail__title-row">
                 <span class="job-checkbox" data-size="md">
                   <input
@@ -1260,6 +1319,11 @@
     border-radius: 0.75rem;
     background: var(--kanban-card);
     padding: 0.55rem 0.65rem 0.65rem;
+    transition: background-color 120ms ease;
+  }
+
+  ul > li:hover {
+    background: color-mix(in srgb, var(--foreground) 6%, var(--kanban-card));
   }
 
   li > .job-checkbox {
@@ -1289,6 +1353,10 @@
 
   .background-job--selected {
     background: color-mix(in srgb, var(--primary) 16%, var(--kanban-card));
+  }
+
+  ul > li.background-job--selected:hover {
+    background: color-mix(in srgb, var(--primary) 26%, var(--kanban-card));
   }
 
   .background-job--selected .job-checkbox input:not(:checked) {
@@ -1937,20 +2005,41 @@
 
   .job-run-card__facts {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 0.35rem 0.75rem;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0.7rem;
+    row-gap: 0.4rem;
     margin: 0;
     padding: 0.15rem 0.7rem 0.7rem;
   }
 
-  .job-run-card__facts dt {
+  .job-run-card__fact {
+    display: grid;
+    grid-column: span 2;
+    grid-template-columns: subgrid;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .job-run-card__fact dt {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.35rem;
     color: var(--kanban-muted);
     font-size: 0.68rem;
     font-weight: 650;
   }
 
-  .job-run-card__facts dd {
+  .job-run-card__fact dt :global(svg) {
+    width: 0.85rem;
+    height: 0.85rem;
+    flex: none;
+  }
+
+  .job-run-card__fact dd {
     display: flex;
+    min-width: 0;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.35rem;
@@ -1960,10 +2049,15 @@
     font-weight: 650;
   }
 
-  @container (min-width: 28rem) {
+  @container (min-width: 24rem) {
     .job-run-card__facts {
-      grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+      grid-template-columns:
+        max-content minmax(0, 1fr) max-content minmax(0, 1fr);
     }
+  }
+
+  .job-detail__tip {
+    display: inline-flex;
   }
 
   .job-detail :global([data-ui-part="column-close"]),
@@ -1975,6 +2069,18 @@
     background: var(--background);
     color: var(--foreground);
     box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease;
+  }
+
+  .job-detail :global([data-ui-part="column-close"]:hover),
+  .job-detail :global(.job-detail__icon:hover:not(:disabled)),
+  .job-detail__tip:hover :global(.job-detail__icon:not(:disabled)),
+  .job-detail :global([data-ui-part="column-close"]:focus-visible),
+  .job-detail :global(.job-detail__icon:focus-visible) {
+    background: color-mix(in srgb, var(--foreground) 8%, var(--background));
+    border-color: color-mix(in srgb, var(--foreground) 32%, var(--border));
   }
 
   .job-detail :global(.job-detail__icon svg) {
