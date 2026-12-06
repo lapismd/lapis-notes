@@ -236,20 +236,21 @@
 
   async function adoptServerStatus() {
     await tick();
-    if (!draft) return;
-    const updated = jobs.find((job) => job.id === draft.id);
+    const current = draft;
+    if (!current) return;
+    const updated = jobs.find((job) => job.id === current.id);
     if (!updated) return;
-    draft.enabled = updated.enabled;
-    draft.phase = updated.phase;
-    draft.lastRun = updated.lastRun;
-    draft.lastError = updated.lastError;
-    draft.nextRun = updated.nextRun;
-    draft.interrupted = updated.interrupted;
-    draft.interruptedRunId = updated.interruptedRunId;
-    draft.runs = updated.runs.map((run) => ({ ...run }));
-    seedOpenDates(draft.runs);
-    draft.unavailableReason = updated.unavailableReason;
-    draft.credentials = updated.credentials.map((credential) => ({
+    current.enabled = updated.enabled;
+    current.phase = updated.phase;
+    current.lastRun = updated.lastRun;
+    current.lastError = updated.lastError;
+    current.nextRun = updated.nextRun;
+    current.interrupted = updated.interrupted;
+    current.interruptedRunId = updated.interruptedRunId;
+    current.runs = updated.runs.map((run) => ({ ...run }));
+    seedOpenDates(current.runs);
+    current.unavailableReason = updated.unavailableReason;
+    current.credentials = updated.credentials.map((credential) => ({
       ...credential,
     }));
   }
@@ -830,6 +831,7 @@
 
       <ColumnCanvas.Column id="detail" class="background-jobs-canvas__detail">
         {#if draft}
+          {@const job = draft}
           <article class="job-detail" aria-label={draft.title}>
             <header>
               <Tooltip.Provider>
@@ -877,7 +879,7 @@
                               size="icon"
                               class="job-detail__icon"
                               aria-label="Run now"
-                              disabled={!draft.enabled}
+                              disabled={!job.enabled}
                               onclick={runNow}
                             >
                               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -898,7 +900,7 @@
                     type="checkbox"
                     checked={draft.enabled}
                     aria-label={`Mark ${draft.title} enabled`}
-                    onchange={() => toggle(draft.id)}
+                    onchange={() => toggle(job.id)}
                   />
                 </span>
                 <div class="job-detail__heading">
@@ -1006,7 +1008,7 @@
                           id="{draft.id}-metadata"
                           checked={draft.metadataRead}
                           onCheckedChange={(checked) =>
-                            (draft.metadataRead = checked)}
+                            (job.metadataRead = checked)}
                         />
                       </Field.Field>
                     {/if}
@@ -1019,7 +1021,7 @@
                           id="{draft.id}-frontmatter"
                           checked={draft.frontmatterRead}
                           onCheckedChange={(checked) =>
-                            (draft.frontmatterRead = checked)}
+                            (job.frontmatterRead = checked)}
                         />
                       </Field.Field>
                     {/if}
@@ -1046,7 +1048,7 @@
                           id="{draft.id}-notifications"
                           checked={draft.notifications}
                           onCheckedChange={(checked) =>
-                            (draft.notifications = checked)}
+                            (job.notifications = checked)}
                         />
                       </Field.Field>
                     {/if}
@@ -1059,7 +1061,7 @@
                           id="{draft.id}-alerts"
                           checked={draft.nativeNotifications}
                           onCheckedChange={(checked) =>
-                            (draft.nativeNotifications = checked)}
+                            (job.nativeNotifications = checked)}
                         />
                       </Field.Field>
                     {/if}
@@ -1148,7 +1150,7 @@
                           type="password"
                           value={draft.credentialDrafts[credential.id] ?? ""}
                           oninput={(event) => {
-                            draft.credentialDrafts[credential.id] =
+                            job.credentialDrafts[credential.id] =
                               event.currentTarget.value;
                           }}
                         />
@@ -1201,13 +1203,13 @@
                       <Button
                         type="button"
                         variant="outline"
-                        onclick={() => toggle(draft.id)}
+                        onclick={() => toggle(job.id)}
                       >
                         <PauseIcon aria-hidden="true" />
                         Pause
                       </Button>
                     {:else}
-                      <Button type="button" onclick={() => toggle(draft.id)}>
+                      <Button type="button" onclick={() => toggle(job.id)}>
                         <PlayIcon aria-hidden="true" />
                         Approve and enable
                       </Button>

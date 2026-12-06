@@ -52,7 +52,7 @@ class BackgroundJobsSettingsModel {
   };
   readonly source: WorkspaceSettingsSource = {
     get: (id) => this.bindings.get(id)?.read(),
-    set: (id, value) => {
+    set: async (id, value) => {
       this.bindings.get(id)?.write?.(value);
     },
     subscribe: (listener) => {
