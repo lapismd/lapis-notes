@@ -162,6 +162,17 @@
           { id: "bank-token", configured: false, unavailableReason: null },
         ],
         runs: [
+          {
+            ...run(
+              "99999999-9999-4999-8999-999999999999",
+              "2026-12-01",
+              "ready",
+            ),
+            occurrence: "",
+            scheduledAt: 0,
+            startedAt: 0,
+            finishedAt: 0,
+          },
           run(
             "55555555-5555-4555-8555-555555555555",
             "2026-12-02",
@@ -172,6 +183,11 @@
             "2026-12-03",
             "failed",
             "The bank returned an unexpected response.",
+          ),
+          run(
+            "88888888-8888-4888-8888-888888888888",
+            "2026-12-03",
+            "transferred",
           ),
           run("77777777-7777-4777-8777-777777777777", "2026-12-04", "running"),
           run(

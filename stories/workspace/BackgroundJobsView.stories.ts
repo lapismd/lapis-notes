@@ -71,12 +71,20 @@ export const JobList: Story = {
       canvas.getByRole("button", { name: /Sync bank balances/ }),
     );
     await canvas.findByRole("heading", { name: "Sync bank balances" });
+    await expect(
+      canvas.getByText("The connection closed before balances were saved."),
+    ).toBeVisible();
+    await expect(canvas.getByText("Interrupted")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "View runs" }));
     await canvas.findByRole("heading", { name: "Previous runs" });
-    await expect(canvas.getByText("completed")).toBeVisible();
-    await expect(canvas.getByText("failed")).toBeVisible();
-    await expect(canvas.getByText("running")).toBeVisible();
-    await expect(canvas.getByText("interrupted")).toBeVisible();
+    await expect(canvas.getByText("Completed")).toBeVisible();
+    await expect(canvas.getByText("Failed")).toBeVisible();
+    await expect(canvas.getByText("Running")).toBeVisible();
+    await expect(canvas.getByText("Ready")).toBeVisible();
+    await expect(canvas.getByText("Transferred")).toBeVisible();
+    await expect(canvas.getAllByText("Interrupted").length).toBeGreaterThan(1);
+    await expect(canvas.getByText("Unknown time")).toBeVisible();
+    await expect(canvas.getByText("2 runs")).toBeVisible();
     await expect(
       canvas.getByText("The bank returned an unexpected response."),
     ).toBeVisible();

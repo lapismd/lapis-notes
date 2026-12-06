@@ -5,6 +5,7 @@
     secondsUnits,
   } from "@lapismd/design-core/forms/quantity-input";
   import { Button } from "@lapismd/design-core/shadcn/button";
+  import * as Collapsible from "@lapismd/design-core/shadcn/collapsible";
   import * as ColumnCanvas from "@lapismd/design-core/shadcn/column-canvas";
   import * as CommandView from "@lapismd/design-core/shadcn/command-view";
   import * as Field from "@lapismd/design-core/shadcn/field";
@@ -19,13 +20,20 @@
   import { Textarea } from "@lapismd/design-core/shadcn/textarea";
   import ArrowRightLeftIcon from "@lucide/svelte/icons/arrow-right-left";
   import CalendarIcon from "@lucide/svelte/icons/calendar";
-  import SquareCheckIcon from "@lucide/svelte/icons/square-check";
+  import CheckIcon from "@lucide/svelte/icons/check";
+  import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
+  import CircleAlertIcon from "@lucide/svelte/icons/circle-alert";
   import CircleIcon from "@lucide/svelte/icons/circle";
+  import CircleXIcon from "@lucide/svelte/icons/circle-x";
   import ClockIcon from "@lucide/svelte/icons/clock";
   import HistoryIcon from "@lucide/svelte/icons/history";
   import PauseIcon from "@lucide/svelte/icons/pause";
+  import RefreshCwIcon from "@lucide/svelte/icons/refresh-cw";
+  import SquareCheckIcon from "@lucide/svelte/icons/square-check";
+  import TriangleAlertIcon from "@lucide/svelte/icons/triangle-alert";
   import ServerIcon from "@lucide/svelte/icons/server";
   import TimerIcon from "@lucide/svelte/icons/timer";
+  import { CopyButton } from "@lapis-notes/api/copy-button";
   import { tick, untrack } from "svelte";
   import type {
     BackgroundJobActions,
@@ -83,6 +91,8 @@
   );
   let notice = $state("");
   let receipt = $state("");
+  let expandedDates = $state<Record<string, boolean>>({});
+  let expandedRuns = $state<Record<string, boolean>>({});
   let intervalValue = $state(
     untrack(() => String(initialJobs[0]?.seconds ?? "")),
   );
@@ -316,8 +326,55 @@
     if (canvas.isClosed("runs")) canvas.open("runs");
   }
 
-  function runClock(value: number): string {
-    if (value < 1_000_000_000_000) return "Unknown time";
+  const phaseOrder = [
+    "failed",
+    "interrupted",
+    "running",
+    "paused",
+    "ready",
+    "transferred",
+    "completed",
+  ];
+
+  function knownTime(value: number | null | undefined): number | null {
+    return typeof value === "number" && value >= 1_000_000_000_000 ? value : null;
+  }
+
+  function phaseLabel(phase: string) {
+    const label = phase.trim();
+    if (!label) return "Unknown";
+    return label.charAt(0).toUpperCase() + label.slice(1);
+  }
+
+  function presentText(value: string | undefined) {
+    const text = value?.trim();
+    return text ? text : "Unavailable";
+  }
+
+  function dateHeading(localDate: string) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(localDate);
+    if (!match) return localDate.trim() || "Unknown date";
+    return new Date(
+      Number(match[1]),
+      Number(match[2]) - 1,
+      Number(match[3]),
+    ).toLocaleDateString(undefined, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  }
+
+  function runTime(value: number | null) {
+    if (value == null) return "Unknown time";
+    return new Date(value).toLocaleTimeString(undefined, {
+      hour: "numeric",
+      minute: "2-digit",
+    });
+  }
+
+  function runStamp(value: number | null) {
+    if (value == null) return "Unavailable";
     return new Date(value).toLocaleString(undefined, {
       month: "short",
       day: "numeric",
@@ -326,10 +383,81 @@
     });
   }
 
-  function runInstant(value: number): string | undefined {
-    if (value < 1_000_000_000_000) return undefined;
-    return new Date(value).toISOString();
+  function runInstant(value: number | null) {
+    return value == null ? undefined : new Date(value).toISOString();
   }
+
+  function formatDuration(milliseconds: number) {
+    const seconds = Math.max(0, Math.round(milliseconds / 1000));
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const remaining = seconds % 60;
+    if (hours) return minutes ? `${hours}h ${minutes}m` : `${hours}h`;
+    if (minutes) return remaining ? `${minutes}m ${remaining}s` : `${minutes}m`;
+    return `${remaining}s`;
+  }
+
+  function runDuration(run: BackgroundJobRunRecord) {
+    const started = knownTime(run.startedAt);
+    if (started == null) return null;
+    const finished = knownTime(run.finishedAt);
+    const end = finished ?? (run.finishedAt == null ? Date.now() : null);
+    if (end == null || end < started) return null;
+    const duration = formatDuration(end - started);
+    return finished == null ? `elapsed ${duration}` : duration;
+  }
+
+  function runMoment(run: BackgroundJobRunRecord) {
+    const finished = knownTime(run.finishedAt);
+    if (finished != null) return { label: "Finished", value: finished };
+    const started = knownTime(run.startedAt);
+    if (started != null) return { label: "Started", value: started };
+    return { label: "Scheduled", value: knownTime(run.scheduledAt) };
+  }
+
+  function shortRunId(id: string) {
+    const compact = id.replace(/-/g, "");
+    return compact.length >= 6 ? compact.slice(0, 6) : id || "Unavailable";
+  }
+
+  function groupedRuns(runs: BackgroundJobRunRecord[]) {
+    const groups: {
+      date: string;
+      runs: BackgroundJobRunRecord[];
+    }[] = [];
+    for (const run of [...runs].reverse()) {
+      const date = run.localDate.trim() || "unknown";
+      const current = groups.at(-1);
+      if (current?.date === date) current.runs.push(run);
+      else groups.push({ date, runs: [run] });
+    }
+    return groups;
+  }
+
+  function phaseCounts(runs: BackgroundJobRunRecord[]) {
+    const counts: { phase: string; count: number }[] = [];
+    for (const run of runs) {
+      const phase = run.phase.trim() || "unknown";
+      const current = counts.find((item) => item.phase === phase);
+      if (current) current.count += 1;
+      else counts.push({ phase, count: 1 });
+    }
+    return counts.sort((left, right) => {
+      const leftIndex = phaseOrder.indexOf(left.phase);
+      const rightIndex = phaseOrder.indexOf(right.phase);
+      return (leftIndex < 0 ? phaseOrder.length : leftIndex) -
+        (rightIndex < 0 ? phaseOrder.length : rightIndex);
+    });
+  }
+
+  function dateOpen(date: string) {
+    return expandedDates[date] ?? true;
+  }
+
+  function runOpen(run: BackgroundJobRunRecord) {
+    return expandedRuns[run.id] ?? Boolean(run.error?.trim());
+  }
+
 </script>
 
 {#snippet phaseChip(phase: string)}
@@ -343,6 +471,109 @@
     {/if}
     {phase}
   </span>
+{/snippet}
+
+{#snippet phaseMark(phase: string)}
+  {#if phase === "completed"}
+    <CheckIcon aria-hidden="true" />
+  {:else if phase === "failed"}
+    <CircleXIcon aria-hidden="true" />
+  {:else if phase === "running"}
+    <RefreshCwIcon aria-hidden="true" />
+  {:else if phase === "paused"}
+    <PauseIcon aria-hidden="true" />
+  {:else if phase === "interrupted"}
+    <CircleAlertIcon aria-hidden="true" />
+  {:else if phase === "transferred"}
+    <ArrowRightLeftIcon aria-hidden="true" />
+  {:else if phase === "ready"}
+    <CircleIcon aria-hidden="true" />
+  {:else}
+    <CircleAlertIcon aria-hidden="true" />
+  {/if}
+{/snippet}
+
+{#snippet runCard(run: BackgroundJobRunRecord)}
+  {@const moment = runMoment(run)}
+  {@const duration = runDuration(run)}
+  {@const open = runOpen(run)}
+  <article class="job-run-card" data-phase={run.phase || "unknown"}>
+    <button
+      type="button"
+      class="job-run-card__toggle"
+      aria-expanded={open}
+      onclick={() => {
+        expandedRuns[run.id] = !open;
+      }}
+    >
+      <span class="job-run-card__when">
+        <time datetime={runInstant(moment.value)}>{runTime(moment.value)}</time>
+        <span>{moment.label}</span>
+        {#if duration}
+          <span class="job-run-card__duration">({duration})</span>
+        {/if}
+      </span>
+      <span class="job-run-status" data-phase={run.phase || "unknown"}>
+        {@render phaseMark(run.phase)}
+        {phaseLabel(run.phase)}
+      </span>
+      <span class="job-run-card__id">#{shortRunId(run.id)}</span>
+      <span class="job-run-card__chevron" data-open={open || undefined}>
+        <ChevronDownIcon aria-hidden="true" />
+      </span>
+    </button>
+    {#if open}
+      {#if run.error?.trim()}
+        <p class="job-run-card__error">
+          <TriangleAlertIcon aria-hidden="true" />
+          <span>{run.error}</span>
+        </p>
+      {/if}
+      <dl class="job-run-card__facts">
+        <dt>Run ID</dt>
+        <dd>
+          {#if run.id.trim()}
+            <CopyButton
+              type="button"
+              content={run.id}
+              variant="ghost"
+              size="xs"
+              aria-label="Copy run ID"
+              tooltip="Copy run ID"
+            >
+              #{shortRunId(run.id)}
+            </CopyButton>
+          {:else}
+            Unavailable
+          {/if}
+        </dd>
+        <dt>Occurrence</dt>
+        <dd>{presentText(run.occurrence)}</dd>
+        <dt>Scheduled at</dt>
+        <dd>
+          <time datetime={runInstant(knownTime(run.scheduledAt))}>
+            {runStamp(knownTime(run.scheduledAt))}
+          </time>
+        </dd>
+        <dt>Started at</dt>
+        <dd>
+          <time datetime={runInstant(knownTime(run.startedAt))}>
+            {runStamp(knownTime(run.startedAt))}
+          </time>
+        </dd>
+        <dt>Finished at</dt>
+        <dd>
+          {#if run.finishedAt == null}
+            Still running
+          {:else}
+            <time datetime={runInstant(knownTime(run.finishedAt))}>
+              {runStamp(knownTime(run.finishedAt))}
+            </time>
+          {/if}
+        </dd>
+      </dl>
+    {/if}
+  </article>
 {/snippet}
 
 <div class="background-jobs-canvas">
@@ -720,8 +951,11 @@
                   <div class="job-detail__section-body">
                   {#if draft.unavailableReason}<p>{draft.unavailableReason}</p>{/if}
                   {#if draft.nextRun}<p>Next run: {draft.nextRun}</p>{/if}
-                  {#if draft.lastRun}<p>Last run: {draft.lastRun}</p>{/if}
-                  {#if draft.lastError}<p>Last error: {draft.lastError}</p>{/if}
+                  {#each draft.runs.slice(-1) as run (run.id)}
+                    <div class="job-run-latest">
+                      {@render runCard(run)}
+                    </div>
+                  {/each}
                   {#if draft.interrupted}
                     <p>
                       Inspect affected notes, external operations and saved state
@@ -863,48 +1097,49 @@
         </ColumnCanvas.Header>
         <div class="background-jobs-canvas__pane">
           {#if draft && draft.runs.length}
-            <ol class="job-runs">
-              {#each [...draft.runs].reverse() as run (run.id)}
-                <li class="job-run" data-phase={run.phase}>
-                  <span class="job-run__marker" aria-hidden="true"></span>
-                  <div class="job-run__body">
-                    <div class="job-run__row">
-                      {@render phaseChip(run.phase)}
-                      <time class="job-run__when" datetime={run.localDate}>
-                        {run.localDate}
-                      </time>
-                    </div>
-                    <dl class="job-run__facts">
-                      <dt>Scheduled</dt>
-                      <dd>
-                        <time datetime={runInstant(run.scheduledAt)}>
-                          {runClock(run.scheduledAt)}
-                        </time>
-                      </dd>
-                      <dt>Started</dt>
-                      <dd>
-                        <time datetime={runInstant(run.startedAt)}>
-                          {runClock(run.startedAt)}
-                        </time>
-                      </dd>
-                      <dt>Finished</dt>
-                      <dd>
-                        {#if run.finishedAt == null}
-                          Still running
-                        {:else}
-                          <time datetime={runInstant(run.finishedAt)}>
-                            {runClock(run.finishedAt)}
-                          </time>
-                        {/if}
-                      </dd>
-                      <dt>Occurrence</dt>
-                      <dd>{run.occurrence}</dd>
-                    </dl>
-                    {#if run.error}<p class="job-run__error">{run.error}</p>{/if}
-                  </div>
-                </li>
+            <div class="job-run-history">
+              {#each groupedRuns(draft.runs) as group (group.date)}
+                <div class="job-run-day">
+                <Collapsible.Root
+                  open={dateOpen(group.date)}
+                  onOpenChange={(open) => {
+                    expandedDates[group.date] = open;
+                  }}
+                >
+                  <Collapsible.Trigger class="job-run-day__trigger">
+                    <span class="job-run-day__chevron">
+                      <ChevronDownIcon aria-hidden="true" />
+                    </span>
+                    <CalendarIcon aria-hidden="true" />
+                    <span class="job-run-day__date">{dateHeading(group.date)}</span>
+                    <span class="job-run-day__count-label">
+                      {group.runs.length}
+                      {group.runs.length === 1 ? "run" : "runs"}
+                    </span>
+                    <span class="job-run-day__counts">
+                      {#each phaseCounts(group.runs) as item (item.phase)}
+                        <span class="job-run-status" data-phase={item.phase}>
+                          {item.count} {phaseLabel(item.phase).toLowerCase()}
+                        </span>
+                      {/each}
+                    </span>
+                  </Collapsible.Trigger>
+                  <Collapsible.Content>
+                    <ol class="job-run-day__list">
+                      {#each group.runs as run (run.id)}
+                        <li data-phase={run.phase || "unknown"}>
+                          <span class="job-run-rail" aria-hidden="true">
+                            {@render phaseMark(run.phase)}
+                          </span>
+                          {@render runCard(run)}
+                        </li>
+                      {/each}
+                    </ol>
+                  </Collapsible.Content>
+                </Collapsible.Root>
+                </div>
               {/each}
-            </ol>
+            </div>
           {:else}
             <p class="job-runs__empty">No previous runs.</p>
           {/if}
@@ -1158,9 +1393,7 @@
   }
 
   .job-detail__chips .background-job__chip[data-phase="ready"],
-  .job-detail__chips .background-job__chip[data-phase="completed"],
-  .job-runs .background-job__chip[data-phase="ready"],
-  .job-runs .background-job__chip[data-phase="completed"] {
+  .job-detail__chips .background-job__chip[data-phase="completed"] {
     color: color-mix(in srgb, var(--success, #16a34a) 60%, var(--foreground));
     border-color: color-mix(
       in srgb,
@@ -1175,15 +1408,12 @@
   }
 
   .job-detail__chips .background-job__chip[data-phase="paused"],
-  .job-detail__chips .background-job__chip[data-phase="interrupted"],
-  .job-runs .background-job__chip[data-phase="paused"],
-  .job-runs .background-job__chip[data-phase="interrupted"] {
+  .job-detail__chips .background-job__chip[data-phase="interrupted"] {
     border-color: color-mix(in srgb, #b45309 42%, var(--border));
     background: color-mix(in srgb, #b45309 13%, var(--background));
   }
 
-  .job-detail__chips .background-job__chip[data-phase="failed"],
-  .job-runs .background-job__chip[data-phase="failed"] {
+  .job-detail__chips .background-job__chip[data-phase="failed"] {
     border-color: color-mix(
       in srgb,
       var(--destructive, #dc2626) 42%,
@@ -1197,7 +1427,6 @@
   }
 
   .job-detail__chips .background-job__chip[data-phase="running"],
-  .job-runs .background-job__chip[data-phase="running"],
   .job-detail__kind[data-kind="daily"]
     :global(.cv-form-inline-option-trigger) {
     border-color: color-mix(in srgb, var(--primary) 38%, var(--border));
@@ -1436,126 +1665,300 @@
     gap: 0.4rem;
   }
 
-  .job-runs {
+  .job-run-history {
     display: flex;
     width: 100%;
+    min-width: 0;
     flex-direction: column;
-    gap: 0;
-    margin: 0.15rem 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .job-runs li {
-    position: relative;
-    display: block;
-    grid-template-columns: none;
-    grid-template-areas: none;
-    background: transparent;
-    border-radius: 0;
-    padding: 0 0 1.15rem 1.35rem;
-  }
-
-  .job-runs li::before {
-    content: "";
-    position: absolute;
-    inset-inline-start: 0.28rem;
-    top: 0.72rem;
-    bottom: 0;
-    width: 1px;
-    background: var(--border);
-  }
-
-  .job-runs li:last-child::before {
-    display: none;
-  }
-
-  .job-run__marker {
-    position: absolute;
-    inset-inline-start: 0;
-    top: 0.38rem;
-    box-sizing: border-box;
-    width: 0.62rem;
-    height: 0.62rem;
-    border: 2px solid var(--border);
-    border-radius: 999px;
-    background: var(--background);
-  }
-
-  .job-run[data-phase="completed"] .job-run__marker,
-  .job-run[data-phase="ready"] .job-run__marker {
-    border-color: color-mix(
-      in srgb,
-      var(--success, #16a34a) 70%,
-      var(--foreground)
-    );
-    background: color-mix(
-      in srgb,
-      var(--success, #16a34a) 22%,
-      var(--background)
-    );
-  }
-
-  .job-run[data-phase="paused"] .job-run__marker,
-  .job-run[data-phase="interrupted"] .job-run__marker {
-    border-color: color-mix(in srgb, #b45309 72%, var(--foreground));
-    background: color-mix(in srgb, #b45309 20%, var(--background));
-  }
-
-  .job-run[data-phase="failed"] .job-run__marker {
-    border-color: color-mix(
-      in srgb,
-      var(--destructive, #dc2626) 72%,
-      var(--foreground)
-    );
-    background: color-mix(
-      in srgb,
-      var(--destructive, #dc2626) 18%,
-      var(--background)
-    );
-  }
-
-  .job-run[data-phase="running"] .job-run__marker,
-  .job-run[data-phase="transferred"] .job-run__marker {
-    border-color: color-mix(in srgb, var(--primary) 72%, var(--foreground));
-    background: color-mix(in srgb, var(--primary) 20%, var(--background));
-  }
-
-  .job-run__row {
-    display: flex;
-    align-items: center;
+    align-items: stretch;
     gap: 0.55rem;
   }
 
-  .job-run__facts {
-    display: grid;
-    grid-template-columns: 5.4rem minmax(0, 1fr);
-    gap: 0.22rem 0.4rem;
-    margin: 0.45rem 0 0;
+  .job-run-day {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: color-mix(in srgb, var(--muted) 42%, var(--background));
   }
 
-  .job-run__facts dt,
-  .job-run__when,
+  .job-run-day :global(.job-run-day__trigger) {
+    display: flex;
+    width: 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.45rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    padding: 0.6rem 0.7rem;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .job-run-day :global(.job-run-day__trigger svg) {
+    width: 0.9rem;
+    height: 0.9rem;
+    flex: none;
+  }
+
+  .job-run-day__date {
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+
+  .job-run-day__count-label,
   .job-runs__empty {
     color: var(--kanban-muted);
     font-size: 0.72rem;
     font-weight: 650;
   }
 
-  .job-run__facts dd {
+  .job-run-day__counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-inline-start: auto;
+  }
+
+  .job-run-day__chevron,
+  .job-run-card__chevron {
+    display: inline-flex;
+    flex: none;
+    color: var(--kanban-muted);
+    transition: transform 160ms ease;
+  }
+
+  .job-run-day
+    :global(.job-run-day__trigger[data-state="closed"] .job-run-day__chevron),
+  .job-run-card__chevron:not([data-open]) {
+    transform: rotate(-90deg);
+  }
+
+  .job-run-day__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
     margin: 0;
+    padding: 0 0.65rem 0.7rem;
+    list-style: none;
+  }
+
+  .job-run-day__list li {
+    position: relative;
+    display: block;
+    grid-template-columns: none;
+    grid-template-areas: none;
+    align-items: stretch;
+    background: transparent;
+    border-radius: 0;
+    padding: 0 0 0 1.35rem;
+  }
+
+  .job-run-day__list li::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0.42rem;
+    top: 1.2rem;
+    bottom: -0.55rem;
+    width: 1px;
+    background: var(--border);
+  }
+
+  .job-run-day__list li:last-child::before {
+    display: none;
+  }
+
+  .job-run-rail {
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0.55rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--background);
+    color: var(--kanban-muted);
+  }
+
+  .job-run-rail :global(svg),
+  .job-run-status :global(svg),
+  .job-run-card__error :global(svg),
+  .job-run-card__chevron :global(svg) {
+    width: 0.72rem;
+    height: 0.72rem;
+    flex: none;
+  }
+
+  .job-run-card {
+    container-type: inline-size;
+    border: 1px solid var(--border);
+    border-radius: 0.7rem;
+    background: var(--background);
+  }
+
+  .job-run-latest {
+    margin: 0.35rem 0 0.7rem;
+  }
+
+  .job-run-card__toggle {
+    display: flex;
+    width: 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.5rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    padding: 0.55rem 0.65rem;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .job-run-card__when {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .job-run-card__duration,
+  .job-run-card__id {
+    color: var(--kanban-muted);
+    font-size: 0.72rem;
+    font-weight: 650;
+  }
+
+  .job-run-card__chevron {
+    margin-inline-start: auto;
+  }
+
+  .job-run-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    min-height: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--muted) 50%, var(--background));
+    padding: 0.05rem 0.45rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+  }
+
+  .job-run-status[data-phase="ready"],
+  .job-run-status[data-phase="completed"],
+  li[data-phase="ready"] .job-run-rail,
+  li[data-phase="completed"] .job-run-rail {
+    color: color-mix(in srgb, var(--success, #16a34a) 40%, var(--foreground));
+    border-color: color-mix(
+      in srgb,
+      var(--success, #16a34a) 44%,
+      var(--border)
+    );
+    background: color-mix(
+      in srgb,
+      var(--success, #16a34a) 10%,
+      var(--background)
+    );
+  }
+
+  .job-run-status[data-phase="paused"],
+  .job-run-status[data-phase="interrupted"],
+  li[data-phase="paused"] .job-run-rail,
+  li[data-phase="interrupted"] .job-run-rail {
+    color: color-mix(in srgb, #b45309 40%, var(--foreground));
+    border-color: color-mix(in srgb, #b45309 42%, var(--border));
+    background: color-mix(in srgb, #b45309 10%, var(--background));
+  }
+
+  .job-run-status[data-phase="failed"],
+  li[data-phase="failed"] .job-run-rail {
+    color: color-mix(
+      in srgb,
+      var(--destructive, #dc2626) 40%,
+      var(--foreground)
+    );
+    border-color: color-mix(
+      in srgb,
+      var(--destructive, #dc2626) 42%,
+      var(--border)
+    );
+    background: color-mix(
+      in srgb,
+      var(--destructive, #dc2626) 12%,
+      var(--background)
+    );
+  }
+
+  .job-run-status[data-phase="running"],
+  .job-run-status[data-phase="transferred"],
+  li[data-phase="running"] .job-run-rail,
+  li[data-phase="transferred"] .job-run-rail {
+    color: color-mix(in srgb, var(--primary) 40%, var(--foreground));
+    border-color: color-mix(in srgb, var(--primary) 42%, var(--border));
+    background: color-mix(in srgb, var(--primary) 10%, var(--background));
+  }
+
+  .job-run-card__error {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0 0.65rem 0.35rem;
+    border-radius: 0.5rem;
+    background: color-mix(
+      in srgb,
+      var(--destructive, #dc2626) 12%,
+      var(--background)
+    );
+    color: color-mix(
+      in srgb,
+      var(--destructive, #dc2626) 72%,
+      var(--foreground)
+    );
+    padding: 0.45rem 0.55rem;
+    font-size: 0.75rem;
+    font-weight: 650;
+    line-height: 1;
+  }
+
+  .job-run-card__facts {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.35rem 0.75rem;
+    margin: 0;
+    padding: 0.15rem 0.7rem 0.7rem;
+  }
+
+  .job-run-card__facts dt {
+    color: var(--kanban-muted);
+    font-size: 0.68rem;
+    font-weight: 650;
+  }
+
+  .job-run-card__facts dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+    overflow-wrap: anywhere;
     font-size: 0.75rem;
     font-weight: 650;
   }
 
-  .job-run__error {
-    margin: 0.4rem 0 0;
-    color: color-mix(
-      in srgb,
-      var(--destructive, #dc2626) 62%,
-      var(--foreground)
-    );
-    font-size: 0.75rem;
+  @container (min-width: 28rem) {
+    .job-run-card__facts {
+      grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+    }
   }
 
   .job-detail :global([data-ui-part="column-close"]),
