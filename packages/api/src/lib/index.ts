@@ -47,6 +47,14 @@ export {
   type InMemoryOAuthProvider,
 } from "./plugin-oauth-memory";
 export {
+  completeOAuthPopup,
+  createPluginOAuthHost,
+  createPopupAuthorizer,
+  type OAuthAuthorizer,
+  type OAuthProviderConfig,
+  type OAuthSecretStore,
+} from "./plugin-oauth-host";
+export {
   createNativePluginSecretsHost,
   type PluginCredentialCommand,
   type PluginCredentialReply,

@@ -1,0 +1,12 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Signing in…</title>
+<p>Signing in…</p>
+<script>
+  // Hand the redirect URL to the Lapis tab that opened this popup, then close.
+  window.opener?.postMessage(
+    { type: "lapis-oauth", url: window.location.href },
+    window.location.origin,
+  );
+  window.close();
+</script>
