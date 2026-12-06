@@ -1076,6 +1076,10 @@
     max-width: 100%;
   }
 
+  .job-detail__kind :global(.cv-form-inline-option-picker[data-open="true"]) {
+    padding-bottom: 0;
+  }
+
   .background-job__chip {
     display: inline-flex;
     align-items: center;
