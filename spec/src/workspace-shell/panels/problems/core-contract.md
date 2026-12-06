@@ -15,7 +15,7 @@ Source package versions only; publication and host adoption remain separate.
 {
   "schemaVersion": 1,
   "packages": {
-    "@lapis-notes/language-service": "0.1.7"
+    "@lapis-notes/language-service": "0.1.8"
   }
 }
 ```

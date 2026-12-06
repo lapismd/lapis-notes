@@ -1,5 +1,16 @@
 # @lapis-notes/api
 
+## 0.8.0
+
+### Minor Changes
+
+- [#235](https://github.com/lapismd/lapis-notes/pull/235)
+  [`d90432b`](https://github.com/lapismd/lapis-notes/commit/d90432b62e7a5c56b1cd959c7885c0129e085c6e)
+  Thanks [@stevejuma](https://github.com/stevejuma)! - Add host-run plugin
+  OAuth: plugins approved for `plugin:oauth` link accounts and make
+  authenticated requests through `plugin.oauth` without holding tokens, with an
+  in-memory host for tests and Storybook.
+
 ## 0.7.0
 
 ### Minor Changes
