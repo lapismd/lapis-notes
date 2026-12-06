@@ -70,6 +70,7 @@
         minWidth: 240,
         maxWidth: 420,
         pathLevel: 2,
+        collapsible: true,
         closeable: true,
         closed: true,
         resizable: true,
@@ -848,7 +849,10 @@
               </span>
             </ColumnCanvas.Title>
           </div>
-          <ColumnCanvas.Close />
+          <ColumnCanvas.HeaderActions>
+            <ColumnCanvas.Toggle />
+            <ColumnCanvas.Close />
+          </ColumnCanvas.HeaderActions>
         </ColumnCanvas.Header>
         <div class="background-jobs-canvas__pane">
           {#if draft && draft.runs.length}
@@ -917,9 +921,7 @@
   }
 
   .background-jobs-canvas__canvas
-    :global([data-column-id="detail"][data-ui-part="column"]),
-  .background-jobs-canvas__canvas
-    :global([data-column-id="runs"][data-ui-part="column"]) {
+    :global([data-column-id="detail"][data-ui-part="column"]) {
     margin-inline-start: var(--jobs-column-gap);
     border: 0;
     border-radius: 0;
@@ -927,7 +929,10 @@
   }
 
   .background-jobs-canvas__canvas
-    :global([data-column-id="runs"][data-ui-part="column"]) {
+    :global([data-column-id="runs"][data-ui-part="column"]),
+  .background-jobs-canvas__canvas
+    :global([data-column-id="runs"][data-ui-part="collapsed-column"]) {
+    margin-inline-start: var(--jobs-column-gap);
     background: var(--background);
   }
 
