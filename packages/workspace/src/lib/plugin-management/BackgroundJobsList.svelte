@@ -141,7 +141,7 @@
     if (phase === "ready" || phase === "completed") return "success";
     if (phase === "paused" || phase === "interrupted") return "warning";
     if (phase === "failed") return "danger";
-    if (phase === "running") return "accent";
+    if (phase === "running" || phase === "transferred") return "accent";
     return "neutral";
   }
 
@@ -407,8 +407,55 @@
     const finished = knownTime(run.finishedAt);
     const end = finished ?? (run.finishedAt == null ? Date.now() : null);
     if (end == null || end < started) return null;
-    const duration = formatDuration(end - started);
-    return finished == null ? `elapsed ${duration}` : duration;
+    return formatDuration(end - started);
+  }
+
+  function phaseIcon(phase: string) {
+    if (phase === "completed") return CheckIcon;
+    if (phase === "failed") return CircleXIcon;
+    if (phase === "running") return RefreshCwIcon;
+    if (phase === "paused") return PauseIcon;
+    if (phase === "interrupted") return CircleAlertIcon;
+    if (phase === "transferred") return ArrowRightLeftIcon;
+    if (phase === "ready") return CircleIcon;
+    return CircleAlertIcon;
+  }
+
+  function runTags(run: BackgroundJobRunRecord): TagListItem[] {
+    const phase = run.phase.trim() || "unknown";
+    const tags: TagListItem[] = [
+      {
+        id: `${run.id}-phase`,
+        label: phaseLabel(phase),
+        icon: phaseIcon(phase),
+        tone: phaseTone(phase),
+        tooltip: phaseLabel(phase),
+      },
+    ];
+    const duration = runDuration(run);
+    if (duration) {
+      tags.push({
+        id: `${run.id}-duration`,
+        label: duration,
+        icon: TimerIcon,
+        tone: "neutral",
+        tooltip: `Duration ${duration}`,
+      });
+    }
+    return tags;
+  }
+
+  function dateCountTags(
+    date: string,
+    runs: BackgroundJobRunRecord[],
+  ): TagListItem[] {
+    return phaseCounts(runs).map((item) => ({
+      id: `${date}-${item.phase}`,
+      label: String(item.count),
+      icon: phaseIcon(item.phase),
+      tone: phaseTone(item.phase),
+      tooltip: `${item.count} ${phaseLabel(item.phase).toLowerCase()}`,
+    }));
   }
 
   function runMoment(run: BackgroundJobRunRecord) {
@@ -499,33 +546,40 @@
 
 {#snippet runCard(run: BackgroundJobRunRecord)}
   {@const moment = runMoment(run)}
-  {@const duration = runDuration(run)}
   {@const open = runOpen(run)}
   <article class="job-run-card" data-phase={run.phase || "unknown"}>
-    <button
-      type="button"
-      class="job-run-card__toggle"
-      aria-expanded={open}
-      onclick={() => {
-        expandedRuns[run.id] = !open;
-      }}
-    >
-      <span class="job-run-card__when">
-        <time datetime={runInstant(moment.value)}>{runTime(moment.value)}</time>
-        <span>{moment.label}</span>
-        {#if duration}
-          <span class="job-run-card__duration">({duration})</span>
-        {/if}
-      </span>
-      <span class="job-run-status" data-phase={run.phase || "unknown"}>
-        {@render phaseMark(run.phase)}
-        {phaseLabel(run.phase)}
-      </span>
-      <span class="job-run-card__id">#{shortRunId(run.id)}</span>
-      <span class="job-run-card__chevron" data-open={open || undefined}>
-        <ChevronDownIcon aria-hidden="true" />
-      </span>
-    </button>
+    <div class="job-run-card__summary">
+      <button
+        type="button"
+        class="job-run-card__toggle"
+        aria-expanded={open}
+        onclick={() => {
+          expandedRuns[run.id] = !open;
+        }}
+      >
+        <span class="job-run-card__when">
+          <time datetime={runInstant(moment.value)}>{runTime(moment.value)}</time>
+          <span>{moment.label}</span>
+          <span class="job-run-card__id">#{shortRunId(run.id)}</span>
+        </span>
+      </button>
+      <div class="job-run-card__tags">
+        <TagList tags={runTags(run)} label="Run status" size="sm" />
+      </div>
+      <button
+        type="button"
+        class="job-run-card__expand"
+        aria-expanded={open}
+        aria-label={open ? "Collapse run" : "Expand run"}
+        onclick={() => {
+          expandedRuns[run.id] = !open;
+        }}
+      >
+        <span class="job-run-card__chevron" data-open={open || undefined}>
+          <ChevronDownIcon aria-hidden="true" />
+        </span>
+      </button>
+    </div>
     {#if open}
       {#if run.error?.trim()}
         <p class="job-run-card__error">
@@ -1170,24 +1224,26 @@
                     expandedDates[group.date] = open;
                   }}
                 >
-                  <Collapsible.Trigger class="job-run-day__trigger">
-                    <span class="job-run-day__chevron">
-                      <ChevronDownIcon aria-hidden="true" />
-                    </span>
-                    <CalendarIcon aria-hidden="true" />
-                    <span class="job-run-day__date">{dateHeading(group.date)}</span>
-                    <span class="job-run-day__count-label">
-                      {group.runs.length}
-                      {group.runs.length === 1 ? "run" : "runs"}
-                    </span>
-                    <span class="job-run-day__counts">
-                      {#each phaseCounts(group.runs) as item (item.phase)}
-                        <span class="job-run-status" data-phase={item.phase}>
-                          {item.count} {phaseLabel(item.phase).toLowerCase()}
-                        </span>
-                      {/each}
-                    </span>
-                  </Collapsible.Trigger>
+                  <div class="job-run-day__bar">
+                    <Collapsible.Trigger class="job-run-day__trigger">
+                      <span class="job-run-day__chevron">
+                        <ChevronDownIcon aria-hidden="true" />
+                      </span>
+                      <CalendarIcon aria-hidden="true" />
+                      <span class="job-run-day__date">{dateHeading(group.date)}</span>
+                      <span class="job-run-day__count-label">
+                        {group.runs.length}
+                        {group.runs.length === 1 ? "run" : "runs"}
+                      </span>
+                    </Collapsible.Trigger>
+                    <div class="job-run-day__counts">
+                      <TagList
+                        tags={dateCountTags(group.date, group.runs)}
+                        label="{dateHeading(group.date)} status"
+                        size="sm"
+                      />
+                    </div>
+                  </div>
                   <Collapsible.Content>
                     <ol class="job-run-day__list">
                       {#each group.runs as run (run.id)}
@@ -1756,16 +1812,26 @@
     background: color-mix(in srgb, var(--muted) 42%, var(--background));
   }
 
+  .job-run-day__bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(3.5rem, 0.9fr);
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 0;
+    padding-inline-end: 0.55rem;
+  }
+
   .job-run-day :global(.job-run-day__trigger) {
     display: flex;
-    width: 100%;
-    flex-wrap: wrap;
+    width: auto;
+    min-width: 0;
+    flex-wrap: nowrap;
     align-items: center;
     gap: 0.35rem 0.45rem;
     border: 0;
     background: transparent;
     color: inherit;
-    padding: 0.6rem 0.7rem;
+    padding: 0.6rem 0.35rem 0.6rem 0.7rem;
     font: inherit;
     text-align: start;
     cursor: pointer;
@@ -1778,6 +1844,10 @@
   }
 
   .job-run-day__date {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: 0.82rem;
     font-weight: 700;
   }
@@ -1789,11 +1859,16 @@
     font-weight: 650;
   }
 
+  .job-run-day__count-label {
+    flex: none;
+  }
+
   .job-run-day__counts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem;
-    margin-inline-start: auto;
+    min-width: 0;
+  }
+
+  .job-run-day__counts :global([data-ui-part="row"]) {
+    justify-content: flex-end;
   }
 
   .job-run-day__chevron,
@@ -1860,7 +1935,6 @@
   }
 
   .job-run-rail :global(svg),
-  .job-run-status :global(svg),
   .job-run-card__error :global(svg),
   .job-run-card__chevron :global(svg) {
     width: 0.72rem;
@@ -1879,56 +1953,63 @@
     margin: 0.35rem 0 0.7rem;
   }
 
-  .job-run-card__toggle {
-    display: flex;
-    width: 100%;
-    flex-wrap: wrap;
+  .job-run-card__summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(8rem, 1fr) auto;
     align-items: center;
-    gap: 0.35rem 0.5rem;
+    column-gap: 0.4rem;
+    min-width: 0;
+    padding: 0.45rem 0.4rem 0.45rem 0.65rem;
+  }
+
+  .job-run-card__toggle,
+  .job-run-card__expand {
     border: 0;
     background: transparent;
     color: inherit;
-    padding: 0.55rem 0.65rem;
+    padding: 0;
     font: inherit;
     text-align: start;
     cursor: pointer;
   }
 
+  .job-run-card__toggle {
+    display: block;
+    min-width: 0;
+  }
+
   .job-run-card__when {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.25rem;
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: 0.78rem;
     font-weight: 700;
   }
 
-  .job-run-card__duration,
   .job-run-card__id {
     color: var(--kanban-muted);
     font-size: 0.72rem;
     font-weight: 650;
   }
 
-  .job-run-card__chevron {
-    margin-inline-start: auto;
+  .job-run-card__tags {
+    min-width: 0;
   }
 
-  .job-run-status {
+  .job-run-card__tags :global([data-ui-part="row"]) {
+    justify-content: flex-end;
+  }
+
+  .job-run-card__expand {
     display: inline-flex;
     align-items: center;
-    gap: 0.2rem;
-    min-height: 1.25rem;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--muted) 50%, var(--background));
-    padding: 0.05rem 0.45rem;
-    font-size: 0.68rem;
-    font-weight: 700;
+    justify-content: center;
   }
 
-  .job-run-status[data-phase="ready"],
-  .job-run-status[data-phase="completed"],
+  .job-run-card__tags :global(.ui-tag-list__tag[data-tone="success"]),
+  .job-run-day__counts :global(.ui-tag-list__tag[data-tone="success"]),
   li[data-phase="ready"] .job-run-rail,
   li[data-phase="completed"] .job-run-rail {
     color: color-mix(in srgb, var(--success, #16a34a) 40%, var(--foreground));
@@ -1944,8 +2025,8 @@
     );
   }
 
-  .job-run-status[data-phase="paused"],
-  .job-run-status[data-phase="interrupted"],
+  .job-run-card__tags :global(.ui-tag-list__tag[data-tone="warning"]),
+  .job-run-day__counts :global(.ui-tag-list__tag[data-tone="warning"]),
   li[data-phase="paused"] .job-run-rail,
   li[data-phase="interrupted"] .job-run-rail {
     color: color-mix(in srgb, #b45309 40%, var(--foreground));
@@ -1953,7 +2034,8 @@
     background: color-mix(in srgb, #b45309 10%, var(--background));
   }
 
-  .job-run-status[data-phase="failed"],
+  .job-run-card__tags :global(.ui-tag-list__tag[data-tone="danger"]),
+  .job-run-day__counts :global(.ui-tag-list__tag[data-tone="danger"]),
   li[data-phase="failed"] .job-run-rail {
     color: color-mix(
       in srgb,
@@ -1972,8 +2054,8 @@
     );
   }
 
-  .job-run-status[data-phase="running"],
-  .job-run-status[data-phase="transferred"],
+  .job-run-card__tags :global(.ui-tag-list__tag[data-tone="accent"]),
+  .job-run-day__counts :global(.ui-tag-list__tag[data-tone="accent"]),
   li[data-phase="running"] .job-run-rail,
   li[data-phase="transferred"] .job-run-rail {
     color: color-mix(in srgb, var(--primary) 40%, var(--foreground));

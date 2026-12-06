@@ -12,6 +12,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+function visibleText(root: HTMLElement, text: string) {
+  return within(root)
+    .getAllByText(text)
+    .filter((node) => !node.closest("[aria-hidden='true']"));
+}
+
 export const JobList: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -83,15 +89,23 @@ export const JobList: Story = {
     await expect(
       canvas.getByText("The connection closed before balances were saved."),
     ).toBeVisible();
-    await expect(canvas.getByText("Interrupted")).toBeVisible();
+    await expect(visibleText(canvasElement, "Interrupted")).toHaveLength(1);
     await userEvent.click(canvas.getByRole("button", { name: "View runs" }));
     await canvas.findByRole("heading", { name: "Previous runs" });
-    await expect(canvas.getByText("Completed")).toBeVisible();
-    await expect(canvas.getByText("Failed")).toBeVisible();
-    await expect(canvas.getByText("Running")).toBeVisible();
-    await expect(canvas.getByText("Ready")).toBeVisible();
-    await expect(canvas.getByText("Transferred")).toBeVisible();
-    await expect(canvas.getAllByText("Interrupted").length).toBeGreaterThan(1);
+    for (const status of [
+      "Completed",
+      "Failed",
+      "Running",
+      "Ready",
+      "Transferred",
+    ]) {
+      await expect(visibleText(canvasElement, status).length).toBeGreaterThan(
+        0,
+      );
+    }
+    await expect(visibleText(canvasElement, "Interrupted").length).toBeGreaterThan(
+      1,
+    );
     await expect(canvas.getByText("Unknown time")).toBeVisible();
     await expect(canvas.getByText("2 runs")).toBeVisible();
     await expect(
