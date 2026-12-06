@@ -382,9 +382,6 @@
   function invertStatusFilter(phase: string) {
     if (excludedStatuses.includes(phase)) {
       excludedStatuses = excludedStatuses.filter((item) => item !== phase);
-      if (!includedStatuses.includes(phase)) {
-        includedStatuses = [...includedStatuses, phase];
-      }
       return;
     }
     includedStatuses = includedStatuses.filter((item) => item !== phase);
@@ -978,6 +975,7 @@
                       <Field.Label for="{draft.id}-time">Daily time</Field.Label>
                       <Input
                         id="{draft.id}-time"
+                        class="job-schedule-field"
                         type="time"
                         bind:value={draft.time}
                       />
@@ -986,6 +984,7 @@
                       <Field.Label for="{draft.id}-timezone">Time zone</Field.Label>
                       <Input
                         id="{draft.id}-timezone"
+                        class="job-schedule-field"
                         bind:value={draft.timezone}
                       />
                     </Field.Field>
@@ -1392,7 +1391,7 @@
                               class="job-runs-filter-negate"
                               aria-pressed={excluded}
                               aria-label={excluded
-                                ? `Include ${phaseLabel(phase)}`
+                                ? `Clear exclusion of ${phaseLabel(phase)}`
                                 : `Exclude ${phaseLabel(phase)}`}
                               onpointerdown={(event) => event.stopPropagation()}
                               onclick={(event) => {
@@ -2171,17 +2170,21 @@
   }
 
   .job-run-day__bar {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(3.5rem, 0.9fr);
     align-items: center;
     gap: 0.35rem;
     min-width: 0;
     padding-inline-end: 0.55rem;
+    cursor: pointer;
   }
 
   .job-run-day :global(.job-run-day__trigger) {
     display: flex;
-    width: auto;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: 100%;
     min-width: 0;
     flex-wrap: nowrap;
     align-items: center;
@@ -2221,8 +2224,22 @@
     flex: none;
   }
 
+  .job-run-day__counts,
+  .job-run-day__counts :global(*) {
+    pointer-events: none;
+  }
+
   .job-run-day__counts {
+    position: relative;
+    z-index: 1;
+    grid-column: 2;
+    grid-row: 1;
     min-width: 0;
+  }
+
+  .job-run-day__counts :global(button),
+  .job-run-day__counts :global(button *) {
+    pointer-events: auto;
   }
 
   .job-run-day__counts :global([data-ui-part="row"]) {
@@ -2672,7 +2689,8 @@
   }
 
   .job-detail :global(.job-handoff-receipt),
-  .job-detail :global(.job-credential-key) {
+  .job-detail :global(.job-credential-key),
+  .job-detail :global(.job-schedule-field) {
     background-color: var(--background);
   }
 

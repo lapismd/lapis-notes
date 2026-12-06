@@ -70,7 +70,9 @@ export const JobList: Story = {
       page.getByRole("button", { name: "Exclude Completed" }),
     );
     await expect(canvas.getByText("2 runs")).toBeVisible();
-    await userEvent.click(page.getByRole("option", { name: /^Completed/ }));
+    await userEvent.click(
+      page.getByRole("button", { name: "Clear exclusion of Completed" }),
+    );
     await expect(canvas.getByText("3 runs")).toBeVisible();
     await userEvent.keyboard("{Escape}");
     const dayTriggers = () =>
@@ -92,6 +94,20 @@ export const JobList: Story = {
         expect(trigger).toHaveAttribute("aria-expanded", "true");
       }
     });
+    const day = canvasElement.querySelector(".job-run-day") as HTMLElement;
+    const dayCounts = day.querySelector(".job-run-day__counts") as HTMLElement;
+    const dayTrigger = day.querySelector(".job-run-day__trigger") as HTMLElement;
+    expect(dayTrigger.getBoundingClientRect().right).toBeGreaterThan(
+      dayCounts.getBoundingClientRect().left + 8,
+    );
+    await userEvent.click(dayTrigger);
+    await waitFor(() =>
+      expect(dayTrigger).toHaveAttribute("aria-expanded", "false"),
+    );
+    await userEvent.click(dayTrigger);
+    await waitFor(() =>
+      expect(dayTrigger).toHaveAttribute("aria-expanded", "true"),
+    );
     await expect(
       canvas.getAllByText("Saved metadata could not be read.").length,
     ).toBeGreaterThan(1);
