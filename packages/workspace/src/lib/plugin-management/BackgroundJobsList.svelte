@@ -1213,7 +1213,13 @@
             <ColumnCanvas.Close />
           </ColumnCanvas.HeaderActions>
         </ColumnCanvas.Header>
-        <div class="background-jobs-canvas__pane">
+        <div class="background-jobs-canvas__pane background-jobs-canvas__runs">
+          <ScrollArea.Root
+            scrollStrategy="styled"
+            orientation="vertical"
+            aria-label="Previous runs"
+          >
+          <div class="background-jobs-canvas__runs-content">
           {#if draft && draft.runs.length}
             <div class="job-run-history">
               {#each groupedRuns(draft.runs) as group (group.date)}
@@ -1263,6 +1269,8 @@
           {:else}
             <p class="job-runs__empty">No previous runs.</p>
           {/if}
+          </div>
+          </ScrollArea.Root>
         </div>
       </ColumnCanvas.Column>
     </ColumnCanvas.Root>
@@ -1356,6 +1364,23 @@
     min-height: 0;
     overflow: auto;
     background: var(--background);
+    padding: 0.45rem 0.7rem 1rem;
+  }
+
+  .background-jobs-canvas__runs {
+    overflow: hidden;
+    flex-direction: column;
+    padding: 0;
+  }
+
+  .background-jobs-canvas__runs :global([data-ui-part="scroll-area"]) {
+    min-height: 0;
+    flex: 1 1 auto;
+  }
+
+  .background-jobs-canvas__runs-content {
+    box-sizing: border-box;
+    min-width: 0;
     padding: 0.45rem 0.7rem 1rem;
   }
 
