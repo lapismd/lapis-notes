@@ -4,7 +4,22 @@
   --ui-modal-max-height: var(--dialog-max-height, 85vh);
 }
 
+/* The modal restyles the dialog family, so it owns its own layout. */
 [data-ui-component="modal"][data-ui-part="content"] {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 50;
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 6);
+  translate: -50% -50%;
+  border-radius: calc(var(--radius) * 1.4);
+  background-color: var(--ui-dialog-background, var(--popover));
+  color: var(--ui-dialog-foreground, var(--popover-foreground));
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent);
   width: var(--ui-modal-width);
   max-width: var(--ui-modal-max-width);
   max-height: var(--ui-modal-max-height);
@@ -13,4 +28,43 @@
 
 [data-ui-component="modal"][data-ui-part="body"] {
   min-width: 0;
+}
+
+/* Suggest modals (SuggestModal, FuzzySuggestModal) render into the body. */
+[data-ui-component="modal"][data-ui-part="body"] .prompt-input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  border: 1px solid var(--input);
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+[data-ui-component="modal"][data-ui-part="body"] .prompt-input:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+[data-ui-component="modal"][data-ui-part="body"] .suggestion-container {
+  display: grid;
+  max-height: 50vh;
+  margin-top: calc(var(--spacing) * 2);
+  overflow-y: auto;
+}
+
+[data-ui-component="modal"][data-ui-part="body"] .suggestion-item {
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
+  border-radius: calc(var(--radius) - 2px);
+  cursor: pointer;
+}
+
+[data-ui-component="modal"][data-ui-part="body"] .suggestion-item.is-selected {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+[data-ui-component="modal"][data-ui-part="body"] .prompt-instructions:empty {
+  display: none;
 }
