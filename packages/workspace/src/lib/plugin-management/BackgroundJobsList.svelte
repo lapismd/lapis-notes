@@ -368,7 +368,6 @@
               </div>
             </header>
             <div class="job-detail__body">
-              <p class="job-detail__properties">Properties</p>
               <form
                 onsubmit={(event) => {
                   event.preventDefault();
@@ -1059,8 +1058,7 @@
   }
 
   header > p,
-  section p,
-  .job-detail__properties {
+  section p {
     margin: 0;
     color: var(--muted-foreground);
     font-size: 0.85rem;
@@ -1077,11 +1075,6 @@
       color-mix(in srgb, var(--border) 80%, transparent);
     background: var(--background);
     padding: 1rem 0.95rem 1.25rem;
-  }
-
-  .job-detail__properties {
-    color: var(--foreground);
-    font-weight: 650;
   }
 
   form,
