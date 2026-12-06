@@ -1,5 +1,21 @@
 # @lapis-notes/app-profile
 
+## 0.3.7
+
+### Patch Changes
+
+- [#234](https://github.com/lapismd/lapis-notes/pull/234)
+  [`9e6990c`](https://github.com/lapismd/lapis-notes/commit/9e6990cb0074fac3467eb2d0a035566391f582ce)
+  Thanks [@stevejuma](https://github.com/stevejuma)! - Add the Background jobs
+  workspace view and register its leaf, ribbon, and command from the shared app
+  session.
+- Updated dependencies
+  [[`9e6990c`](https://github.com/lapismd/lapis-notes/commit/9e6990cb0074fac3467eb2d0a035566391f582ce),
+  [`a2a1ce3`](https://github.com/lapismd/lapis-notes/commit/a2a1ce3b5d7354cb080c2ca72c4a77d6ae9e718a)]:
+  - @lapis-notes/workspace@0.4.16
+  - @lapis-notes/api@0.9.0
+  - @lapis-notes/file-explorer@0.2.11
+
 ## 0.3.6
 
 ### Patch Changes
