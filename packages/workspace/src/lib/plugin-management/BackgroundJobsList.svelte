@@ -20,6 +20,7 @@
   import { Textarea } from "@lapismd/design-core/shadcn/textarea";
   import * as Tooltip from "@lapismd/design-core/shadcn/tooltip";
   import ArrowRightLeftIcon from "@lucide/svelte/icons/arrow-right-left";
+  import BanIcon from "@lucide/svelte/icons/ban";
   import CalendarIcon from "@lucide/svelte/icons/calendar";
   import CheckIcon from "@lucide/svelte/icons/check";
   import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
@@ -98,7 +99,8 @@
   let receipt = $state("");
   let expandedDates = $state<Record<string, boolean>>({});
   let expandedRuns = $state<Record<string, boolean>>({});
-  let statusFilter = $state<string[]>([]);
+  let includedStatuses = $state<string[]>([]);
+  let excludedStatuses = $state<string[]>([]);
   let intervalValue = $state(
     untrack(() => String(initialJobs[0]?.seconds ?? "")),
   );
@@ -333,16 +335,41 @@
   }
 
   function toggleStatusFilter(phase: string) {
-    statusFilter = statusFilter.includes(phase)
-      ? statusFilter.filter((item) => item !== phase)
-      : [...statusFilter, phase];
+    if (
+      includedStatuses.includes(phase) ||
+      excludedStatuses.includes(phase)
+    ) {
+      includedStatuses = includedStatuses.filter((item) => item !== phase);
+      excludedStatuses = excludedStatuses.filter((item) => item !== phase);
+      return;
+    }
+    includedStatuses = [...includedStatuses, phase];
+  }
+
+  function invertStatusFilter(phase: string) {
+    if (excludedStatuses.includes(phase)) {
+      excludedStatuses = excludedStatuses.filter((item) => item !== phase);
+      if (!includedStatuses.includes(phase)) {
+        includedStatuses = [...includedStatuses, phase];
+      }
+      return;
+    }
+    includedStatuses = includedStatuses.filter((item) => item !== phase);
+    excludedStatuses = [...excludedStatuses, phase];
+  }
+
+  function keepRun(run: BackgroundJobRunRecord) {
+    const phase = run.phase.trim() || "unknown";
+    if (excludedStatuses.includes(phase)) return false;
+    if (includedStatuses.length === 0) return true;
+    return includedStatuses.includes(phase);
   }
 
   function visibleRuns(runs: BackgroundJobRunRecord[]) {
-    if (statusFilter.length === 0) return runs;
-    return runs.filter((run) =>
-      statusFilter.includes(run.phase.trim() || "unknown"),
-    );
+    if (includedStatuses.length === 0 && excludedStatuses.length === 0) {
+      return runs;
+    }
+    return runs.filter(keepRun);
   }
 
   const phaseOrder = [
@@ -1236,7 +1263,7 @@
                 type="button"
                 class="job-runs-filter"
                 aria-label="Filter runs by status"
-                aria-pressed={statusFilter.length > 0}
+                aria-pressed={includedStatuses.length + excludedStatuses.length > 0}
               >
                 <ListFilterIcon aria-hidden="true" />
               </Popover.Trigger>
@@ -1259,6 +1286,8 @@
                     <CommandView.Empty>No matching statuses.</CommandView.Empty>
                     <CommandView.Group>
                       {#each phaseOrder as phase (phase)}
+                        {@const included = includedStatuses.includes(phase)}
+                        {@const excluded = excludedStatuses.includes(phase)}
                         <CommandView.Item
                           value={phaseLabel(phase)}
                           onSelect={() => toggleStatusFilter(phase)}
@@ -1267,13 +1296,34 @@
                             {@render phaseMark(phase)}
                           </CommandView.ItemIcon>
                           <CommandView.ItemLabel>
-                            {phaseLabel(phase)}
+                            {phaseLabel(phase)}{#if excluded}<span
+                                class="job-runs-filter-excluded"> (excluded)</span
+                              >{/if}
                           </CommandView.ItemLabel>
-                          {#if statusFilter.includes(phase)}
-                            <CommandView.Shortcut>
-                              <CheckIcon aria-hidden="true" />
-                            </CommandView.Shortcut>
-                          {/if}
+                          <span class="job-runs-filter-actions">
+                            {#if included}
+                              <SquareCheckIcon
+                                class="job-runs-filter-check"
+                                aria-hidden="true"
+                              />
+                            {/if}
+                            <button
+                              type="button"
+                              class="job-runs-filter-negate"
+                              aria-pressed={excluded}
+                              aria-label={excluded
+                                ? `Include ${phaseLabel(phase)}`
+                                : `Exclude ${phaseLabel(phase)}`}
+                              onpointerdown={(event) => event.stopPropagation()}
+                              onclick={(event) => {
+                                event.preventDefault();
+                                event.stopPropagation();
+                                invertStatusFilter(phase);
+                              }}
+                            >
+                              <BanIcon aria-hidden="true" />
+                            </button>
+                          </span>
                         </CommandView.Item>
                       {/each}
                     </CommandView.Group>
@@ -1484,9 +1534,58 @@
     height: 0.875rem;
   }
 
-  .background-jobs-canvas :global(.job-runs-filter-menu) {
+  :global(.job-runs-filter-menu[data-ui-part="popover-content"]) {
     width: 16rem;
-    padding: 0.35rem;
+    gap: 0;
+    padding: 0;
+  }
+
+  :global(.job-runs-filter-menu [data-ui-part="input-wrapper"]) {
+    padding-top: 0;
+  }
+
+  :global(.job-runs-filter-actions) {
+    grid-area: shortcut;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    margin-inline-start: auto;
+  }
+
+  :global(.job-runs-filter-check),
+  :global(.job-runs-filter-negate svg) {
+    width: 0.95rem;
+    height: 0.95rem;
+    flex: none;
+  }
+
+  :global(.job-runs-filter-check) {
+    color: var(--foreground);
+  }
+
+  :global(.job-runs-filter-negate) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 0;
+    border-radius: 0.35rem;
+    padding: 0;
+    background: transparent;
+    color: var(--muted-foreground);
+    cursor: pointer;
+  }
+
+  :global(.job-runs-filter-negate:hover),
+  :global(.job-runs-filter-negate[aria-pressed="true"]) {
+    color: var(--foreground);
+    background: color-mix(in srgb, var(--foreground) 8%, transparent);
+  }
+
+  :global(.job-runs-filter-excluded) {
+    color: var(--muted-foreground);
+    font-weight: 400;
   }
 
   ul {
