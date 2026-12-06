@@ -5,7 +5,7 @@ from its host. Standalone browser startup has no durable credential port. LN-PLU
 
 Web and Tauri mobile share the App Profile session component under LN-PKG-132. Browser startup supplies its web runtime and browser vault profile; mobile startup supplies a mobile-managed profile.
 
-LN-PLUG-141–143 exposes background jobs only when a host supplies an admitted native port. App Profile registers the background-jobs view for that port. Settings show the runner ID, vault ID, and trust. Standalone browser Web keeps its existing lifetime and supplies no background scheduler.
+LN-PLUG-141–143 exposes background jobs only when a host supplies an admitted native port. The shared App Profile session registers the background-jobs view, ribbon, and command, using the alarm-clock-check icon, before layout restore. Settings show the runner ID, vault ID, and trust. Standalone browser Web keeps its existing lifetime and supplies no background scheduler.
 
 LN-CAT-125 exercises the signed fixture browser through active Graph, then
 verified Word Count installation and persisted Settings/navigation. The

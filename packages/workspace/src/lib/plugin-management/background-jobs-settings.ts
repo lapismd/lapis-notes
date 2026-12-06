@@ -1,4 +1,5 @@
 import type { App, BackgroundJobSnapshot } from "@lapis-notes/api";
+import { BACKGROUND_JOBS_ICON } from "./background-jobs-view";
 import type {
   WorkspaceSettingsController,
   WorkspaceSettingsSection,
@@ -24,7 +25,7 @@ class BackgroundJobsSettingsModel {
     id: SECTION_ID,
     title: "Background jobs",
     description: "Runner, vault, and trust for background work.",
-    icon: "clock",
+    icon: BACKGROUND_JOBS_ICON,
     order: 102,
     fields: [],
   };

@@ -4,6 +4,7 @@ import BackgroundJobsLeaf from "./BackgroundJobsLeaf.svelte";
 import type { BackgroundJobDestination } from "./background-jobs-model";
 
 export const BACKGROUND_JOBS_VIEW_TYPE = "background-jobs";
+export const BACKGROUND_JOBS_ICON = "alarm-clock-check";
 
 export type {
   BackgroundJobCredentialSetting,
@@ -21,7 +22,7 @@ export class BackgroundJobsView extends ItemView {
     private readonly destinations: BackgroundJobDestination[] = [],
   ) {
     super(leaf);
-    this.icon = "clock";
+    this.icon = BACKGROUND_JOBS_ICON;
   }
 
   getViewType(): string {

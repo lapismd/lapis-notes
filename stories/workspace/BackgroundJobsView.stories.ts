@@ -33,6 +33,11 @@ export const JobList: Story = {
       "background-jobs",
     );
     await canvas.findByRole("heading", { name: "Background jobs" });
+    expect(
+      canvasElement.querySelector(
+        '[data-hint-target-id="ribbon:app:background-jobs"]',
+      ),
+    ).toHaveAccessibleName("Background jobs");
     await canvas.findByRole("button", { name: /Refresh saved data/ });
     await canvas.findByRole("button", { name: /Daily digest/ });
     await canvas.findByRole("button", { name: /Sync bank balances/ });

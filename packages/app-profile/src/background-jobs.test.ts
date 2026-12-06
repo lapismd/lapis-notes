@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { App } from "@lapis-notes/api";
 
 vi.mock("@lapis-notes/workspace", () => ({
+  BACKGROUND_JOBS_ICON: "alarm-clock-check",
   BACKGROUND_JOBS_VIEW_TYPE: "background-jobs",
   BackgroundJobsView: class {
     unload = vi.fn();
@@ -60,7 +61,7 @@ describe("background jobs registration", () => {
     );
     expect(f.ribbon()).toMatchObject({
       id: "app:background-jobs",
-      icon: "clock",
+      icon: "alarm-clock-check",
     });
     expect(f.command()).toMatchObject({
       id: "app:open-background-jobs",

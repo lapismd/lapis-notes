@@ -7,10 +7,14 @@ export { default as CommunityPluginsSettingsPage } from "./plugin-management/Com
 
 export { PluginsView } from "./plugin-management/plugins-view.svelte";
 export {
+  BACKGROUND_JOBS_ICON,
   BACKGROUND_JOBS_VIEW_TYPE,
   BackgroundJobsView,
 } from "./plugin-management/background-jobs-view";
-export type { BackgroundJobListItem } from "./plugin-management/background-jobs-view";
+export type {
+  BackgroundJobDestination,
+  BackgroundJobListItem,
+} from "./plugin-management/background-jobs-view";
 export { default as PluginBrowser } from "./plugin-management/PluginBrowser.svelte";
 
 export { openPluginBrowser } from "./plugin-management/plugin-browser-navigation";

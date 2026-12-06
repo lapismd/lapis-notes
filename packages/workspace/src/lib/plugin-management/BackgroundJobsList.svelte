@@ -29,6 +29,7 @@
   import CircleAlertIcon from "@lucide/svelte/icons/circle-alert";
   import CircleIcon from "@lucide/svelte/icons/circle";
   import CircleXIcon from "@lucide/svelte/icons/circle-x";
+  import AlarmClockCheckIcon from "@lucide/svelte/icons/alarm-clock-check";
   import ClockIcon from "@lucide/svelte/icons/clock";
   import FlagIcon from "@lucide/svelte/icons/flag";
   import HashIcon from "@lucide/svelte/icons/hash";
@@ -771,7 +772,7 @@
           >
             <ColumnCanvas.Title role="heading" aria-level={1}>
               <span class="background-jobs-canvas__title">
-                <ClockIcon aria-hidden="true" />
+                <AlarmClockCheckIcon aria-hidden="true" />
                 <span>Background jobs</span>
               </span>
             </ColumnCanvas.Title>

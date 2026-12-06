@@ -10,7 +10,8 @@
     type BackgroundJobStatus,
   } from "@lapis-notes/api";
   import { getWorkspaceHostBinding } from "@lapis-notes/api/workspace-host";
-  import { BackgroundJobsView, WorkspaceShell } from "@lapis-notes/workspace";
+  import { WorkspaceShell } from "@lapis-notes/workspace";
+  import { registerNotesBackgroundJobs } from "../../packages/app-profile/src/background-jobs";
   import { onMount } from "svelte";
 
   const destinations = [
@@ -235,7 +236,7 @@
                 type: "background-jobs",
                 state: {},
                 title: "Background jobs",
-                icon: "clock",
+                icon: "alarm-clock-check",
               },
             },
           ],
@@ -326,10 +327,7 @@
   });
   provideApplicationState(app);
   const disposeCompatibility = installApplicationCompatibility(app);
-  app.workspace.registerView(
-    "background-jobs",
-    (leaf) => new BackgroundJobsView(leaf, destinations),
-  );
+  const releaseBackgroundJobs = registerNotesBackgroundJobs(app, destinations);
   let ready = $state(false);
 
   function ownApp(node: HTMLDivElement) {
@@ -351,6 +349,7 @@
     })();
     return () => {
       disposed = true;
+      releaseBackgroundJobs();
       void (async () => {
         await app.backgroundJobs?.detach();
         await app.workspace.disposeWorkspaceHost();
