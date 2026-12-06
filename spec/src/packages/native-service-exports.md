@@ -41,3 +41,5 @@ The API package exports `bindPluginOAuth`, the `PluginOAuth*` types and `createI
 [LN-PLUG-161](../plugin-model/workflows.md#ln-plug-161). The session validates
 each reply against its command, never retries a mutation and fences late
 replies on detach; it is a subpath export so the root entry point is unchanged.
+The `@lapis-notes/app-profile` workspace session forwards an optional
+`nativeWorkflows` factory to `admitNativeWorkflows`.

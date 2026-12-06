@@ -74,6 +74,14 @@ Query edge semantics satisfy all of the following:
 
 **Requirement.** An App MAY receive an admitted native workflows port. The renderer MUST validate snapshots, keep the highest revision and fence late replies on detach without stopping native work. Mutations MUST NOT retry or replay automatically. Writes to definition files MUST use conditional vault writes and report conflicts.
 
+### Acceptance details
+
+Port admission satisfies all of the following:
+
+- A host admits the port with `admitNativeWorkflows(app, transport)`, which the App Profile session calls when its host supplies a factory.
+- The admitted session validates each reply and never retries a mutation.
+- Detaching the session fences late replies without cancelling accepted native work.
+
 ## LN-PLUG-162 — Host availability
 
 **Requirement.** Server and Desktop MAY admit the port; standalone Web MUST NOT and MUST NOT add a renderer scheduler or process fallback. Hosts without the port MUST report workflows as unavailable, explicitly and visibly. Native work MUST outlive client detach.

@@ -388,4 +388,5 @@ LN-PLUG-143 registers the background-jobs leaf, ribbon, and command from App Pro
 Declarative workflows follow the same admission rule under
 [LN-PLUG-162](../plugin-model/workflows.md#ln-plug-162): Server and Desktop may
 admit a workflows transport for an App with `admitNativeWorkflows`. Standalone Web supplies
-none and adds no renderer scheduler or process fallback.
+none and adds no renderer scheduler or process fallback. The App Profile session
+forwards the host factory and owns no workflow state.

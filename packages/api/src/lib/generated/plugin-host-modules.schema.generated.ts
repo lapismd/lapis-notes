@@ -583,6 +583,19 @@ export const pluginHostModuleRegistry = {
     "specifier": "@lapis-notes/api/native-turns",
     "version": "0.9.0"
   },
+  "@lapis-notes/api/native-workflows": {
+    "entry": "@lapis-notes/api/native-workflows",
+    "moduleId": "lapis-notes-api-native-workflows",
+    "packageName": "@lapis-notes/api",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapis-notes/api/native-workflows",
+    "version": "0.9.0"
+  },
   "@lapis-notes/api/operations": {
     "entry": "@lapis-notes/api/operations",
     "moduleId": "lapis-notes-api-operations",

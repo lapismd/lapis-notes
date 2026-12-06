@@ -6,6 +6,7 @@ import type {
   VaultProfile,
   VaultSession,
 } from "@lapis-notes/api";
+import type { NativeWorkflows } from "@lapis-notes/api/native-workflows";
 import type { NativeChatHost } from "../native-chat/index";
 import type { RepositoryFactory } from "../native-repository";
 
@@ -35,6 +36,8 @@ export interface NotesWorkspaceSessionProps {
   pluginAssetServer?: PluginAssetServer;
   pluginDistributionOptions?: AppPluginDistributionOptions;
   nativeChat?: (app: App) => NativeChatHost;
+  /** Server and Desktop only; Web omits it and has no workflows fallback. */
+  nativeWorkflows?: (app: App) => NativeWorkflows;
   repositoryFactory?: RepositoryFactory;
   host?: NotesWorkspaceHost;
 }
