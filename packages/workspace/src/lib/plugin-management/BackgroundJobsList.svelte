@@ -80,7 +80,7 @@
       runs: {
         defaultWidth: 320,
         minWidth: 240,
-        maxWidth: 420,
+        maxWidth: null,
         pathLevel: 2,
         collapsible: true,
         closeable: true,
@@ -1325,6 +1325,13 @@
     :global([data-column-id="runs"][data-ui-part="collapsed-column"]) {
     margin-inline-start: var(--jobs-column-gap);
     background: var(--background);
+  }
+
+  .background-jobs-canvas__canvas
+    :global([data-column-id="jobs"] [data-ui-part="column-header"]),
+  .background-jobs-canvas__canvas
+    :global([data-column-id="runs"] [data-ui-part="column-header"]) {
+    background: var(--muted);
   }
 
   .background-jobs-canvas__title {
