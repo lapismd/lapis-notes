@@ -1,5 +1,20 @@
 # @lapis-notes/file-explorer
 
+## 0.2.9
+
+### Patch Changes
+
+- [#231](https://github.com/lapismd/lapis-notes/pull/231)
+  [`4e60b6e`](https://github.com/lapismd/lapis-notes/commit/4e60b6e76e2f78a25c779060125bf274aa694ecc)
+  Thanks [@stevejuma](https://github.com/stevejuma)! - Resolve declarative
+  settings option sources through `app.configurationOptionSources` when the
+  Workspace Settings registry does not hold them, and accept
+  `@lapismd/design-core` 0.14 as a peer.
+- Updated dependencies
+  [[`a2e4ec3`](https://github.com/lapismd/lapis-notes/commit/a2e4ec311f7dec944a23b4b6c5bce471062b3bc3),
+  [`4e60b6e`](https://github.com/lapismd/lapis-notes/commit/4e60b6e76e2f78a25c779060125bf274aa694ecc)]:
+  - @lapis-notes/api@0.7.0
+
 ## 0.2.8
 
 ### Patch Changes

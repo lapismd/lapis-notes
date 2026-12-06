@@ -1,5 +1,29 @@
 # @lapis-notes/api
 
+## 0.7.0
+
+### Minor Changes
+
+- [#231](https://github.com/lapismd/lapis-notes/pull/231)
+  [`4e60b6e`](https://github.com/lapismd/lapis-notes/commit/4e60b6e76e2f78a25c779060125bf274aa694ecc)
+  Thanks [@stevejuma](https://github.com/stevejuma)! - Resolve declarative
+  settings option sources through `app.configurationOptionSources` when the
+  Workspace Settings registry does not hold them, and accept
+  `@lapismd/design-core` 0.14 as a peer.
+
+### Patch Changes
+
+- [#231](https://github.com/lapismd/lapis-notes/pull/231)
+  [`a2e4ec3`](https://github.com/lapismd/lapis-notes/commit/a2e4ec311f7dec944a23b4b6c5bce471062b3bc3)
+  Thanks [@stevejuma](https://github.com/stevejuma)! - Render `Modal` when
+  `open()` is called right after construction, and place `SuggestModal` and
+  `FuzzySuggestModal` content inside the dialog body so plugin pickers are
+  visible.
+- Updated dependencies
+  [[`be372bf`](https://github.com/lapismd/lapis-notes/commit/be372bf069c89c5f64c4508925044f0560a94166),
+  [`4e60b6e`](https://github.com/lapismd/lapis-notes/commit/4e60b6e76e2f78a25c779060125bf274aa694ecc)]:
+  - @lapis-notes/ui@0.2.9
+
 ## 0.6.23
 
 ### Patch Changes
