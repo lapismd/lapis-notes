@@ -1,10 +1,17 @@
 <script lang="ts">
   import { Button } from "@lapismd/design-core/shadcn/button";
   import * as ColumnCanvas from "@lapismd/design-core/shadcn/column-canvas";
+  import * as Field from "@lapismd/design-core/shadcn/field";
   import { Input } from "@lapismd/design-core/shadcn/input";
-  import { Label } from "@lapismd/design-core/shadcn/label";
+  import * as Select from "@lapismd/design-core/shadcn/select";
   import { Switch } from "@lapismd/design-core/shadcn/switch";
+  import { Textarea } from "@lapismd/design-core/shadcn/textarea";
+  import ArrowRightLeftIcon from "@lucide/svelte/icons/arrow-right-left";
+  import CalendarIcon from "@lucide/svelte/icons/calendar";
+  import CircleIcon from "@lucide/svelte/icons/circle";
   import ClockIcon from "@lucide/svelte/icons/clock";
+  import PauseIcon from "@lucide/svelte/icons/pause";
+  import TimerIcon from "@lucide/svelte/icons/timer";
   import { untrack } from "svelte";
   import type { BackgroundJobListItem } from "./background-jobs-view";
 
@@ -13,14 +20,14 @@
   const canvas = ColumnCanvas.createColumnCanvasController({
     columns: {
       jobs: {
-        defaultWidth: 420,
-        minWidth: 280,
-        maxWidth: null,
+        defaultWidth: 280,
+        minWidth: 240,
+        maxWidth: 320,
         resizable: true,
       },
       detail: {
-        defaultWidth: 380,
-        minWidth: 300,
+        defaultWidth: 520,
+        minWidth: 360,
         maxWidth: null,
         pathLevel: 1,
         closeable: true,
@@ -158,6 +165,30 @@
   }
 </script>
 
+{#snippet scheduleChip(kind: "interval" | "daily", label: string)}
+  <span class="background-job__chip">
+    {#if kind === "daily"}
+      <CalendarIcon aria-hidden="true" />
+    {:else}
+      <TimerIcon aria-hidden="true" />
+    {/if}
+    {label}
+  </span>
+{/snippet}
+
+{#snippet phaseChip(phase: string)}
+  <span class="background-job__chip">
+    {#if phase === "paused"}
+      <PauseIcon aria-hidden="true" />
+    {:else if phase === "transferred"}
+      <ArrowRightLeftIcon aria-hidden="true" />
+    {:else}
+      <CircleIcon aria-hidden="true" />
+    {/if}
+    {phase}
+  </span>
+{/snippet}
+
 <div class="background-jobs-canvas">
   <div class="background-jobs-canvas__canvas">
     <ColumnCanvas.Root
@@ -201,10 +232,11 @@
                   <span class="background-job__copy">
                     <span class="background-job__title">{job.title}</span>
                     <span class="background-job__chips">
-                      <span class="background-job__chip">
-                        {job.kind === "daily" ? "Daily" : "Interval"}
-                      </span>
-                      <span class="background-job__chip">{job.phase}</span>
+                      {@render scheduleChip(
+                        job.kind,
+                        job.kind === "daily" ? "Daily" : "Interval",
+                      )}
+                      {@render phaseChip(job.phase)}
                     </span>
                   </span>
                 </button>
@@ -253,10 +285,11 @@
               </div>
               <p>{draft.description}</p>
               <div class="job-detail__chips">
-                <span class="background-job__chip">{draft.phase}</span>
-                <span class="background-job__chip">
-                  {draft.kind === "daily" ? "Daily" : "Fixed interval"}
-                </span>
+                {@render phaseChip(draft.phase)}
+                {@render scheduleChip(
+                  draft.kind,
+                  draft.kind === "daily" ? "Daily" : "Fixed interval",
+                )}
               </div>
             </header>
             <div class="job-detail__body">
@@ -269,39 +302,53 @@
               >
                 <section>
                   <h3>Schedule</h3>
-                  <div class="job-detail__field">
-                    <Label for="{draft.id}-kind">Schedule</Label>
-                    <select id="{draft.id}-kind" bind:value={draft.kind}>
-                      <option value="interval">Fixed interval</option>
-                      <option value="daily">Daily</option>
-                    </select>
-                  </div>
+                  <Field.Field>
+                    <Field.Label for="{draft.id}-kind">Schedule</Field.Label>
+                    <Select.Root
+                      type="single"
+                      value={draft.kind}
+                      onValueChange={(value) => {
+                        if (value === "interval" || value === "daily")
+                          draft.kind = value;
+                      }}
+                    >
+                      <Select.Trigger id="{draft.id}-kind">
+                        {draft.kind === "daily" ? "Daily" : "Fixed interval"}
+                      </Select.Trigger>
+                      <Select.Content>
+                        <Select.Item value="interval" label="Fixed interval">
+                          Fixed interval
+                        </Select.Item>
+                        <Select.Item value="daily" label="Daily">Daily</Select.Item>
+                      </Select.Content>
+                    </Select.Root>
+                  </Field.Field>
                   {#if draft.kind === "interval"}
-                    <div class="job-detail__field">
-                      <Label for="{draft.id}-seconds">Interval in seconds</Label>
+                    <Field.Field>
+                      <Field.Label for="{draft.id}-seconds">Interval in seconds</Field.Label>
                       <Input
                         id="{draft.id}-seconds"
                         type="number"
                         min="1"
                         bind:value={draft.seconds}
                       />
-                    </div>
+                    </Field.Field>
                   {:else}
-                    <div class="job-detail__field">
-                      <Label for="{draft.id}-time">Daily time</Label>
+                    <Field.Field>
+                      <Field.Label for="{draft.id}-time">Daily time</Field.Label>
                       <Input
                         id="{draft.id}-time"
                         type="time"
                         bind:value={draft.time}
                       />
-                    </div>
-                    <div class="job-detail__field">
-                      <Label for="{draft.id}-timezone">Time zone</Label>
+                    </Field.Field>
+                    <Field.Field>
+                      <Field.Label for="{draft.id}-timezone">Time zone</Field.Label>
                       <Input
                         id="{draft.id}-timezone"
                         bind:value={draft.timezone}
                       />
-                    </div>
+                    </Field.Field>
                   {/if}
                 </section>
 
@@ -309,60 +356,60 @@
                   <section>
                     <h3>Access</h3>
                     {#if draft.metadataRead !== undefined}
-                      <div class="job-detail__switch">
-                        <Label for="{draft.id}-metadata">Read saved metadata</Label>
+                      <Field.Field orientation="horizontal">
+                        <Field.Label for="{draft.id}-metadata">Read saved metadata</Field.Label>
                         <Switch
                           id="{draft.id}-metadata"
                           checked={draft.metadataRead}
                           onCheckedChange={(checked) =>
                             (draft.metadataRead = checked)}
                         />
-                      </div>
+                      </Field.Field>
                     {/if}
                     {#if draft.frontmatterRead !== undefined}
-                      <div class="job-detail__switch">
-                        <Label for="{draft.id}-frontmatter">Read note properties</Label>
+                      <Field.Field orientation="horizontal">
+                        <Field.Label for="{draft.id}-frontmatter">Read note properties</Field.Label>
                         <Switch
                           id="{draft.id}-frontmatter"
                           checked={draft.frontmatterRead}
                           onCheckedChange={(checked) =>
                             (draft.frontmatterRead = checked)}
                         />
-                      </div>
+                      </Field.Field>
                     {/if}
                     {#each draft.fields as field (field.name)}
-                      <div class="job-detail__switch">
-                        <Label for="{draft.id}-field-{field.name}">
+                      <Field.Field orientation="horizontal">
+                        <Field.Label for="{draft.id}-field-{field.name}">
                           Update {field.name} properties
-                        </Label>
+                        </Field.Label>
                         <Switch
                           id="{draft.id}-field-{field.name}"
                           checked={field.enabled}
                           onCheckedChange={(checked) => (field.enabled = checked)}
                         />
-                      </div>
+                      </Field.Field>
                     {/each}
                     {#if draft.notifications !== undefined}
-                      <div class="job-detail__switch">
-                        <Label for="{draft.id}-notifications">Add Lapis notifications</Label>
+                      <Field.Field orientation="horizontal">
+                        <Field.Label for="{draft.id}-notifications">Add Lapis notifications</Field.Label>
                         <Switch
                           id="{draft.id}-notifications"
                           checked={draft.notifications}
                           onCheckedChange={(checked) =>
                             (draft.notifications = checked)}
                         />
-                      </div>
+                      </Field.Field>
                     {/if}
                     {#if draft.systemAlertsAvailable && draft.nativeNotifications !== undefined}
-                      <div class="job-detail__switch">
-                        <Label for="{draft.id}-alerts">Also show local system alerts</Label>
+                      <Field.Field orientation="horizontal">
+                        <Field.Label for="{draft.id}-alerts">Also show local system alerts</Field.Label>
                         <Switch
                           id="{draft.id}-alerts"
                           checked={draft.nativeNotifications}
                           onCheckedChange={(checked) =>
                             (draft.nativeNotifications = checked)}
                         />
-                      </div>
+                      </Field.Field>
                     {/if}
                   </section>
                 {/if}
@@ -371,21 +418,21 @@
                   <section>
                     <h3>Network access</h3>
                     {#each draft.network as grant (grant.origin)}
-                      <div class="job-detail__switch">
-                        <Label for="{draft.id}-origin-{grant.origin}">
+                      <Field.Field orientation="horizontal">
+                        <Field.Label for="{draft.id}-origin-{grant.origin}">
                           Connect to {grant.origin} ({grant.methods.join(", ")})
-                        </Label>
+                        </Field.Label>
                         <Switch
                           id="{draft.id}-origin-{grant.origin}"
                           checked={grant.approved}
                           onCheckedChange={(checked) => (grant.approved = checked)}
                         />
-                      </div>
+                      </Field.Field>
                       {#if grant.allowPrivateNetwork}
-                        <div class="job-detail__switch">
-                          <Label for="{draft.id}-private-{grant.origin}">
+                        <Field.Field orientation="horizontal">
+                          <Field.Label for="{draft.id}-private-{grant.origin}">
                             Allow local/private addresses for {grant.origin}
-                          </Label>
+                          </Field.Label>
                           <Switch
                             id="{draft.id}-private-{grant.origin}"
                             checked={grant.privateNetwork}
@@ -393,13 +440,13 @@
                             onCheckedChange={(checked) =>
                               (grant.privateNetwork = checked)}
                           />
-                        </div>
+                        </Field.Field>
                       {/if}
                       {#if grant.credentialId && grant.header}
-                        <div class="job-detail__switch">
-                          <Label for="{draft.id}-binding-{grant.origin}">
+                        <Field.Field orientation="horizontal">
+                          <Field.Label for="{draft.id}-binding-{grant.origin}">
                             Send stored {grant.credentialId} key to {grant.origin} in {grant.header}
-                          </Label>
+                          </Field.Label>
                           <Switch
                             id="{draft.id}-binding-{grant.origin}"
                             checked={grant.sendCredential}
@@ -407,7 +454,7 @@
                             onCheckedChange={(checked) =>
                               (grant.sendCredential = checked)}
                           />
-                        </div>
+                        </Field.Field>
                       {/if}
                     {/each}
                   </section>
@@ -429,10 +476,10 @@
                         Stored on this runner for this vault and job. Moving the
                         job does not copy keys.
                       </p>
-                      <div class="job-detail__field">
-                        <Label for="{draft.id}-key-{credential.id}">
+                      <Field.Field>
+                        <Field.Label for="{draft.id}-key-{credential.id}">
                           New key for {credential.id}
-                        </Label>
+                        </Field.Label>
                         <Input
                           id="{draft.id}-key-{credential.id}"
                           type="password"
@@ -442,7 +489,7 @@
                               event.currentTarget.value;
                           }}
                         />
-                      </div>
+                      </Field.Field>
                       <div class="job-detail__actions">
                         <Button
                           type="button"
@@ -504,17 +551,17 @@
                     destination runner and vault IDs from its Background jobs
                     settings.
                   </p>
-                  <div class="job-detail__field">
-                    <Label for="{draft.id}-runner">Destination runner ID</Label>
+                  <Field.Field>
+                    <Field.Label for="{draft.id}-runner">Destination runner ID</Field.Label>
                     <Input id="{draft.id}-runner" bind:value={draft.destination} />
-                  </div>
-                  <div class="job-detail__field">
-                    <Label for="{draft.id}-vault">Destination vault ID</Label>
+                  </Field.Field>
+                  <Field.Field>
+                    <Field.Label for="{draft.id}-vault">Destination vault ID</Field.Label>
                     <Input
                       id="{draft.id}-vault"
                       bind:value={draft.destinationVault}
                     />
-                  </div>
+                  </Field.Field>
                   <Button
                     type="button"
                     variant="outline"
@@ -528,13 +575,10 @@
 
                 <section>
                   <h3>Import a job handoff</h3>
-                  <div class="job-detail__field">
-                    <Label for="job-handoff-receipt">Handoff receipt</Label>
-                    <textarea
-                      id="job-handoff-receipt"
-                      bind:value={receipt}
-                    ></textarea>
-                  </div>
+                  <Field.Field>
+                    <Field.Label for="job-handoff-receipt">Handoff receipt</Field.Label>
+                    <Textarea id="job-handoff-receipt" bind:value={receipt} />
+                  </Field.Field>
                   <Button
                     type="button"
                     variant="outline"
@@ -706,6 +750,7 @@
   .background-job__chip {
     display: inline-flex;
     align-items: center;
+    gap: 0.25rem;
     height: 1.35rem;
     border: 1px solid var(--kanban-border);
     border-radius: 999px;
@@ -714,6 +759,12 @@
     color: var(--kanban-foreground);
     font-size: 0.68rem;
     font-weight: 600;
+  }
+
+  .background-job__chip :global(svg) {
+    width: 0.75rem;
+    height: 0.75rem;
+    flex: none;
   }
 
   .background-job__flag {
@@ -942,47 +993,10 @@
     text-transform: uppercase;
   }
 
-  .job-detail__field,
-  .job-detail__switch,
   .job-detail__actions {
     display: flex;
-    gap: 0.5rem;
-  }
-
-  .job-detail__switch,
-  .job-detail__actions {
     align-items: center;
     justify-content: space-between;
-  }
-
-  .job-detail__field {
-    flex-direction: column;
-  }
-
-  select,
-  textarea {
-    box-sizing: border-box;
-    width: 100%;
-    border: 1px solid var(--border);
-    border-radius: var(--radius, 0.5rem);
-    background: var(--background);
-    color: var(--foreground);
-    font: inherit;
-  }
-
-  select {
-    height: 2.25rem;
-    padding: 0 0.7rem;
-  }
-
-  textarea {
-    min-height: 4.5rem;
-    padding: 0.55rem 0.7rem;
-  }
-
-  select:focus-visible,
-  textarea:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
+    gap: 0.5rem;
   }
 </style>
