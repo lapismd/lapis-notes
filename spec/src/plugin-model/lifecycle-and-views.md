@@ -285,6 +285,8 @@ plugin's controlled source retains its own persistence ownership; admission of
 shared configuration does not qualify separate plugin-enablement or
 compatibility-file writers.
 
+A declarative field that names an option source the Workspace Settings registry does not hold MUST resolve through the application's `app.configurationOptionSources` registry, so plugin-registered sources populate enum and suggestion fields in Workspace Settings without a second registry.
+
 ## LN-PLUG-091 — DeclarativePluginSettingTab: render a plugin-provided settings definition
 
 <a id="ln-plug-091"></a>
