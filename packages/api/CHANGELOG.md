@@ -1,5 +1,16 @@
 # @lapis-notes/api
 
+## 0.9.0
+
+### Minor Changes
+
+- [#238](https://github.com/lapismd/lapis-notes/pull/238)
+  [`a2a1ce3`](https://github.com/lapismd/lapis-notes/commit/a2a1ce3b5d7354cb080c2ca72c4a77d6ae9e718a)
+  Thanks [@stevejuma](https://github.com/stevejuma)! - Add
+  `createPluginOAuthHost`, a portable authorization-code OAuth host with PKCE,
+  token refresh and origin fencing, plus `createPopupAuthorizer` and
+  `completeOAuthPopup` for web consent popups.
+
 ## 0.8.0
 
 ### Minor Changes

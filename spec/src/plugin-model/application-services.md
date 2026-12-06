@@ -36,9 +36,9 @@ Source package versions only; publication and host adoption remain separate.
 {
   "schemaVersion": 1,
   "packages": {
-    "@lapis-notes/app-profile": "0.3.6",
-    "@lapis-notes/file-explorer": "0.2.10",
-    "@lapis-notes/workspace": "0.4.15"
+    "@lapis-notes/app-profile": "0.3.7",
+    "@lapis-notes/file-explorer": "0.2.11",
+    "@lapis-notes/workspace": "0.4.16"
   }
 }
 ```
