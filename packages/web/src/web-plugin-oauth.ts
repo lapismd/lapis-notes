@@ -54,6 +54,7 @@ export function createWebPluginOAuthHost(
           "https://oauth2.googleapis.com/token",
         revokeUrl: "https://oauth2.googleapis.com/revoke",
         userInfoUrl: "https://openidconnect.googleapis.com/v1/userinfo",
+        identityScopes: ["openid", "email"],
         scopes: [
           "https://www.googleapis.com/auth/contacts.readonly",
           "https://www.googleapis.com/auth/contacts",
