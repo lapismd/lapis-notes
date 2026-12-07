@@ -96,7 +96,7 @@ User-file watch and targeted app-configuration isolation is under source and con
     "@lapis-notes/app-profile": "0.4.0",
     "@lapis-notes/file-explorer": "0.2.12",
     "@lapis-notes/language-service": "0.1.10",
-    "@lapis-notes/ui": "0.2.9",
+    "@lapis-notes/ui": "0.2.10",
     "@lapis-notes/workspace": "0.4.17"
   }
 }
