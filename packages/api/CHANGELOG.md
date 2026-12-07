@@ -1,5 +1,16 @@
 # @lapis-notes/api
 
+## 0.10.1
+
+### Patch Changes
+
+- [#243](https://github.com/lapismd/lapis-notes/pull/243)
+  [`4061ebe`](https://github.com/lapismd/lapis-notes/commit/4061ebed44814edbb8e39dd11657c23adaa22b4d)
+  Thanks [@stevejuma](https://github.com/stevejuma)! - Add `identityScopes` to
+  OAuth provider configuration so consent also requests the scopes the user-info
+  endpoint needs, such as `openid email` for Google, without granting them to
+  the plugin.
+
 ## 0.10.0
 
 ### Minor Changes
