@@ -311,7 +311,9 @@ provides a tokenless provider for tests and Storybook.
 `createPluginOAuthHost` is the portable authorization-code host. It runs PKCE
 (S256) with a random state through an injected authorizer, keeps tokens in a
 host secret store, refreshes them on expiry or a `401`, identifies the account
-through the provider's user-info endpoint and revokes the token on disconnect.
+through the provider's user-info endpoint, adding the provider's identity
+scopes (`openid email` for Google) to consent without granting them to the
+plugin, and revokes the token on disconnect.
 `createPopupAuthorizer` and `completeOAuthPopup` run consent in a same-origin
 popup. The web host offers Google to the `contacts` plugin only when
 `VITE_LAPIS_OAUTH_GOOGLE_CLIENT_ID` is configured, keeps tokens in page memory

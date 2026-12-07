@@ -121,6 +121,27 @@ describe("plugin OAuth host", () => {
     ).rejects.toThrow("does not admit");
   });
 
+  it("adds the provider's identity scopes to consent only", async () => {
+    const t = setup();
+    const { oauth } = await t.host.open("contacts");
+    provider.identityScopes = ["openid", "email"];
+    try {
+      const connection = await oauth.connect({
+        provider: "google",
+        scopes: ["contacts.readonly"],
+      });
+      expect(new URL(t.authorizeUrl()).searchParams.get("scope")).toBe(
+        "contacts.readonly openid email",
+      );
+      expect(connection.scopes).toEqual(["contacts.readonly"]);
+      await expect(
+        oauth.connect({ provider: "google", scopes: ["openid"] }),
+      ).rejects.toThrow("does not admit");
+    } finally {
+      delete provider.identityScopes;
+    }
+  });
+
   it("attaches tokens, fences origins and refreshes on expiry and 401", async () => {
     const t = setup();
     const { oauth } = await t.host.open("contacts");

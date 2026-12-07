@@ -18,6 +18,12 @@ export interface OAuthProviderConfig {
   revokeUrl?: string;
   /** Returns `{ sub, email? }` for the signed-in account. */
   userInfoUrl: string;
+  /**
+   * Scopes the host adds to every consent so `userInfoUrl` can identify the
+   * account, such as `["openid", "email"]` for Google. They are not granted to
+   * the plugin and never appear in its connection's scopes.
+   */
+  identityScopes?: readonly string[];
   /** Scopes plugins may request. */
   scopes: readonly string[];
   /** Origins authenticated requests may reach. */
@@ -198,7 +204,9 @@ export function createPluginOAuthHost(options: {
           response_type: "code",
           client_id: provider.clientId,
           redirect_uri: options.authorizer.redirectUri,
-          scope: scopes.join(" "),
+          scope: [
+            ...new Set([...scopes, ...(provider.identityScopes ?? [])]),
+          ].join(" "),
           state,
           code_challenge: await challengeFor(verifier),
           code_challenge_method: "S256",
