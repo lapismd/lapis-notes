@@ -385,3 +385,5 @@ adapters. Native host remotes inject admitted services; the standalone Web host
 does not gain token custody, host SSH or remote publication from this intake.
 
 The standalone Web host supplies a `pluginOAuthHost` only when `VITE_LAPIS_OAUTH_GOOGLE_CLIENT_ID` is configured, and then admits only the `contacts` plugin to Google under [LN-PLUG-150](../plugin-model/application-services.md#ln-plug-150). Consent runs in a same-origin popup that redirects to `oauth/callback.html`, and tokens stay in page memory. Without that configuration a plugin requesting `plugin:oauth` receives an unavailable error.
+
+The notes workspace session accepts an optional `nativeWorkflows` factory and admits it for the App with `admitNativeWorkflows` before the vault opens. The Rust-server host supplies it; the standalone Web host never does, so workflows report unavailable under [LN-PLUG-162](../plugin-model/workflows.md#ln-plug-162).

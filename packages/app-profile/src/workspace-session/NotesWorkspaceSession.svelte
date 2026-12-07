@@ -1,5 +1,6 @@
 <script lang="ts">
   import { provideApplicationState, type VaultProfile } from "@lapis-notes/api";
+  import { admitNativeWorkflows } from "@lapis-notes/api/native-workflows";
   import { getWorkspaceHostBinding } from "@lapis-notes/api/workspace-host";
   import { WorkspaceShell } from "@lapis-notes/workspace";
   import type { WorkspaceNavigation } from "@lapismd/design-core/workspace/app-shell";
@@ -159,6 +160,8 @@
         }
         if (options.nativeChat)
           registerSessionNativeChat(app, options.nativeChat, options.runtime);
+        if (options.nativeWorkflows)
+          admitNativeWorkflows(app, options.nativeWorkflows(app));
         corePluginsRegistered = true;
       }
       await openSessionVault(app.vault, application.syncHost, (operation) => {

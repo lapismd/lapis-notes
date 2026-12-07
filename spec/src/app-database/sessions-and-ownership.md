@@ -162,3 +162,8 @@ The optional `VaultSession.nativeTasks` port uses the same admitted native owner
 <a id="ln-db-067"></a>
 
 **Requirement.** A browser driver upgrade MUST reopen retained OPFS application data without clearing it and preserve metadata values, notification records and committed change revision. Qualification MUST use files created by the previously selected driver and a real browser provider.
+
+The optional workflows port is admitted by the host with `admitNativeWorkflows(app, …)`,
+not by the vault session, and read with `nativeWorkflowsOf(app)`. Metadata-cache disposal detaches the renderer observer and fences late
+replies under [LN-PLUG-161](../plugin-model/workflows.md#ln-plug-161); it never
+cancels a run the native owner already accepted.

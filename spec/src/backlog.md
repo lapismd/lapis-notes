@@ -14,6 +14,14 @@ original acceptance boundary. Historical receipts do not schedule current work.
 
 ## Outstanding topics
 
+- Deliver declarative vault workflows under LN-PLUG-151–164: lapis-server
+  `lapis-workflow-*` engine and protocol first, then the Notes admitted port and
+  host wiring, the `lapis-plugin-workflows` UI, query/task edge triggers (needs
+  a Tasks overdue view) and the Desktop adoption. Remote executors, webhook and
+  workflow-chaining triggers remain later specification work. Expression
+  language, run-store retention, query poll versus index subscription and the
+  evidence-cursor wire shape are open decisions.
+
 - Qualify and adopt the LN-PLUG-144 credential capability in Server and
   Desktop through the released API and App Profile exports.
 

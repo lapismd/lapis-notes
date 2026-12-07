@@ -1,0 +1,95 @@
+# Plugin Model / Declarative workflows
+
+Declarative workflows are user-authored YAML definitions stored in the vault
+under `.lapis/workflows/`. A workflow pairs triggers and optional conditions
+with ordered actions that a native executor runs. They are distinct from the
+plugin-shipped headless JavaScript jobs of LN-PLUG-141–146, which remain
+unchanged.
+
+The engine is native and owned by the shared Rust application services
+(lapis-server `lapis-workflow-*` crates); Notes owns only the definition
+contract, the admitted renderer port and the host-availability rules. The
+workflow UI is a separately versioned first-party plugin
+(`lapis-plugin-workflows`) that consumes this contract through public API
+exports. Server is delivered first, Desktop reuses the same engine, and
+standalone Web supplies no runner.
+
+## LN-PLUG-151 — Vault workflow definitions
+
+**Requirement.** Each file under `.lapis/workflows/` ending in `.yml` or `.yaml` MUST define at most one workflow. A definition MUST name its triggers and ordered actions and MAY add conditions, concurrency and retry policy. The native engine MUST validate definitions against a published schema. An invalid file MUST surface as a problem and MUST NOT run or disturb other workflows.
+
+### Acceptance details
+
+Definition handling satisfies all of the following:
+
+- Unknown top-level keys, duplicate action ids and unresolved references are rejected with a path and line.
+- Removing or renaming a file retires its workflow without deleting run history.
+- Definition edits take effect for subsequent runs only; a running attempt keeps the version it started with.
+
+## LN-PLUG-152 — Trigger vocabulary
+
+**Requirement.** The v1 trigger set MUST be `manual`, `schedule`, `note` and `query`, with `task` as a defined alias of a query. A workflow MAY declare several triggers. Every run MUST record the trigger and a bounded event payload. Additional trigger kinds MUST be added by spec change and MUST be refused, not ignored, when unsupported.
+
+## LN-PLUG-153 — Note change triggers
+
+**Requirement.** A `note` trigger MAY filter by event kind, path glob, tag and frontmatter value. Events MUST be debounced per path. A workflow MUST NOT be triggered by changes made by its own run unless the definition explicitly opts in. App state under `.lapis/` MUST NOT raise note events.
+
+## LN-PLUG-154 — Query triggers
+
+**Requirement.** A `query` trigger MUST evaluate a metadata, Tasks, Bases or Search query on a native schedule or index change. It MUST default to edge semantics: an item fires when it enters the result set and MUST NOT fire again until it has left. `nonempty` and `threshold` modes MAY be selected. Per-item state MUST survive restart.
+
+### Acceptance details
+
+Query edge semantics satisfy all of the following:
+
+- An overdue task fires once when it becomes overdue, not on every evaluation.
+- A task completed and later overdue again fires again.
+- Query failures are recorded as trigger errors and do not create runs.
+
+## LN-PLUG-155 — Conditions
+
+**Requirement.** Conditions MUST use a bounded, side-effect-free expression language over the event, vault and run contexts. Evaluation MUST have step and time limits. A false condition MUST record a skipped run with its reason. Conditions MUST NOT read the filesystem, network, environment or secrets.
+
+## LN-PLUG-156 — Executor contract
+
+**Requirement.** Actions MUST run through a registered executor kind that prepares, streams evidence, cancels and returns a terminal result. An unregistered kind MUST fail the action explicitly. Executors MUST be pluggable without changing definitions that use another kind. The v1 kind is `command`; remote execution MUST use the same contract.
+
+## LN-PLUG-157 — Command executor
+
+**Requirement.** The `command` executor MUST run non-interactive processes with a working directory confined to the vault, an explicit environment allowlist, a timeout and process-group cancellation. Output MUST be captured as bounded evidence with secrets redacted across read boundaries. The exit status MUST determine action status. The executor MUST NOT reuse interactive terminal sessions.
+
+## LN-PLUG-158 — Run lifecycle and evidence
+
+**Requirement.** Each run MUST have a stable id, ordered attempts and a status from pending, running, cancel-requested, completed, failed, cancelled and skipped. Logs, step states and artifacts MUST be append-only evidence rows with a monotonic cursor. A restart MUST mark interrupted attempts rather than resume or replay them silently.
+
+## LN-PLUG-159 — Concurrency, retry and retention
+
+**Requirement.** A workflow MAY set a concurrency group with `skip`, `queue` or `cancel-previous`, and an action MAY set bounded retry with backoff. The engine MUST cap concurrent runs, log bytes per run and run history per workflow. Eviction MUST remove the oldest completed runs first and MUST NOT remove running ones.
+
+## LN-PLUG-160 — Trust and consent
+
+**Requirement.** Workflows MUST NOT execute while the vault is untrusted or in Safe Mode. A workflow MUST be disabled until the user approves its exact action text. Changing any command MUST withdraw approval. Credentials MUST come from the native credential store and MUST NOT appear in definitions, snapshots or evidence.
+
+## LN-PLUG-161 — Admitted workflow port
+
+**Requirement.** An App MAY receive an admitted native workflows port. The renderer MUST validate snapshots, keep the highest revision and fence late replies on detach without stopping native work. Mutations MUST NOT retry or replay automatically. Writes to definition files MUST use conditional vault writes and report conflicts.
+
+### Acceptance details
+
+Port admission satisfies all of the following:
+
+- A host admits the port with `admitNativeWorkflows(app, transport)`, which the App Profile session calls when its host supplies a factory.
+- The admitted session validates each reply and never retries a mutation.
+- Detaching the session fences late replies without cancelling accepted native work.
+
+## LN-PLUG-162 — Host availability
+
+**Requirement.** Server and Desktop MAY admit the port; standalone Web MUST NOT and MUST NOT add a renderer scheduler or process fallback. Hosts without the port MUST report workflows as unavailable, explicitly and visibly. Native work MUST outlive client detach.
+
+## LN-PLUG-163 — Workflow plugin surface
+
+**Requirement.** The workflows plugin MUST register its movable view with `ViewAccess` command classification. Its UI MUST use the design-core App Shell with workflow, run and activity regions. It MUST render run logs incrementally from the evidence cursor and edit definitions through the Form and YAML views. Invalid YAML MUST remain editable without being saved.
+
+## LN-PLUG-164 — Bases query declaration
+
+**Requirement.** A `query` trigger of type `bases` MUST declare a Bases filter in the definition. The workflows plugin MUST offer authoring that trigger only while the Bases plugin is enabled. It MUST keep an existing Bases trigger readable and editable as YAML when Bases is disabled.
