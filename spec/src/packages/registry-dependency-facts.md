@@ -43,12 +43,12 @@ Current registry dependency coordinates; qualification remains separate.
 | `packages/app-profile/package.json (dependencies)` | `@lapismd/jj-history` | `^0.1.0` | `0.1.0` |
 | `packages/file-explorer/package.json (dependencies)` | `@lapismd/design-core` | `^0.7.0 \|\| ^0.8.0 \|\| ^0.9.0 \|\| ^0.10.0 \|\| ^0.12.0 \|\| ^0.13.0 \|\| ^0.14.0` | `0.14.0` |
 | `packages/ui/package.json (dependencies)` | `@lapismd/design-core` | `^0.14.0` | `0.14.0` |
-| `packages/ui/package.json (peerDependencies)` | `@lapismd/design-core` | `^0.7.0 \|\| ^0.8.0 \|\| ^0.9.0 \|\| ^0.10.0 \|\| ^0.12.0 \|\| ^0.13.0 \|\| ^0.14.0` | Peer support |
+| `packages/ui/package.json (peerDependencies)` | `@lapismd/design-core` | `^0.7.0 \|\| ^0.8.0 \|\| ^0.9.0 \|\| ^0.10.0 \|\| ^0.12.0 \|\| ^0.13.0 \|\| ^0.14.0 \|\| ^0.15.0` | Peer support |
 | `packages/web/package.json (dependencies)` | `@lapis-notes/history` | `^0.4.0` | `0.4.0` |
 | `packages/web/package.json (dependencies)` | `@lapismd/design-core` | `^0.14.0` | `0.14.0` |
 | `packages/web/package.json (dependencies)` | `@lapismd/jj-history` | `~0.1.0` | `0.1.0` |
 | `packages/workspace/package.json (dependencies)` | `@lapismd/design-core` | `^0.14.0` | `0.14.0` |
 
-Manifest, peer and integrity facts SHA256: `72dff6e5e9eb339fc9fe4c0b02ba593790efe3e22b4878c94788d944ce9dfdfb`.
+Manifest, peer and integrity facts SHA256: `117c68017eeda66353525dfdad7c9afe63f6b17fe1275dfc5f9c29d7e6f19f97`.
 
 <!-- dependency-intake:framework-registry:end -->
