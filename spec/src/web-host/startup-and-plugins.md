@@ -20,7 +20,7 @@ neither the helper's exports nor Web's renderer import map or startup lifecycle.
 
 Current registry dependency coordinates; qualification remains separate.
 
-Manifest, peer and integrity facts SHA256: `72dff6e5e9eb339fc9fe4c0b02ba593790efe3e22b4878c94788d944ce9dfdfb`.
+Manifest, peer and integrity facts SHA256: `117c68017eeda66353525dfdad7c9afe63f6b17fe1275dfc5f9c29d7e6f19f97`.
 
 <!-- dependency-intake:framework-registry:end -->
 
