@@ -1,5 +1,23 @@
 # @lapis-notes/app-profile
 
+## 0.4.0
+
+### Minor Changes
+
+- [#239](https://github.com/lapismd/lapis-notes/pull/239)
+  [`b982f82`](https://github.com/lapismd/lapis-notes/commit/b982f822b616f9d1c3edd351cb0fca1ad4c32d4c)
+  Thanks [@stevejuma](https://github.com/stevejuma)! - The notes workspace
+  session accepts an optional `nativeWorkflows` factory and admits it for the
+  App. Hosts without a workflows runner omit it.
+
+### Patch Changes
+
+- Updated dependencies
+  [[`b982f82`](https://github.com/lapismd/lapis-notes/commit/b982f822b616f9d1c3edd351cb0fca1ad4c32d4c)]:
+  - @lapis-notes/api@0.10.0
+  - @lapis-notes/file-explorer@0.2.12
+  - @lapis-notes/workspace@0.4.17
+
 ## 0.3.7
 
 ### Patch Changes

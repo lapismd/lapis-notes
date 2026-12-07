@@ -1,5 +1,18 @@
 # @lapis-notes/api
 
+## 0.10.0
+
+### Minor Changes
+
+- [#239](https://github.com/lapismd/lapis-notes/pull/239)
+  [`b982f82`](https://github.com/lapismd/lapis-notes/commit/b982f822b616f9d1c3edd351cb0fca1ad4c32d4c)
+  Thanks [@stevejuma](https://github.com/stevejuma)! - Add the admitted native
+  workflows port. `@lapis-notes/api/native-workflows` exports the workflow DTOs,
+  the `NativeWorkflows` interface and `NativeWorkflowsSession`, plus
+  `admitNativeWorkflows(app, transport)` and `nativeWorkflowsOf(app)`. The
+  session validates each reply, never retries a mutation and fences late replies
+  when the App is disposed, without cancelling native work.
+
 ## 0.9.0
 
 ### Minor Changes
