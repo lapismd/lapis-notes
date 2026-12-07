@@ -8,7 +8,7 @@ Source package versions only; publication and host adoption remain separate.
 {
   "schemaVersion": 1,
   "packages": {
-    "@lapis-notes/api": "0.10.0",
+    "@lapis-notes/api": "0.10.1",
     "@lapis-notes/app-profile": "0.4.0",
     "@lapis-notes/file-explorer": "0.2.12",
     "@lapis-notes/language-service": "0.1.10",
