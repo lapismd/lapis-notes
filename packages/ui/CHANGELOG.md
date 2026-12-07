@@ -1,5 +1,16 @@
 # @lapis-notes/ui
 
+## 0.2.10
+
+### Patch Changes
+
+- [#241](https://github.com/lapismd/lapis-notes/pull/241)
+  [`3b9a795`](https://github.com/lapismd/lapis-notes/commit/3b9a7958bcb5ec55a09abb64171299159befee2e)
+  Thanks [@stevejuma](https://github.com/stevejuma)! - Accept
+  `@lapismd/design-core` 0.15 as a peer. The Workflows plugin Storybook
+  interaction and axe lanes run `@lapis-notes/ui` against design-core 0.15.1
+  without changes.
+
 ## 0.2.9
 
 ### Patch Changes
