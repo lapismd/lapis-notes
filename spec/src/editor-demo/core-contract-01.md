@@ -8,7 +8,7 @@ Source package versions only; publication and host adoption remain separate.
 {
   "schemaVersion": 1,
   "packages": {
-    "@lapis-notes/file-explorer": "0.2.11"
+    "@lapis-notes/file-explorer": "0.2.12"
   }
 }
 ```
