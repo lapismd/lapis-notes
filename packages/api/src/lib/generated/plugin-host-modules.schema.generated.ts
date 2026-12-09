@@ -866,6 +866,32 @@ export const pluginHostModuleRegistry = {
     "specifier": "@lapis-notes/ui/search",
     "version": "0.1.5"
   },
+  "@lapismd/design-core/ai": {
+    "entry": "@lapismd/design-core/ai",
+    "moduleId": "lapismd-design-core-ai",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/ai",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/ai/chat": {
+    "entry": "@lapismd/design-core/ai/chat",
+    "moduleId": "lapismd-design-core-ai-chat",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/ai/chat",
+    "version": "0.14.0"
+  },
   "@lapismd/design-core/chat": {
     "entry": "@lapismd/design-core/chat",
     "moduleId": "lapismd-design-core-chat",
@@ -877,7 +903,570 @@ export const pluginHostModuleRegistry = {
     "public": true,
     "source": "config",
     "specifier": "@lapismd/design-core/chat",
-    "version": "0.8.0"
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/diff": {
+    "entry": "@lapismd/design-core/diff",
+    "moduleId": "lapismd-design-core-diff",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/diff",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/filter": {
+    "entry": "@lapismd/design-core/filter",
+    "moduleId": "lapismd-design-core-filter",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/filter",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/filter/SearchFilterBar.svelte": {
+    "defaultExport": true,
+    "entry": "@lapismd/design-core/filter/SearchFilterBar.svelte",
+    "moduleId": "lapismd-design-core-filter-SearchFilterBar-svelte",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/filter/SearchFilterBar.svelte",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/filter/filter-query": {
+    "entry": "@lapismd/design-core/filter/filter-query",
+    "moduleId": "lapismd-design-core-filter-filter-query",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/filter/filter-query",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms": {
+    "entry": "@lapismd/design-core/forms",
+    "moduleId": "lapismd-design-core-forms",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/AddSectionChooser.svelte": {
+    "defaultExport": true,
+    "entry": "@lapismd/design-core/forms/AddSectionChooser.svelte",
+    "moduleId": "lapismd-design-core-forms-AddSectionChooser-svelte",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/AddSectionChooser.svelte",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/AutocompleteInput.svelte": {
+    "defaultExport": true,
+    "entry": "@lapismd/design-core/forms/AutocompleteInput.svelte",
+    "moduleId": "lapismd-design-core-forms-AutocompleteInput-svelte",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/AutocompleteInput.svelte",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/ChipAutocomplete.svelte": {
+    "defaultExport": true,
+    "entry": "@lapismd/design-core/forms/ChipAutocomplete.svelte",
+    "moduleId": "lapismd-design-core-forms-ChipAutocomplete-svelte",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/ChipAutocomplete.svelte",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/CodeEditor.svelte": {
+    "defaultExport": true,
+    "entry": "@lapismd/design-core/forms/CodeEditor.svelte",
+    "moduleId": "lapismd-design-core-forms-CodeEditor-svelte",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/CodeEditor.svelte",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/CollapsibleItemList.svelte": {
+    "defaultExport": true,
+    "entry": "@lapismd/design-core/forms/CollapsibleItemList.svelte",
+    "moduleId": "lapismd-design-core-forms-CollapsibleItemList-svelte",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/CollapsibleItemList.svelte",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/ColorPicker.svelte": {
+    "defaultExport": true,
+    "entry": "@lapismd/design-core/forms/ColorPicker.svelte",
+    "moduleId": "lapismd-design-core-forms-ColorPicker-svelte",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/ColorPicker.svelte",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/CyclePicker.svelte": {
+    "defaultExport": true,
+    "entry": "@lapismd/design-core/forms/CyclePicker.svelte",
+    "moduleId": "lapismd-design-core-forms-CyclePicker-svelte",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/CyclePicker.svelte",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/EntryActions.svelte": {
+    "defaultExport": true,
+    "entry": "@lapismd/design-core/forms/EntryActions.svelte",
+    "moduleId": "lapismd-design-core-forms-EntryActions-svelte",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/EntryActions.svelte",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/FieldReviewActions.svelte": {
+    "defaultExport": true,
+    "entry": "@lapismd/design-core/forms/FieldReviewActions.svelte",
+    "moduleId": "lapismd-design-core-forms-FieldReviewActions-svelte",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/FieldReviewActions.svelte",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/FormAddButton.svelte": {
+    "defaultExport": true,
+    "entry": "@lapismd/design-core/forms/FormAddButton.svelte",
+    "moduleId": "lapismd-design-core-forms-FormAddButton-svelte",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/FormAddButton.svelte",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/FormField.svelte": {
+    "defaultExport": true,
+    "entry": "@lapismd/design-core/forms/FormField.svelte",
+    "moduleId": "lapismd-design-core-forms-FormField-svelte",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/FormField.svelte",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/FormFieldRenderer.svelte": {
+    "defaultExport": true,
+    "entry": "@lapismd/design-core/forms/FormFieldRenderer.svelte",
+    "moduleId": "lapismd-design-core-forms-FormFieldRenderer-svelte",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/FormFieldRenderer.svelte",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/FormSectionHeader.svelte": {
+    "defaultExport": true,
+    "entry": "@lapismd/design-core/forms/FormSectionHeader.svelte",
+    "moduleId": "lapismd-design-core-forms-FormSectionHeader-svelte",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/FormSectionHeader.svelte",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/FormSheet.svelte": {
+    "defaultExport": true,
+    "entry": "@lapismd/design-core/forms/FormSheet.svelte",
+    "moduleId": "lapismd-design-core-forms-FormSheet-svelte",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/FormSheet.svelte",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/FormToolbar.svelte": {
+    "defaultExport": true,
+    "entry": "@lapismd/design-core/forms/FormToolbar.svelte",
+    "moduleId": "lapismd-design-core-forms-FormToolbar-svelte",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/FormToolbar.svelte",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/FormViewRenderer.svelte": {
+    "defaultExport": true,
+    "entry": "@lapismd/design-core/forms/FormViewRenderer.svelte",
+    "moduleId": "lapismd-design-core-forms-FormViewRenderer-svelte",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/FormViewRenderer.svelte",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/InlineOptionPicker.svelte": {
+    "defaultExport": true,
+    "entry": "@lapismd/design-core/forms/InlineOptionPicker.svelte",
+    "moduleId": "lapismd-design-core-forms-InlineOptionPicker-svelte",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/InlineOptionPicker.svelte",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/JsonBackedForm.svelte": {
+    "defaultExport": true,
+    "entry": "@lapismd/design-core/forms/JsonBackedForm.svelte",
+    "moduleId": "lapismd-design-core-forms-JsonBackedForm-svelte",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/JsonBackedForm.svelte",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/ListEditor.svelte": {
+    "defaultExport": true,
+    "entry": "@lapismd/design-core/forms/ListEditor.svelte",
+    "moduleId": "lapismd-design-core-forms-ListEditor-svelte",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/ListEditor.svelte",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/PatchableForm.svelte": {
+    "defaultExport": true,
+    "entry": "@lapismd/design-core/forms/PatchableForm.svelte",
+    "moduleId": "lapismd-design-core-forms-PatchableForm-svelte",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/PatchableForm.svelte",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/ReferencePicker.svelte": {
+    "defaultExport": true,
+    "entry": "@lapismd/design-core/forms/ReferencePicker.svelte",
+    "moduleId": "lapismd-design-core-forms-ReferencePicker-svelte",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/ReferencePicker.svelte",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/SegmentedControl.svelte": {
+    "defaultExport": true,
+    "entry": "@lapismd/design-core/forms/SegmentedControl.svelte",
+    "moduleId": "lapismd-design-core-forms-SegmentedControl-svelte",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/SegmentedControl.svelte",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/SortableArrayItem.svelte": {
+    "defaultExport": true,
+    "entry": "@lapismd/design-core/forms/SortableArrayItem.svelte",
+    "moduleId": "lapismd-design-core-forms-SortableArrayItem-svelte",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/SortableArrayItem.svelte",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/StructuredForm.svelte": {
+    "defaultExport": true,
+    "entry": "@lapismd/design-core/forms/StructuredForm.svelte",
+    "moduleId": "lapismd-design-core-forms-StructuredForm-svelte",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/StructuredForm.svelte",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/TaskDueCalendar.svelte": {
+    "defaultExport": true,
+    "entry": "@lapismd/design-core/forms/TaskDueCalendar.svelte",
+    "moduleId": "lapismd-design-core-forms-TaskDueCalendar-svelte",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/TaskDueCalendar.svelte",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/TimePicker.svelte": {
+    "defaultExport": true,
+    "entry": "@lapismd/design-core/forms/TimePicker.svelte",
+    "moduleId": "lapismd-design-core-forms-TimePicker-svelte",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/TimePicker.svelte",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/UnifiedReviewDiff.svelte": {
+    "defaultExport": true,
+    "entry": "@lapismd/design-core/forms/UnifiedReviewDiff.svelte",
+    "moduleId": "lapismd-design-core-forms-UnifiedReviewDiff-svelte",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/UnifiedReviewDiff.svelte",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/YamlBackedForm.svelte": {
+    "defaultExport": true,
+    "entry": "@lapismd/design-core/forms/YamlBackedForm.svelte",
+    "moduleId": "lapismd-design-core-forms-YamlBackedForm-svelte",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/YamlBackedForm.svelte",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/YamlEditor.svelte": {
+    "defaultExport": true,
+    "entry": "@lapismd/design-core/forms/YamlEditor.svelte",
+    "moduleId": "lapismd-design-core-forms-YamlEditor-svelte",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/YamlEditor.svelte",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/avatar-picker": {
+    "entry": "@lapismd/design-core/forms/avatar-picker",
+    "moduleId": "lapismd-design-core-forms-avatar-picker",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/avatar-picker",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/core": {
+    "entry": "@lapismd/design-core/forms/core",
+    "moduleId": "lapismd-design-core-forms-core",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/core",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/dialog": {
+    "entry": "@lapismd/design-core/forms/dialog",
+    "moduleId": "lapismd-design-core-forms-dialog",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/dialog",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/file-path-input": {
+    "entry": "@lapismd/design-core/forms/file-path-input",
+    "moduleId": "lapismd-design-core-forms-file-path-input",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/file-path-input",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/filter-command-picker": {
+    "entry": "@lapismd/design-core/forms/filter-command-picker",
+    "moduleId": "lapismd-design-core-forms-filter-command-picker",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/filter-command-picker",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/forms/quantity-input": {
+    "entry": "@lapismd/design-core/forms/quantity-input",
+    "moduleId": "lapismd-design-core-forms-quantity-input",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/forms/quantity-input",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/shadcn/accordion": {
+    "entry": "@lapismd/design-core/shadcn/accordion",
+    "moduleId": "lapismd-design-core-shadcn-accordion",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/shadcn/accordion",
+    "version": "0.14.0"
   },
   "@lapismd/design-core/shadcn/alert": {
     "entry": "@lapismd/design-core/shadcn/alert",
@@ -890,7 +1479,46 @@ export const pluginHostModuleRegistry = {
     "public": true,
     "source": "config",
     "specifier": "@lapismd/design-core/shadcn/alert",
-    "version": "0.8.0"
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/shadcn/alert-dialog": {
+    "entry": "@lapismd/design-core/shadcn/alert-dialog",
+    "moduleId": "lapismd-design-core-shadcn-alert-dialog",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/shadcn/alert-dialog",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/shadcn/author-card": {
+    "entry": "@lapismd/design-core/shadcn/author-card",
+    "moduleId": "lapismd-design-core-shadcn-author-card",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/shadcn/author-card",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/shadcn/avatar": {
+    "entry": "@lapismd/design-core/shadcn/avatar",
+    "moduleId": "lapismd-design-core-shadcn-avatar",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/shadcn/avatar",
+    "version": "0.14.0"
   },
   "@lapismd/design-core/shadcn/badge": {
     "entry": "@lapismd/design-core/shadcn/badge",
@@ -903,7 +1531,20 @@ export const pluginHostModuleRegistry = {
     "public": true,
     "source": "config",
     "specifier": "@lapismd/design-core/shadcn/badge",
-    "version": "0.8.0"
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/shadcn/breadcrumb": {
+    "entry": "@lapismd/design-core/shadcn/breadcrumb",
+    "moduleId": "lapismd-design-core-shadcn-breadcrumb",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/shadcn/breadcrumb",
+    "version": "0.14.0"
   },
   "@lapismd/design-core/shadcn/button": {
     "entry": "@lapismd/design-core/shadcn/button",
@@ -916,7 +1557,7 @@ export const pluginHostModuleRegistry = {
     "public": true,
     "source": "config",
     "specifier": "@lapismd/design-core/shadcn/button",
-    "version": "0.8.0"
+    "version": "0.14.0"
   },
   "@lapismd/design-core/shadcn/button-group": {
     "entry": "@lapismd/design-core/shadcn/button-group",
@@ -929,7 +1570,7 @@ export const pluginHostModuleRegistry = {
     "public": true,
     "source": "config",
     "specifier": "@lapismd/design-core/shadcn/button-group",
-    "version": "0.8.0"
+    "version": "0.14.0"
   },
   "@lapismd/design-core/shadcn/canvas-table": {
     "entry": "@lapismd/design-core/shadcn/canvas-table",
@@ -942,7 +1583,7 @@ export const pluginHostModuleRegistry = {
     "public": true,
     "source": "config",
     "specifier": "@lapismd/design-core/shadcn/canvas-table",
-    "version": "0.8.0"
+    "version": "0.14.0"
   },
   "@lapismd/design-core/shadcn/card": {
     "entry": "@lapismd/design-core/shadcn/card",
@@ -955,7 +1596,7 @@ export const pluginHostModuleRegistry = {
     "public": true,
     "source": "config",
     "specifier": "@lapismd/design-core/shadcn/card",
-    "version": "0.8.0"
+    "version": "0.14.0"
   },
   "@lapismd/design-core/shadcn/checkbox": {
     "entry": "@lapismd/design-core/shadcn/checkbox",
@@ -968,7 +1609,20 @@ export const pluginHostModuleRegistry = {
     "public": true,
     "source": "config",
     "specifier": "@lapismd/design-core/shadcn/checkbox",
-    "version": "0.8.0"
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/shadcn/code": {
+    "entry": "@lapismd/design-core/shadcn/code",
+    "moduleId": "lapismd-design-core-shadcn-code",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/shadcn/code",
+    "version": "0.14.0"
   },
   "@lapismd/design-core/shadcn/code-block": {
     "entry": "@lapismd/design-core/shadcn/code-block",
@@ -981,7 +1635,33 @@ export const pluginHostModuleRegistry = {
     "public": true,
     "source": "config",
     "specifier": "@lapismd/design-core/shadcn/code-block",
-    "version": "0.8.0"
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/shadcn/collapsible": {
+    "entry": "@lapismd/design-core/shadcn/collapsible",
+    "moduleId": "lapismd-design-core-shadcn-collapsible",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/shadcn/collapsible",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/shadcn/column-canvas": {
+    "entry": "@lapismd/design-core/shadcn/column-canvas",
+    "moduleId": "lapismd-design-core-shadcn-column-canvas",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/shadcn/column-canvas",
+    "version": "0.14.0"
   },
   "@lapismd/design-core/shadcn/command": {
     "entry": "@lapismd/design-core/shadcn/command",
@@ -994,7 +1674,33 @@ export const pluginHostModuleRegistry = {
     "public": true,
     "source": "config",
     "specifier": "@lapismd/design-core/shadcn/command",
-    "version": "0.8.0"
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/shadcn/command-view": {
+    "entry": "@lapismd/design-core/shadcn/command-view",
+    "moduleId": "lapismd-design-core-shadcn-command-view",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/shadcn/command-view",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/shadcn/context-menu": {
+    "entry": "@lapismd/design-core/shadcn/context-menu",
+    "moduleId": "lapismd-design-core-shadcn-context-menu",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/shadcn/context-menu",
+    "version": "0.14.0"
   },
   "@lapismd/design-core/shadcn/dialog": {
     "entry": "@lapismd/design-core/shadcn/dialog",
@@ -1007,7 +1713,20 @@ export const pluginHostModuleRegistry = {
     "public": true,
     "source": "config",
     "specifier": "@lapismd/design-core/shadcn/dialog",
-    "version": "0.8.0"
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/shadcn/drawer": {
+    "entry": "@lapismd/design-core/shadcn/drawer",
+    "moduleId": "lapismd-design-core-shadcn-drawer",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/shadcn/drawer",
+    "version": "0.14.0"
   },
   "@lapismd/design-core/shadcn/dropdown-menu": {
     "entry": "@lapismd/design-core/shadcn/dropdown-menu",
@@ -1020,7 +1739,33 @@ export const pluginHostModuleRegistry = {
     "public": true,
     "source": "config",
     "specifier": "@lapismd/design-core/shadcn/dropdown-menu",
-    "version": "0.8.0"
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/shadcn/emoji-picker": {
+    "entry": "@lapismd/design-core/shadcn/emoji-picker",
+    "moduleId": "lapismd-design-core-shadcn-emoji-picker",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/shadcn/emoji-picker",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/shadcn/empty": {
+    "entry": "@lapismd/design-core/shadcn/empty",
+    "moduleId": "lapismd-design-core-shadcn-empty",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/shadcn/empty",
+    "version": "0.14.0"
   },
   "@lapismd/design-core/shadcn/field": {
     "entry": "@lapismd/design-core/shadcn/field",
@@ -1033,7 +1778,7 @@ export const pluginHostModuleRegistry = {
     "public": true,
     "source": "config",
     "specifier": "@lapismd/design-core/shadcn/field",
-    "version": "0.8.0"
+    "version": "0.14.0"
   },
   "@lapismd/design-core/shadcn/file-type-icon": {
     "entry": "@lapismd/design-core/shadcn/file-type-icon",
@@ -1046,7 +1791,7 @@ export const pluginHostModuleRegistry = {
     "public": true,
     "source": "config",
     "specifier": "@lapismd/design-core/shadcn/file-type-icon",
-    "version": "0.8.0"
+    "version": "0.14.0"
   },
   "@lapismd/design-core/shadcn/filter-builder": {
     "entry": "@lapismd/design-core/shadcn/filter-builder",
@@ -1059,7 +1804,20 @@ export const pluginHostModuleRegistry = {
     "public": true,
     "source": "config",
     "specifier": "@lapismd/design-core/shadcn/filter-builder",
-    "version": "0.8.0"
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/shadcn/hover-card": {
+    "entry": "@lapismd/design-core/shadcn/hover-card",
+    "moduleId": "lapismd-design-core-shadcn-hover-card",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/shadcn/hover-card",
+    "version": "0.14.0"
   },
   "@lapismd/design-core/shadcn/input": {
     "entry": "@lapismd/design-core/shadcn/input",
@@ -1072,7 +1830,7 @@ export const pluginHostModuleRegistry = {
     "public": true,
     "source": "config",
     "specifier": "@lapismd/design-core/shadcn/input",
-    "version": "0.8.0"
+    "version": "0.14.0"
   },
   "@lapismd/design-core/shadcn/input-group": {
     "entry": "@lapismd/design-core/shadcn/input-group",
@@ -1085,7 +1843,59 @@ export const pluginHostModuleRegistry = {
     "public": true,
     "source": "config",
     "specifier": "@lapismd/design-core/shadcn/input-group",
-    "version": "0.8.0"
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/shadcn/label": {
+    "entry": "@lapismd/design-core/shadcn/label",
+    "moduleId": "lapismd-design-core-shadcn-label",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/shadcn/label",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/shadcn/link-preview": {
+    "entry": "@lapismd/design-core/shadcn/link-preview",
+    "moduleId": "lapismd-design-core-shadcn-link-preview",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/shadcn/link-preview",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/shadcn/pagination": {
+    "entry": "@lapismd/design-core/shadcn/pagination",
+    "moduleId": "lapismd-design-core-shadcn-pagination",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/shadcn/pagination",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/shadcn/panel-toggle": {
+    "entry": "@lapismd/design-core/shadcn/panel-toggle",
+    "moduleId": "lapismd-design-core-shadcn-panel-toggle",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/shadcn/panel-toggle",
+    "version": "0.14.0"
   },
   "@lapismd/design-core/shadcn/popover": {
     "entry": "@lapismd/design-core/shadcn/popover",
@@ -1098,7 +1908,7 @@ export const pluginHostModuleRegistry = {
     "public": true,
     "source": "config",
     "specifier": "@lapismd/design-core/shadcn/popover",
-    "version": "0.8.0"
+    "version": "0.14.0"
   },
   "@lapismd/design-core/shadcn/progress": {
     "entry": "@lapismd/design-core/shadcn/progress",
@@ -1111,7 +1921,7 @@ export const pluginHostModuleRegistry = {
     "public": true,
     "source": "config",
     "specifier": "@lapismd/design-core/shadcn/progress",
-    "version": "0.8.0"
+    "version": "0.14.0"
   },
   "@lapismd/design-core/shadcn/radio-group": {
     "entry": "@lapismd/design-core/shadcn/radio-group",
@@ -1124,7 +1934,59 @@ export const pluginHostModuleRegistry = {
     "public": true,
     "source": "config",
     "specifier": "@lapismd/design-core/shadcn/radio-group",
-    "version": "0.8.0"
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/shadcn/reference-chip": {
+    "entry": "@lapismd/design-core/shadcn/reference-chip",
+    "moduleId": "lapismd-design-core-shadcn-reference-chip",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/shadcn/reference-chip",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/shadcn/relative-time": {
+    "entry": "@lapismd/design-core/shadcn/relative-time",
+    "moduleId": "lapismd-design-core-shadcn-relative-time",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/shadcn/relative-time",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/shadcn/resizable": {
+    "entry": "@lapismd/design-core/shadcn/resizable",
+    "moduleId": "lapismd-design-core-shadcn-resizable",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/shadcn/resizable",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/shadcn/responsive-tabs": {
+    "entry": "@lapismd/design-core/shadcn/responsive-tabs",
+    "moduleId": "lapismd-design-core-shadcn-responsive-tabs",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/shadcn/responsive-tabs",
+    "version": "0.14.0"
   },
   "@lapismd/design-core/shadcn/scroll-area": {
     "entry": "@lapismd/design-core/shadcn/scroll-area",
@@ -1137,7 +1999,7 @@ export const pluginHostModuleRegistry = {
     "public": true,
     "source": "config",
     "specifier": "@lapismd/design-core/shadcn/scroll-area",
-    "version": "0.8.0"
+    "version": "0.14.0"
   },
   "@lapismd/design-core/shadcn/select": {
     "entry": "@lapismd/design-core/shadcn/select",
@@ -1150,7 +2012,7 @@ export const pluginHostModuleRegistry = {
     "public": true,
     "source": "config",
     "specifier": "@lapismd/design-core/shadcn/select",
-    "version": "0.8.0"
+    "version": "0.14.0"
   },
   "@lapismd/design-core/shadcn/separator": {
     "entry": "@lapismd/design-core/shadcn/separator",
@@ -1163,7 +2025,7 @@ export const pluginHostModuleRegistry = {
     "public": true,
     "source": "config",
     "specifier": "@lapismd/design-core/shadcn/separator",
-    "version": "0.8.0"
+    "version": "0.14.0"
   },
   "@lapismd/design-core/shadcn/sheet": {
     "entry": "@lapismd/design-core/shadcn/sheet",
@@ -1176,7 +2038,33 @@ export const pluginHostModuleRegistry = {
     "public": true,
     "source": "config",
     "specifier": "@lapismd/design-core/shadcn/sheet",
-    "version": "0.8.0"
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/shadcn/sidebar": {
+    "entry": "@lapismd/design-core/shadcn/sidebar",
+    "moduleId": "lapismd-design-core-shadcn-sidebar",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/shadcn/sidebar",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/shadcn/skeleton": {
+    "entry": "@lapismd/design-core/shadcn/skeleton",
+    "moduleId": "lapismd-design-core-shadcn-skeleton",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/shadcn/skeleton",
+    "version": "0.14.0"
   },
   "@lapismd/design-core/shadcn/slider": {
     "entry": "@lapismd/design-core/shadcn/slider",
@@ -1189,7 +2077,46 @@ export const pluginHostModuleRegistry = {
     "public": true,
     "source": "config",
     "specifier": "@lapismd/design-core/shadcn/slider",
-    "version": "0.8.0"
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/shadcn/spinner": {
+    "entry": "@lapismd/design-core/shadcn/spinner",
+    "moduleId": "lapismd-design-core-shadcn-spinner",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/shadcn/spinner",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/shadcn/spoiler": {
+    "entry": "@lapismd/design-core/shadcn/spoiler",
+    "moduleId": "lapismd-design-core-shadcn-spoiler",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/shadcn/spoiler",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/shadcn/swipe-item": {
+    "entry": "@lapismd/design-core/shadcn/swipe-item",
+    "moduleId": "lapismd-design-core-shadcn-swipe-item",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/shadcn/swipe-item",
+    "version": "0.14.0"
   },
   "@lapismd/design-core/shadcn/switch": {
     "entry": "@lapismd/design-core/shadcn/switch",
@@ -1202,7 +2129,46 @@ export const pluginHostModuleRegistry = {
     "public": true,
     "source": "config",
     "specifier": "@lapismd/design-core/shadcn/switch",
-    "version": "0.8.0"
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/shadcn/table": {
+    "entry": "@lapismd/design-core/shadcn/table",
+    "moduleId": "lapismd-design-core-shadcn-table",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/shadcn/table",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/shadcn/tabs": {
+    "entry": "@lapismd/design-core/shadcn/tabs",
+    "moduleId": "lapismd-design-core-shadcn-tabs",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/shadcn/tabs",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/shadcn/tag-list": {
+    "entry": "@lapismd/design-core/shadcn/tag-list",
+    "moduleId": "lapismd-design-core-shadcn-tag-list",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/shadcn/tag-list",
+    "version": "0.14.0"
   },
   "@lapismd/design-core/shadcn/textarea": {
     "entry": "@lapismd/design-core/shadcn/textarea",
@@ -1215,7 +2181,20 @@ export const pluginHostModuleRegistry = {
     "public": true,
     "source": "config",
     "specifier": "@lapismd/design-core/shadcn/textarea",
-    "version": "0.8.0"
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/shadcn/toggle": {
+    "entry": "@lapismd/design-core/shadcn/toggle",
+    "moduleId": "lapismd-design-core-shadcn-toggle",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/shadcn/toggle",
+    "version": "0.14.0"
   },
   "@lapismd/design-core/shadcn/toggle-group": {
     "entry": "@lapismd/design-core/shadcn/toggle-group",
@@ -1228,7 +2207,7 @@ export const pluginHostModuleRegistry = {
     "public": true,
     "source": "config",
     "specifier": "@lapismd/design-core/shadcn/toggle-group",
-    "version": "0.8.0"
+    "version": "0.14.0"
   },
   "@lapismd/design-core/shadcn/tooltip": {
     "entry": "@lapismd/design-core/shadcn/tooltip",
@@ -1241,7 +2220,176 @@ export const pluginHostModuleRegistry = {
     "public": true,
     "source": "config",
     "specifier": "@lapismd/design-core/shadcn/tooltip",
-    "version": "0.8.0"
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/shell": {
+    "entry": "@lapismd/design-core/shell",
+    "moduleId": "lapismd-design-core-shell",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/shell",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace": {
+    "entry": "@lapismd/design-core/workspace",
+    "moduleId": "lapismd-design-core-workspace",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/about-dialog": {
+    "entry": "@lapismd/design-core/workspace/about-dialog",
+    "moduleId": "lapismd-design-core-workspace-about-dialog",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/about-dialog",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/app-shell": {
+    "entry": "@lapismd/design-core/workspace/app-shell",
+    "moduleId": "lapismd-design-core-workspace-app-shell",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/app-shell",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/bottom-panel": {
+    "entry": "@lapismd/design-core/workspace/bottom-panel",
+    "moduleId": "lapismd-design-core-workspace-bottom-panel",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/bottom-panel",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/command-palette": {
+    "entry": "@lapismd/design-core/workspace/command-palette",
+    "moduleId": "lapismd-design-core-workspace-command-palette",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/command-palette",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/core": {
+    "entry": "@lapismd/design-core/workspace/core",
+    "moduleId": "lapismd-design-core-workspace-core",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/core",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/drag": {
+    "entry": "@lapismd/design-core/workspace/drag",
+    "moduleId": "lapismd-design-core-workspace-drag",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/drag",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/drop-overlay": {
+    "entry": "@lapismd/design-core/workspace/drop-overlay",
+    "moduleId": "lapismd-design-core-workspace-drop-overlay",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/drop-overlay",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/empty": {
+    "entry": "@lapismd/design-core/workspace/empty",
+    "moduleId": "lapismd-design-core-workspace-empty",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/empty",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/explorer": {
+    "entry": "@lapismd/design-core/workspace/explorer",
+    "moduleId": "lapismd-design-core-workspace-explorer",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/explorer",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/floating-layer": {
+    "entry": "@lapismd/design-core/workspace/floating-layer",
+    "moduleId": "lapismd-design-core-workspace-floating-layer",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/floating-layer",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/floating-window": {
+    "entry": "@lapismd/design-core/workspace/floating-window",
+    "moduleId": "lapismd-design-core-workspace-floating-window",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/floating-window",
+    "version": "0.14.0"
   },
   "@lapismd/design-core/workspace/icon": {
     "entry": "@lapismd/design-core/workspace/icon",
@@ -1254,7 +2402,397 @@ export const pluginHostModuleRegistry = {
     "public": true,
     "source": "config",
     "specifier": "@lapismd/design-core/workspace/icon",
-    "version": "0.8.0"
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/kanban": {
+    "entry": "@lapismd/design-core/workspace/kanban",
+    "moduleId": "lapismd-design-core-workspace-kanban",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/kanban",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/menu": {
+    "entry": "@lapismd/design-core/workspace/menu",
+    "moduleId": "lapismd-design-core-workspace-menu",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/menu",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/mobile": {
+    "entry": "@lapismd/design-core/workspace/mobile",
+    "moduleId": "lapismd-design-core-workspace-mobile",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/mobile",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/plugins/fmode": {
+    "entry": "@lapismd/design-core/workspace/plugins/fmode",
+    "moduleId": "lapismd-design-core-workspace-plugins-fmode",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/plugins/fmode",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/plugins/notifications": {
+    "entry": "@lapismd/design-core/workspace/plugins/notifications",
+    "moduleId": "lapismd-design-core-workspace-plugins-notifications",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/plugins/notifications",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/popout": {
+    "entry": "@lapismd/design-core/workspace/popout",
+    "moduleId": "lapismd-design-core-workspace-popout",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/popout",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/problems": {
+    "entry": "@lapismd/design-core/workspace/problems",
+    "moduleId": "lapismd-design-core-workspace-problems",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/problems",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/ribbon": {
+    "entry": "@lapismd/design-core/workspace/ribbon",
+    "moduleId": "lapismd-design-core-workspace-ribbon",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/ribbon",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/settings": {
+    "entry": "@lapismd/design-core/workspace/settings",
+    "moduleId": "lapismd-design-core-workspace-settings",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/settings",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/sidebar": {
+    "entry": "@lapismd/design-core/workspace/sidebar",
+    "moduleId": "lapismd-design-core-workspace-sidebar",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/sidebar",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/sidebar-empty": {
+    "entry": "@lapismd/design-core/workspace/sidebar-empty",
+    "moduleId": "lapismd-design-core-workspace-sidebar-empty",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/sidebar-empty",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/sidebar-group": {
+    "entry": "@lapismd/design-core/workspace/sidebar-group",
+    "moduleId": "lapismd-design-core-workspace-sidebar-group",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/sidebar-group",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/sidebar-toggle": {
+    "entry": "@lapismd/design-core/workspace/sidebar-toggle",
+    "moduleId": "lapismd-design-core-workspace-sidebar-toggle",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/sidebar-toggle",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/split": {
+    "entry": "@lapismd/design-core/workspace/split",
+    "moduleId": "lapismd-design-core-workspace-split",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/split",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/stacked-tabs": {
+    "entry": "@lapismd/design-core/workspace/stacked-tabs",
+    "moduleId": "lapismd-design-core-workspace-stacked-tabs",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/stacked-tabs",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/startup": {
+    "entry": "@lapismd/design-core/workspace/startup",
+    "moduleId": "lapismd-design-core-workspace-startup",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/startup",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/status-bar": {
+    "entry": "@lapismd/design-core/workspace/status-bar",
+    "moduleId": "lapismd-design-core-workspace-status-bar",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/status-bar",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/status-item": {
+    "entry": "@lapismd/design-core/workspace/status-item",
+    "moduleId": "lapismd-design-core-workspace-status-item",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/status-item",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/tabs": {
+    "entry": "@lapismd/design-core/workspace/tabs",
+    "moduleId": "lapismd-design-core-workspace-tabs",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/tabs",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/tree": {
+    "entry": "@lapismd/design-core/workspace/tree",
+    "moduleId": "lapismd-design-core-workspace-tree",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/tree",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/view-header": {
+    "entry": "@lapismd/design-core/workspace/view-header",
+    "moduleId": "lapismd-design-core-workspace-view-header",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/view-header",
+    "version": "0.14.0"
+  },
+  "@lapismd/design-core/workspace/view-host": {
+    "entry": "@lapismd/design-core/workspace/view-host",
+    "moduleId": "lapismd-design-core-workspace-view-host",
+    "packageName": "@lapismd/design-core",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "package-json-export",
+    "specifier": "@lapismd/design-core/workspace/view-host",
+    "version": "0.14.0"
+  },
+  "@lapismd/mira": {
+    "entry": "@lapismd/mira",
+    "moduleId": "lapismd-mira",
+    "packageName": "@lapismd/mira",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "config",
+    "specifier": "@lapismd/mira",
+    "version": "0.2.0"
+  },
+  "@lapismd/mira-editor": {
+    "entry": "@lapismd/mira-editor",
+    "moduleId": "lapismd-mira-editor",
+    "packageName": "@lapismd/mira-editor",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "config",
+    "specifier": "@lapismd/mira-editor",
+    "version": "0.0.5"
+  },
+  "@lapismd/mira/codemirror": {
+    "entry": "@lapismd/mira/codemirror",
+    "moduleId": "lapismd-mira-codemirror",
+    "packageName": "@lapismd/mira",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "config",
+    "specifier": "@lapismd/mira/codemirror",
+    "version": "0.2.0"
+  },
+  "@lapismd/mira/core": {
+    "entry": "@lapismd/mira/core",
+    "moduleId": "lapismd-mira-core",
+    "packageName": "@lapismd/mira",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "config",
+    "specifier": "@lapismd/mira/core",
+    "version": "0.2.0"
+  },
+  "@lapismd/mira/extensions": {
+    "entry": "@lapismd/mira/extensions",
+    "moduleId": "lapismd-mira-extensions",
+    "packageName": "@lapismd/mira",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "config",
+    "specifier": "@lapismd/mira/extensions",
+    "version": "0.2.0"
+  },
+  "@lapismd/mira/preview": {
+    "entry": "@lapismd/mira/preview",
+    "moduleId": "lapismd-mira-preview",
+    "packageName": "@lapismd/mira",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "config",
+    "specifier": "@lapismd/mira/preview",
+    "version": "0.2.0"
+  },
+  "@lapismd/mira/preview/frontmatter": {
+    "entry": "@lapismd/mira/preview/frontmatter",
+    "moduleId": "lapismd-mira-preview-frontmatter",
+    "packageName": "@lapismd/mira",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "config",
+    "specifier": "@lapismd/mira/preview/frontmatter",
+    "version": "0.2.0"
+  },
+  "@lapismd/mira/tables": {
+    "entry": "@lapismd/mira/tables",
+    "moduleId": "lapismd-mira-tables",
+    "packageName": "@lapismd/mira",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "config",
+    "specifier": "@lapismd/mira/tables",
+    "version": "0.2.0"
   },
   "@lezer/common": {
     "entry": "@lezer/common",
@@ -1622,6 +3160,19 @@ export const pluginHostModuleRegistry = {
     "source": "config",
     "specifier": "svelte/store",
     "version": "5.55.7"
+  },
+  "yaml": {
+    "entry": "yaml",
+    "moduleId": "yaml",
+    "packageName": "yaml",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "config",
+    "specifier": "yaml",
+    "version": "2.9.0"
   },
   "zod": {
     "entry": "zod",

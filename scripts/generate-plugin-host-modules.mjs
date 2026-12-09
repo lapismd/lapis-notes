@@ -99,6 +99,49 @@ for (const subpath of exports) {
     version: metadata.version,
   };
 }
+// Design Core entries are public host modules wherever Design Core publishes a
+// JavaScript or Svelte export. Stylesheets, token files, Storybook catalogue
+// entries, demos and experimental entries stay package-local. Configuration
+// entries keep their reviewed platforms; every other field follows the package.
+const designCoreName = "@lapismd/design-core";
+const designCoreRoot = path.join(root, "node_modules/@lapismd/design-core");
+const designCoreMetadata = await readFile(
+  path.join(designCoreRoot, "package.json"),
+  "utf8",
+).then(JSON.parse, () => undefined);
+if (designCoreMetadata) {
+  const excluded =
+    /^\.\/(?:storybook(?:\/|$)|themes\/|workspace\/demo$)|\/(?:tokens|experimental)$|\.css$/;
+  const subpaths = [];
+  for (const [subpath, target] of Object.entries(designCoreMetadata.exports)) {
+    if (excluded.test(subpath) || typeof target !== "object") continue;
+    if (!subpath.includes("*")) subpaths.push(subpath);
+    else if (subpath === "./shadcn/*") {
+      const directory = path.join(designCoreRoot, "src/shared/shadcn");
+      for (const entry of await readdir(directory, { withFileTypes: true }))
+        if (entry.isDirectory()) subpaths.push("./shadcn/" + entry.name);
+    }
+  }
+  for (const subpath of subpaths.sort()) {
+    const specifier = designCoreName + subpath.slice(1);
+    const previous = configured[specifier];
+    registry[specifier] = {
+      ...(previous ?? {}),
+      ...(subpath.endsWith(".svelte") ? { defaultExport: true } : {}),
+      entry: specifier,
+      // Module IDs become virtual build IDs, so they must not end in ".svelte".
+      moduleId:
+        previous?.moduleId ??
+        specifier.replace(/^@/, "").replaceAll(/[/.]/g, "-"),
+      packageName: designCoreName,
+      platforms: previous?.platforms ?? ["web", "electron-renderer"],
+      public: true,
+      source: previous?.source ?? "package-json-export",
+      specifier,
+      version: designCoreMetadata.version,
+    };
+  }
+}
 function sorted(value) {
   if (Array.isArray(value)) return value.map(sorted);
   if (value && typeof value === "object")
