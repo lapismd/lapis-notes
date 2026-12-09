@@ -39,7 +39,7 @@ under their owning contracts.
 
 Current registry dependency coordinates; qualification remains separate.
 
-Manifest, peer and integrity facts SHA256: `117c68017eeda66353525dfdad7c9afe63f6b17fe1275dfc5f9c29d7e6f19f97`.
+Manifest, peer and integrity facts SHA256: `466c400adc3662a51666407fddafce0118f31cd203e8bb9b0d3bd5536025a580`.
 
 <!-- dependency-intake:framework-registry:end -->
 

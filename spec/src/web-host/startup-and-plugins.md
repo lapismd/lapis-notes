@@ -20,7 +20,7 @@ neither the helper's exports nor Web's renderer import map or startup lifecycle.
 
 Current registry dependency coordinates; qualification remains separate.
 
-Manifest, peer and integrity facts SHA256: `117c68017eeda66353525dfdad7c9afe63f6b17fe1275dfc5f9c29d7e6f19f97`.
+Manifest, peer and integrity facts SHA256: `466c400adc3662a51666407fddafce0118f31cd203e8bb9b0d3bd5536025a580`.
 
 <!-- dependency-intake:framework-registry:end -->
 
@@ -257,6 +257,8 @@ unchanged.
 <a id="ln-web-057"></a>
 
 **Requirement.** The Web plugin host MUST publish the public `@lapis-notes/api/workspace-host` subpath through the initial import map and a build-owned module entry. History and other verified ESM plugins that declare the subpath MUST install and load without a missing-host-module validation error.
+
+The Web package depends on every package that [LN-PLUG-166](../plugin-model/distribution-and-registry-02.md#ln-plug-166) shares, so the generated import map resolves from the Web root and plugins receive the host's single copy of Design Core, Mira and the common UI packages.
 
 ## LN-WEB-058 — When Nostr registry discovery is re-enabled, Web: compose the configured relays, pinned curator keys
 

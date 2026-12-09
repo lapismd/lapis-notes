@@ -34,7 +34,14 @@
     "fflate": "^0.8.3",
     "workbox-window": "^7.4.1",
     "@lapis-notes/history": "^0.4.0",
-    "@lapismd/jj-history": "~0.1.0"
+    "@lapismd/jj-history": "~0.1.0",
+    "@dnd-kit/dom": "^0.4.0",
+    "@dnd-kit/helpers": "^0.4.0",
+    "@dnd-kit/svelte": "^0.4.0",
+    "@lapismd/mira": "~0.2.0",
+    "@lapismd/mira-editor": "~0.0.5",
+    "bits-ui": "2.20.2",
+    "yaml": "^2.9.0"
   },
   "devDependencies": {
     "@playwright/test": "1.61.1",

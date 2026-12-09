@@ -70,3 +70,23 @@ build; its private bootstrap credential fixture does not extend registry trust.
 <a id="ln-plug-136"></a>
 
 **Requirement.** Full directory cards MUST render installation state in the bottom chip row with status and category metadata, never in the title action cluster. Installed MUST use an accent chip, while update-ready plugins MUST use a contrasting warning chip labelled with the installed and target versions.
+
+## LN-PLUG-165 — Plugin host modules: list the shared Design Core, Mira and utility entries
+
+<a id="ln-plug-165"></a>
+
+**Requirement.** The generated host-module catalogue MUST list every public JavaScript and Svelte entry of the released Design Core package, the `@lapismd/mira` entries `.`, `/core`, `/extensions`, `/codemirror`, `/preview`, `/preview/frontmatter` and `/tables`, `@lapismd/mira-editor`, and `yaml`.
+
+Design Core stylesheets, token files, Storybook catalogue entries, demos and experimental entries stay package-local. `@lucide/svelte` icon subpaths, `luxon`, `js-yaml` and `zod` are not shared.
+
+## LN-PLUG-166 — Plugin host modules: expose shared packages through the import map
+
+<a id="ln-plug-166"></a>
+
+**Requirement.** Web hosts MUST expose each catalogue entry of `@lapis-notes/api`, `@lapis-notes/ui`, `@lapismd/design-core`, `@lapismd/mira`, `@lapismd/mira-editor`, `bits-ui`, `yaml`, `@dnd-kit/dom`, `@dnd-kit/helpers` and `@dnd-kit/svelte` through the build-owned import map, re-exporting the default export of Svelte component entries.
+
+## LN-PLUG-167 — Plugin host modules: declare and supply what is shared
+
+<a id="ln-plug-167"></a>
+
+**Requirement.** A plugin MUST declare in its manifest each shared module it expects the host to supply, and plugin builds MUST externalize only declared modules. A host that builds its own import map MUST depend on every shared package and MUST load the stylesheets of the shared packages its plugins use.

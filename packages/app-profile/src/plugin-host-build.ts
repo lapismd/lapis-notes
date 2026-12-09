@@ -25,13 +25,26 @@ const editorRuntimeSpecifiers = new Set([
   "@lezer/highlight",
   "@lezer/lr",
 ]);
+// Packages whose every registered entry is shared with plugins. Plugins that
+// declare one of these in their manifest import the host's instance, so context,
+// registries and component state stay singletons across the host and plugins.
+const sharedPackages = new Set([
+  "@dnd-kit/dom",
+  "@dnd-kit/helpers",
+  "@dnd-kit/svelte",
+  "@lapis-notes/api",
+  "@lapis-notes/ui",
+  "@lapismd/design-core",
+  "@lapismd/mira",
+  "@lapismd/mira-editor",
+  "bits-ui",
+  "yaml",
+]);
 const modules = Object.entries(registry).filter(
   ([specifier, entry]) =>
     entry.public &&
     entry.platforms.includes("web") &&
-    (entry.packageName === "@lapis-notes/api" ||
-      entry.packageName === "@lapismd/design-core" ||
-      entry.packageName === "@lapis-notes/ui" ||
+    (sharedPackages.has(entry.packageName) ||
       specifier === "@lapis-notes/markdown" ||
       specifier === "@lapis-notes/markdown/embed" ||
       editorRuntimeSpecifiers.has(specifier) ||

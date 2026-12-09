@@ -773,6 +773,110 @@
     "specifier": "@lapismd/design-core/workspace/icon",
     "version": "0.8.0"
   },
+  "@lapismd/mira": {
+    "entry": "@lapismd/mira",
+    "moduleId": "lapismd-mira",
+    "packageName": "@lapismd/mira",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "config",
+    "specifier": "@lapismd/mira",
+    "version": "0.2.0"
+  },
+  "@lapismd/mira-editor": {
+    "entry": "@lapismd/mira-editor",
+    "moduleId": "lapismd-mira-editor",
+    "packageName": "@lapismd/mira-editor",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "config",
+    "specifier": "@lapismd/mira-editor",
+    "version": "0.0.5"
+  },
+  "@lapismd/mira/codemirror": {
+    "entry": "@lapismd/mira/codemirror",
+    "moduleId": "lapismd-mira-codemirror",
+    "packageName": "@lapismd/mira",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "config",
+    "specifier": "@lapismd/mira/codemirror",
+    "version": "0.2.0"
+  },
+  "@lapismd/mira/core": {
+    "entry": "@lapismd/mira/core",
+    "moduleId": "lapismd-mira-core",
+    "packageName": "@lapismd/mira",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "config",
+    "specifier": "@lapismd/mira/core",
+    "version": "0.2.0"
+  },
+  "@lapismd/mira/extensions": {
+    "entry": "@lapismd/mira/extensions",
+    "moduleId": "lapismd-mira-extensions",
+    "packageName": "@lapismd/mira",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "config",
+    "specifier": "@lapismd/mira/extensions",
+    "version": "0.2.0"
+  },
+  "@lapismd/mira/preview": {
+    "entry": "@lapismd/mira/preview",
+    "moduleId": "lapismd-mira-preview",
+    "packageName": "@lapismd/mira",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "config",
+    "specifier": "@lapismd/mira/preview",
+    "version": "0.2.0"
+  },
+  "@lapismd/mira/preview/frontmatter": {
+    "entry": "@lapismd/mira/preview/frontmatter",
+    "moduleId": "lapismd-mira-preview-frontmatter",
+    "packageName": "@lapismd/mira",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "config",
+    "specifier": "@lapismd/mira/preview/frontmatter",
+    "version": "0.2.0"
+  },
+  "@lapismd/mira/tables": {
+    "entry": "@lapismd/mira/tables",
+    "moduleId": "lapismd-mira-tables",
+    "packageName": "@lapismd/mira",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "config",
+    "specifier": "@lapismd/mira/tables",
+    "version": "0.2.0"
+  },
   "@lezer/common": {
     "entry": "@lezer/common",
     "moduleId": "lezer-common",
@@ -931,6 +1035,19 @@
     "source": "config",
     "specifier": "svelte/store",
     "version": "5.55.7"
+  },
+  "yaml": {
+    "entry": "yaml",
+    "moduleId": "yaml",
+    "packageName": "yaml",
+    "platforms": [
+      "web",
+      "electron-renderer"
+    ],
+    "public": true,
+    "source": "config",
+    "specifier": "yaml",
+    "version": "2.9.0"
   },
   "zod": {
     "entry": "zod",
