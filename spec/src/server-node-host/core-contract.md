@@ -20,7 +20,7 @@ LN-WEB-093 decouples the shared Web icon build step from frozen Deno desktop art
 
 Current registry dependency coordinates; qualification remains separate.
 
-Manifest, peer and integrity facts SHA256: `466c400adc3662a51666407fddafce0118f31cd203e8bb9b0d3bd5536025a580`.
+Manifest, peer and integrity facts SHA256: `14726c34d920ff06a415adffb93896d6fd9999a9365675b55cfe5cf4e13beb86`.
 
 <!-- dependency-intake:framework-registry:end -->
 
