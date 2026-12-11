@@ -3,11 +3,6 @@ name: Lapis CI
 on:
   pull_request:
   workflow_dispatch:
-    inputs:
-      run_quarantined_storybook:
-        description: Run the quarantined Vitest browser lane for diagnostics
-        type: boolean
-        default: false
   workflow_call:
     outputs:
       bootstrap_required:
@@ -170,8 +165,7 @@ jobs:
         run: node scripts/report-turbo-cache.mjs --github-summary
 
   storybook-interaction:
-    # LN-CAT-121: skipped coverage is quarantined, never a passing test result.
-    if: github.event_name == 'workflow_dispatch' && inputs.run_quarantined_storybook == true
+    # LN-CAT-121: Storybook interactions and axe block every candidate.
     needs:
       - resolve-image
       - build-cache
@@ -189,7 +183,7 @@ jobs:
         run: node scripts/run-turbo.mjs build --summarize
       - name: Report cache restoration
         run: node scripts/report-turbo-cache.mjs --github-summary
-      - name: Run quarantined browser diagnostics without cached results
+      - name: Run Storybook interactions and axe without cached results
         run: pnpm test:storybook:run
         env:
           DEBUG: pw:browser
@@ -221,10 +215,6 @@ jobs:
       - uses: ./.github/actions/ci-setup
       - name: Restore package builds
         run: node scripts/run-turbo.mjs build --summarize
-      - name: Report disabled browser coverage
-        run: |
-          echo "::warning::Storybook Vitest interactions and axe coverage are quarantined (LN-CAT-121); skipped coverage is not a pass."
-          echo "Storybook Vitest browser interactions and axe are quarantined. Owner: Notes validation tooling. Evidence and restoration: spec/records/2026-11-01-storybook-browser-quarantine.md. Manual diagnostics: workflow_dispatch with run_quarantined_storybook=true." >> "$GITHUB_STEP_SUMMARY"
       - run: pnpm test:specification:dev
       - name: Report Storybook specification cache result
         run: node scripts/report-turbo-cache.mjs --github-summary
@@ -395,6 +385,7 @@ jobs:
       - quality
       - unit
       - storybook-static
+      - storybook-interaction
       - storybook-specification
       - web-acceptance
       - web-cloudflare
@@ -410,6 +401,7 @@ jobs:
           QUALITY: ${{ needs.quality.result }}
           UNIT: ${{ needs.unit.result }}
           STORYBOOK_STATIC: ${{ needs.storybook-static.result }}
+          STORYBOOK_INTERACTION: ${{ needs.storybook-interaction.result }}
           STORYBOOK_SPECIFICATION: ${{ needs.storybook-specification.result }}
           WEB_ACCEPTANCE: ${{ needs.web-acceptance.result }}
           WEB_CLOUDFLARE: ${{ needs.web-cloudflare.result }}
@@ -424,6 +416,7 @@ jobs:
             "$QUALITY"
             "$UNIT"
             "$STORYBOOK_STATIC"
+            "$STORYBOOK_INTERACTION"
             "$STORYBOOK_SPECIFICATION"
             "$WEB_ACCEPTANCE"
             "$WEB_CLOUDFLARE"

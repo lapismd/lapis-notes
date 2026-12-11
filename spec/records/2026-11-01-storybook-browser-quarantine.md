@@ -1,5 +1,7 @@
 # Storybook browser-runner quarantine
 
+> **Retired 2026-12-11.** See the [restoration record](2026-12-11-storybook-browser-restoration.md).
+
 Status: **automatic execution disabled** under LN-CAT-121 on November 1, 2026,
 at the user's explicit request to quarantine, document and disable flaky tests.
 Owner: **Notes validation tooling / lapis-notes maintainers**.

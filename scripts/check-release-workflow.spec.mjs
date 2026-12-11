@@ -98,7 +98,7 @@ const ci = [
   "node scripts/run-turbo.mjs ci:storybook-static --summarize",
   "pnpm test:storybook:run",
   "pnpm test:specification:dev",
-  "github.event_name == 'workflow_dispatch' && inputs.run_quarantined_storybook == true",
+  "STORYBOOK_INTERACTION: ${{ needs.storybook-interaction.result }}",
   "pnpm release:intent",
   "include-hidden-files: true",
   "TURBO_REMOTE_CACHE_SIGNATURE_KEY",
@@ -342,23 +342,21 @@ test("rejects workflow self-cancellation", () => {
   );
 });
 
-test("quarantined Storybook browsers require explicit diagnostics", () => {
-  const input = workflow.on.workflow_dispatch.inputs.run_quarantined_storybook;
-  assert.equal(input.type, "boolean");
-  assert.equal(input.default, false);
+test("Storybook browsers block every candidate", () => {
+  assert.equal(workflow.on.workflow_dispatch?.inputs, undefined);
   const browser = workflow.jobs["storybook-interaction"];
-  assert.equal(
-    browser.if,
-    "github.event_name == 'workflow_dispatch' && inputs.run_quarantined_storybook == true",
-  );
-  assert.equal(
-    workflow.jobs.validate.needs.includes("storybook-interaction"),
-    false,
-  );
+  assert.equal(browser.if, undefined);
+  assert.equal(browser["continue-on-error"], undefined);
   assert.ok(
     browser.steps.some((step) => step.run === "pnpm test:storybook:run"),
   );
-  assert.equal(browser["continue-on-error"], undefined);
+  assert.ok(workflow.jobs.validate.needs.includes("storybook-interaction"));
+  const aggregate = workflow.jobs.validate.steps[0];
+  assert.equal(
+    aggregate.env.STORYBOOK_INTERACTION,
+    "${{ needs.storybook-interaction.result }}",
+  );
+  assert.match(aggregate.run, /"\$STORYBOOK_INTERACTION"/);
   const specification = workflow.jobs["storybook-specification"];
   assert.equal(specification.if, undefined);
   assert.ok(workflow.jobs.validate.needs.includes("storybook-specification"));
@@ -368,20 +366,29 @@ test("quarantined Storybook browsers require explicit diagnostics", () => {
     ),
   );
   assert.ok(
-    specification.steps.some((step) =>
+    !specification.steps.some((step) =>
       /quarantined|quarantine/.test(step.run ?? ""),
     ),
   );
 });
 
-test("release CI excludes quarantined browser coverage", () => {
+test("a quarantined Storybook dispatch input is rejected", () => {
+  assert.throws(
+    () =>
+      validateReleaseWorkflows({
+        ci: `${ci}\nrun_quarantined_storybook`,
+        release,
+        pages,
+      }),
+    /run_quarantined_storybook/,
+  );
+});
+
+test("release CI includes browser coverage", () => {
   const lanes = JSON.parse(
     readFileSync(new URL("./validation/lanes.json", import.meta.url), "utf8"),
   );
-  assert.doesNotMatch(
-    lanes["ci:release"],
-    /ci:storybook-interaction|test:storybook/,
-  );
+  assert.match(lanes["ci:release"], /pnpm test:storybook &&/);
   assert.match(lanes["ci:release"], /pnpm test:specification:dev/);
 });
 
