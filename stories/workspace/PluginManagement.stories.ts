@@ -345,14 +345,22 @@ export const BrowseDetailsAndReadme: Story = {
     await expect(
       detail.getByRole("button", { name: "Install in Lapis" }),
     ).toBeEnabled();
-    await expect(detail.getByText("Downloads (30d)")).toBeVisible();
-    await expect(detail.getByText("Lifetime downloads")).toBeVisible();
-    await expect(detail.getByText("~48K")).toBeVisible();
+    const statistics = within(
+      detail.getByRole("region", { name: "Download statistics" }),
+    );
+    await expect(statistics.getByText("Last 30 days")).toBeVisible();
     await expect(
-      detail.getByText(
-        /Tracked downloads since Aug 1, 2026. Approximate redirect requests./,
-      ),
+      statistics.getByText("Lifetime", { exact: true }),
     ).toBeVisible();
+    await expect(statistics.getByText("2.4K downloads")).toBeVisible();
+    await expect(statistics.getByText("48K downloads")).toBeVisible();
+    await expect(
+      statistics.getByText(/Approximate redirect requests since/),
+    ).toBeVisible();
+    await expect(statistics.getByText("Aug 1, 2026")).toHaveAttribute(
+      "datetime",
+      "2026-08-01",
+    );
     await userEvent.click(detail.getByRole("tab", { name: "Changelog" }));
     await expect(
       await detail.findByRole("heading", {
