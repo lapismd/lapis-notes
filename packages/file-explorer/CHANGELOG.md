@@ -1,5 +1,21 @@
 # @lapis-notes/file-explorer
 
+## 0.2.13
+
+### Patch Changes
+
+- [#248](https://github.com/lapismd/lapis-notes/pull/248)
+  [`a764687`](https://github.com/lapismd/lapis-notes/commit/a7646878dd51c61fb782c50c92ae1b2adaf90be9)
+  Thanks [@stevejuma](https://github.com/stevejuma)! - Build against
+  `@lapismd/design-core` 0.16 and accept 0.15 and 0.16 as peers. Design Core
+  0.16 adds a hover/focus close button to Bottom Panel tabs, puts the active
+  tab's highlight on the strip's divider, and turns on grayscale font smoothing
+  for the app.
+- Updated dependencies
+  [[`a764687`](https://github.com/lapismd/lapis-notes/commit/a7646878dd51c61fb782c50c92ae1b2adaf90be9),
+  [`0715681`](https://github.com/lapismd/lapis-notes/commit/071568126cc37c35c5fc65e6db2d81b01f3833d0)]:
+  - @lapis-notes/api@0.11.0
+
 ## 0.2.12
 
 ### Patch Changes

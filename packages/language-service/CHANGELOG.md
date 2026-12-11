@@ -1,5 +1,14 @@
 # @lapis-notes/language-service
 
+## 0.1.11
+
+### Patch Changes
+
+- Updated dependencies
+  [[`a764687`](https://github.com/lapismd/lapis-notes/commit/a7646878dd51c61fb782c50c92ae1b2adaf90be9),
+  [`0715681`](https://github.com/lapismd/lapis-notes/commit/071568126cc37c35c5fc65e6db2d81b01f3833d0)]:
+  - @lapis-notes/api@0.11.0
+
 ## 0.1.10
 
 ### Patch Changes
