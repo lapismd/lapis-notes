@@ -176,7 +176,7 @@ export function validateReleaseWorkflows({ ci, release, pages } = {}) {
     "node scripts/run-turbo.mjs ci:storybook-static --summarize",
     "pnpm test:storybook:run",
     "pnpm test:specification:dev",
-    "github.event_name == 'workflow_dispatch' && inputs.run_quarantined_storybook == true",
+    "STORYBOOK_INTERACTION: ${{ needs.storybook-interaction.result }}",
     "pnpm release:intent",
     "include-hidden-files: true",
     "TURBO_REMOTE_CACHE_SIGNATURE_KEY",
@@ -186,6 +186,7 @@ export function validateReleaseWorkflows({ ci, release, pages } = {}) {
   }
   requireDigestPinnedCiImage("CI workflow", ci);
   requireNotContains("CI workflow", ci, "actions/cache");
+  requireNotContains("CI workflow", ci, "run_quarantined_storybook");
   if (/actions\/runs\/[^\s"']*\/(?:force-)?cancel/u.test(ci)) {
     fail("CI workflow must not cancel workflow runs");
   }

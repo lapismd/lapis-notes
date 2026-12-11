@@ -1,3 +1,56 @@
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const repositoryRoot = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+);
+function firstPartySourceRoots(root: string): string[] {
+  return [
+    ...readdirSync(path.join(root, "packages"), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => path.join("packages", entry.name, "src")),
+    "stories",
+    ".storybook",
+  ];
+}
+const sourceExtensions = /\.(?:svelte|ts|js|mjs)$/u;
+const lucideEntry = /["'](@lucide\/svelte\/icons\/[a-z0-9-]+)["']/gu;
+
+function* sourceFiles(directory: string): Generator<string> {
+  let entries;
+  try {
+    entries = readdirSync(directory, { withFileTypes: true });
+  } catch {
+    return;
+  }
+  for (const entry of entries) {
+    if (entry.name === "node_modules" || entry.name === "dist") continue;
+    const child = path.join(directory, entry.name);
+    if (entry.isDirectory()) yield* sourceFiles(child);
+    else if (sourceExtensions.test(entry.name)) yield child;
+  }
+}
+
+/**
+ * LN-CAT-033: every direct Lucide entry imported by first-party source is
+ * prebundled, so a newly used icon cannot trigger a late optimizer reload.
+ */
+export function firstPartyLucideEntries(
+  root: string = repositoryRoot,
+): string[] {
+  const entries = new Set<string>();
+  for (const sourceRoot of firstPartySourceRoots(root)) {
+    for (const file of sourceFiles(path.join(root, sourceRoot))) {
+      for (const match of readFileSync(file, "utf8").matchAll(lucideEntry)) {
+        entries.add(match[1]);
+      }
+    }
+  }
+  return [...entries].sort();
+}
+
 export const storybookFirstPartyPackageExcludes = [
   "@lapis-notes/api",
   "@lapis-notes/ui",
@@ -9,7 +62,7 @@ export const storybookFirstPartyPackageExcludes = [
   "@lapismd/design-core",
 ] as const;
 
-export const storybookPackedDependencyIncludes = [
+const packedDependencyIncludes = [
   "@lapis-notes/history/repository",
   "@lapis-notes/app-profile > @lapismd/agent-ui",
   "@lapis-notes/app-profile > @lapismd/agent-ui/core",
@@ -151,3 +204,7 @@ export const storybookPackedDependencyIncludes = [
   "debug",
   "extend",
 ] as const;
+
+export const storybookPackedDependencyIncludes = [
+  ...new Set([...packedDependencyIncludes, ...firstPartyLucideEntries()]),
+];

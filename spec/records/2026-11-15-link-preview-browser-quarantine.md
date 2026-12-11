@@ -1,5 +1,7 @@
 # Targeted LinkPreviewAcceptance browser quarantine
 
+> **Retired 2026-12-11.** See the [restoration record](2026-12-11-storybook-browser-restoration.md).
+
 The user explicitly requests documenting and disabling the intermittent test
 on 2026-11-15. Notes validation tooling owns this quarantine and restoration.
 

@@ -106,11 +106,7 @@ test("CI and Pages run Storybook through the signed Turbo cache", async () => {
       ),
     );
     if (file === "lapis-ci.yml") {
-      assert.ok(
-        workflow.jobs["storybook-interaction"].if.includes(
-          "run_quarantined_storybook",
-        ),
-      );
+      assert.equal(workflow.jobs["storybook-interaction"].if, undefined);
       assert.ok(
         workflow.jobs["storybook-specification"].steps.some(
           (step) => step.run === "pnpm test:specification:dev",

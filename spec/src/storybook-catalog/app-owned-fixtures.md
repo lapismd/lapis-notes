@@ -116,16 +116,15 @@ separate from the original Desktop public-archive acceptance.
 
 Browser file serialization MUST be configured on the browser pool itself.
 
-## LN-CAT-121 — Explicit Storybook browser quarantine
+## LN-CAT-121 — Storybook browser interactions block every candidate
 
 <a id="ln-cat-121"></a>
 
-**Requirement.** Pull-request, reusable and local release CI MUST disable the documented Storybook Vitest quarantine and report omitted coverage; the explicitly accepted Docs history case MAY be quarantined separately. Explicit diagnostics MUST keep errors fatal. Notes validation tooling owns restoration after the documented cause is fixed and three consecutive complete cold Linux runs pass without retries. All other specification browser acceptance and enabled gates MUST remain blocking.
+**Requirement.** Pull-request, reusable and local release CI MUST run the complete Storybook Vitest interaction and axe catalog, and the aggregate MUST fail unless that lane succeeds. No dispatch input, environment opt-in or default exclusion MAY skip it; the explicitly accepted Docs history case MAY remain quarantined separately. Errors MUST stay fatal without retries.
 
-The [quarantine record](../../records/2026-11-01-storybook-browser-quarantine.md)
-owns evidence, disabled coverage, diagnostic commands and restoration steps.
-LN-CAT-070 continues to govern explicit full-catalog runs; local passes do not
-replace the temporarily disabled CI coverage.
+The [restoration record](../../records/2026-12-11-storybook-browser-restoration.md)
+retires the November quarantine and holds the cold Linux evidence.
+LN-CAT-070 continues to govern the browser project's shards and timeouts.
 
 ## LN-CAT-109 — Standalone first-party plugin Storybook: render Plugins/&lt;Plugin&gt;/Shell through a static @lapis-notes/workspace WorkspaceShell
 

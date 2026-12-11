@@ -262,13 +262,13 @@ separate from the focused API matcher compatibility change.
 
 ## Browser-runner disconnect investigation
 
-**CI quarantine active, November 1:** the user authorized disabling flaky tests.
-LN-CAT-121 disables automatic Vitest browser interactions/axe and local release
-execution, with explicit fatal manual diagnostics retained. Notes validation
-tooling owns this coverage gap and restoration; see the
-[quarantine record](../../records/2026-11-01-storybook-browser-quarantine.md).
-Static Storybook, development specification acceptance, package tests and Web
-acceptance remain blocking. Disabled coverage is not a passing result.
+**CI quarantine retired, December 11:** at the user's request LN-CAT-121 again
+runs Vitest browser interactions/axe on every candidate and in local release.
+The first hosted run since November exposed a late Lucide optimizer reload, now
+prevented by LN-CAT-033 source derivation; see the
+[restoration record](../../records/2026-12-11-storybook-browser-restoration.md).
+The historical transport disconnect remains unexplained, so the diagnostics
+below stay open and any recurrence fails the blocking lane.
 
 Owner: Notes validation tooling. The initial cold composed-Bits run passes 88
 cases before a browser disconnect while starting Chat; the unchanged exact Chat

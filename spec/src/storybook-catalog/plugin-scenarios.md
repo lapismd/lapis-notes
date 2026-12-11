@@ -35,7 +35,7 @@ and card-level update/uninstall actions before broader host acceptance resumes.
 
 <a id="ln-cat-033"></a>
 
-**Requirement.** Direct Lucide entry points used by governed settings, panel and plugin-management stories, including status, platform, empty-state and dialog actions, MUST be included in Storybook dependency optimization so clean browser tests do not reload during rendering.
+**Requirement.** Direct Lucide entry points used by governed settings, panel and plugin-management stories, including status, platform, empty-state and dialog actions, MUST be included in Storybook dependency optimization so clean browser tests do not reload during rendering. Direct Lucide entries imported by first-party package, story or Storybook source MUST be derived from that source rather than listed by hand.
 
 ## LN-CAT-120 — Version-specific UI dependency prebundling
 
