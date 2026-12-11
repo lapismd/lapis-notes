@@ -18,13 +18,16 @@ type Story = StoryObj<typeof meta>;
 async function open(canvasElement: HTMLElement) {
   const canvas = within(canvasElement);
   let app!: App;
-  await waitFor(() => {
-    const frame = canvasElement.querySelector<HTMLElement>(
-      '[data-file-conflicts-ready="true"]',
-    );
-    app = (frame as HTMLElement & { __lapisApp: App })?.__lapisApp;
-    expect(app?.fileEditingSessions.textConflicts.entries).toHaveLength(1);
-  });
+  await waitFor(
+    () => {
+      const frame = canvasElement.querySelector<HTMLElement>(
+        '[data-file-conflicts-ready="true"]',
+      );
+      app = (frame as HTMLElement & { __lapisApp: App })?.__lapisApp;
+      expect(app?.fileEditingSessions.textConflicts.entries).toHaveLength(1);
+    },
+    { timeout: 15_000 },
+  );
   const problem = await canvas.findByText(
     "File changed on disk. Review your draft before saving.",
   );
@@ -42,7 +45,10 @@ async function open(canvasElement: HTMLElement) {
 }
 
 export const EditAndSave: Story = {
-  render: () => ({ Component: FileConflictsDemo }),
+  render: () => ({
+    Component: FileConflictsDemo,
+    props: { initializationDelayMs: 1500 },
+  }),
   parameters: {
     ...workspaceCatalogParameters("workspace-file-conflicts-edit-and-save"),
     visualDelta: {
@@ -51,7 +57,7 @@ export const EditAndSave: Story = {
     docs: {
       description: {
         story:
-          "A real stale writer reveals Problems. Its retained shared three-way review saves the edited centre through the captured guarded writer, then clears its diagnostic.",
+          "A real App with a controlled 1.5-second startup delay stages a stale writer before publishing fixture readiness and reveals Problems. Its retained shared three-way review saves the edited centre through the captured guarded writer, then clears its diagnostic.",
       },
     },
   },
