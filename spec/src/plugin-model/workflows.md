@@ -32,11 +32,11 @@ Definition handling satisfies all of the following:
 
 ## LN-PLUG-153 — Note change triggers
 
-**Requirement.** A `note` trigger MAY filter by event kind, path glob, tag and frontmatter value. Events MUST be debounced per path. A workflow MUST NOT be triggered by changes made by its own run unless the definition explicitly opts in. App state under `.lapis/` MUST NOT raise note events.
+**Requirement.** A `note` trigger MAY filter by event kind (`create`, `modify`, `delete`, `rename`), path glob, tag and frontmatter value. Events MUST be debounced per path. A workflow MUST NOT be triggered by changes made by its own run unless the definition explicitly opts in. App state under `.lapis/` MUST NOT raise note events.
 
 ## LN-PLUG-154 — Query triggers
 
-**Requirement.** A `query` trigger MUST evaluate a metadata, Tasks, Bases or Search query on a native schedule or index change. It MUST default to edge semantics: an item fires when it enters the result set and MUST NOT fire again until it has left. `nonempty` and `threshold` modes MAY be selected. Per-item state MUST survive restart.
+**Requirement.** A `query` trigger MUST evaluate a metadata, SQL, Tasks, Bases or Search query on a native schedule or index change. It MUST default to edge semantics: an item fires when it enters the result set and MUST NOT fire again until it has left. `nonempty` and `threshold` modes MAY be selected. Per-item state MUST survive restart.
 
 ### Acceptance details
 
@@ -52,7 +52,7 @@ Query edge semantics satisfy all of the following:
 
 ## LN-PLUG-156 — Executor contract
 
-**Requirement.** Actions MUST run through a registered executor kind that prepares, streams evidence, cancels and returns a terminal result. An unregistered kind MUST fail the action explicitly. Executors MUST be pluggable without changing definitions that use another kind. The v1 kind is `command`; remote execution MUST use the same contract.
+**Requirement.** Actions MUST run through a registered executor kind that prepares, streams evidence, cancels and returns a terminal result. An unregistered kind MUST fail the action explicitly. Executors MUST be pluggable without changing definitions that use another kind. The built-in kinds are `command`, `delay`, `webhook` and `set-metadata`; remote execution MUST use the same contract.
 
 ## LN-PLUG-157 — Command executor
 
@@ -90,6 +90,34 @@ Port admission satisfies all of the following:
 
 **Requirement.** The workflows plugin MUST register its movable view with `ViewAccess` command classification. Its UI MUST use the design-core App Shell with workflow, run and activity regions. It MUST render run logs incrementally from the evidence cursor and edit definitions through the Form and YAML views. Invalid YAML MUST remain editable without being saved.
 
-## LN-PLUG-164 — Bases query declaration
+## LN-PLUG-164 — Metadata filter declaration
 
-**Requirement.** A `query` trigger of type `bases` MUST declare a Bases filter in the definition. The workflows plugin MUST offer authoring that trigger only while the Bases plugin is enabled. It MUST keep an existing Bases trigger readable and editable as YAML when Bases is disabled.
+**Requirement.** A `query` trigger of type `metadata` MUST declare a `filters` group of `and`, `or` or `not` rows of `{column, op, value}`. The workflows plugin MUST offer it without requiring the Bases plugin. A stored `bases` type MUST stay readable and run as a metadata query. A formula row MUST be reported, never ignored.
+
+## LN-PLUG-168 — Note criteria
+
+**Requirement.** A `note` trigger MAY declare `matches` as structured filters or one SQL query over the metadata views. The engine MUST evaluate it for the event's note only and start no run when the note does not match. A deleted note MUST be evaluated against its last indexed snapshot.
+
+## LN-PLUG-169 — Metadata SQL views
+
+**Requirement.** Workflow SQL MUST be one read-only `SELECT` or `WITH` over the views `notes`, `note_properties`, `note_tags` and `note_links`. It MUST NOT reach other tables, attach databases, run pragmas or write. Results MUST be row-capped and time-limited, and event values MUST bind as named parameters.
+
+## LN-PLUG-170 — Delay step
+
+**Requirement.** The `delay` kind MUST wait for `duration` using the definition's duration syntax, up to a documented cap. It MUST end early and report cancelled when its run is cancelled, and it MUST NOT hold a process or file open while waiting.
+
+## LN-PLUG-171 — Webhook step
+
+**Requirement.** The `webhook` kind MUST send one HTTP request to a URL that is part of the approved definition text and whose host is on the operator allowlist. It MUST follow no redirects, refuse private and loopback addresses unless the operator allows them, cap the recorded response and redact named secrets.
+
+## LN-PLUG-172 — Set-metadata step
+
+**Requirement.** The `set-metadata` kind MUST add, update or remove frontmatter properties on the event's note or a named note inside the vault. It MUST write conditionally against the note's version and retry on conflict. Its writes MUST be attributed to the run so they do not retrigger it.
+
+## LN-PLUG-173 — Schedule triggers
+
+**Requirement.** A `schedule` trigger MUST fire on `every` or a five-field `cron` expression in an optional IANA `timezone`, defaulting to the vault's local zone. Its last fire time MUST persist so a restart neither replays nor duplicates a run. Missed runs while the host was stopped MUST be skipped.
+
+## LN-PLUG-174 — Plugin-contributed triggers
+
+**Requirement.** A plugin MAY contribute workflow triggers and actions through its manifest. A trigger MUST be declarative: a sidecar glob plus a JSON difference rule and payload schema, never plugin code. The engine MUST refuse a trigger or action it does not know.
