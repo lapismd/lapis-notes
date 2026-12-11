@@ -15,12 +15,12 @@ Source package versions only; publication and host adoption remain separate.
 
 <!-- notes-release-versions:end -->
 
-Editor-demo acceptance uses the released Design Core 0.14.0 identity shared by
+Editor-demo acceptance uses the released Design Core 0.16.0 identity shared by
 File Explorer, API, UI and Workspace. Mobile mode changes retain the selected
 editor while App-owned actions preserve vault and command ownership.
 
 Editor-demo acceptance MUST exercise the existing Explorer registration with
-the released Core 0.14.0 host graph. Explorer's compatibility patch preserves demo
+the released Core 0.16.0 host graph. Explorer's compatibility patch preserves demo
 boot, file actions and App ownership; the demo MUST NOT install an older private
 Design Core copy to satisfy Explorer's previous dependency range.
 
