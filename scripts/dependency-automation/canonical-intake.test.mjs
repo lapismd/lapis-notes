@@ -269,3 +269,22 @@ test("new active first-party registry edges require a source-policy refresh", ()
     /uncovered first-party registry edge/,
   );
 });
+
+test("contract-only chapters qualify a new Core version without canonical edits", () => {
+  const files = fixture();
+  for (const path of policy.chapters)
+    files[path] =
+      `# Contract\n\n<!-- dependency-intake:${policy.slot}:start -->\n\nDependency versions and integrity are verified from manifests and lockfiles.\nRoutine version updates do not require changes to this specification contract.\n\n<!-- dependency-intake:${policy.slot}:end -->\n`;
+  for (const path of ["pnpm-lock.yaml", ...policy.manifests])
+    files[path] = files[path].replaceAll("0.13.5", "0.13.6");
+  const saved = structuredClone(files);
+  const result = verify(files);
+  assert.equal(
+    result.facts.manifests["packages/api/package.json"].dependencies[core]
+      .version,
+    "0.13.6",
+  );
+  assert.deepEqual(files, saved);
+  files[policy.chapters[0]] += "x".repeat(32768);
+  assert.throws(() => verify(files), /oversized chapter/);
+});

@@ -107,6 +107,7 @@ export default defineConfig(headingRequirements(), {
     },
     qmd: { collection: "lapis-spec", configPath: ".qmd/index.yml" },
     specFirst: {
+      dependencyUpdates: true,
       mode: "mapped",
       canonicalPattern: "^spec/src/(?!SUMMARY\\.md$).+\\.md$",
       ignore: [

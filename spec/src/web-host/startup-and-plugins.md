@@ -18,9 +18,8 @@ neither the helper's exports nor Web's renderer import map or startup lifecycle.
 
 <!-- dependency-intake:framework-registry:start -->
 
-Current registry dependency coordinates; qualification remains separate.
-
-Manifest, peer and integrity facts SHA256: `14726c34d920ff06a415adffb93896d6fd9999a9365675b55cfe5cf4e13beb86`.
+Dependency versions and integrity are verified from manifests and lockfiles.
+Routine version updates do not require changes to this specification contract.
 
 <!-- dependency-intake:framework-registry:end -->
 

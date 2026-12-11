@@ -5,7 +5,7 @@
 | --- | --- | --- | --- |
 | LN-GOV-001 | [spec-governance](../spec-governance/verification-and-documents.md#ln-gov-001) | Implemented | `spec/` mdBook sources |
 | LN-GOV-002 | [spec-governance](../spec-governance/requirement-authoring.md#ln-gov-002) | Implemented | this matrix |
-| LN-GOV-003 | [spec-governance](../spec-governance/protected-change-mapping.md#ln-gov-003) | Implemented | `spec-validator.config.mjs` maps shared and panel-specific source paths to their owning nested canonical pages; [main recovery](../../records/2026-11-16-main-spec-first-recovery.md) records the five missing topic families and their accurate bounded dependency facts. |
+| LN-GOV-003 | [spec-governance](../spec-governance/protected-change-mapping.md#ln-gov-003) | Implemented | `spec-validator.config.mjs` maps shared and panel-specific source paths to their owning nested canonical pages; [main recovery](../../records/2026-11-16-main-spec-first-recovery.md) records the five missing topic families and their accurate bounded dependency facts.; [dependency contract](../../records/2026-12-11-dependency-contract-policy.md) |
 | LN-GOV-004 | [spec-governance](../spec-governance/validation-and-ci.md#ln-gov-004) | Implemented | jj/git change detection |
 | LN-GOV-005 | [spec-governance](../spec-governance/validation-and-ci.md#ln-gov-005) | Implemented | ignored patterns in gate |
 | LN-GOV-006 | [spec-governance](../spec-governance/core-contract.md#ln-gov-006) | Implemented | fail-closed on VCS errors |

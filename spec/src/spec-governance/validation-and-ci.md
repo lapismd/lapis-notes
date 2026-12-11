@@ -1,5 +1,11 @@
 # Specification Governance / Validation and CI
 
+Routine dependency version updates and lockfile refreshes MUST derive current
+coordinates and integrity from source inputs without rewriting canonical
+contracts. The exact contract-only slot retains complete importer and peer
+coverage and the chapter size bound. Package identity, release versioning and
+implementation changes retain mapped specification and release requirements.
+
 The ordinary canonical dependency-intake check independently verifies complete
 active non-Deno first-party registry coverage. Every importer retains its own
 released lock identity; source-owned workspace links and retired Deno code are

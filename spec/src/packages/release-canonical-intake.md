@@ -1,5 +1,11 @@
 # Packages / Canonical version preparation
 
+Routine dependency version updates and lockfile refreshes MUST derive current
+coordinates and integrity from source inputs without rewriting canonical
+contracts. The exact contract-only slot retains complete importer and peer
+coverage and the chapter size bound. Package identity, release versioning and
+implementation changes retain mapped specification and release requirements.
+
 Source package versions only; publication and host adoption remain separate.
 
 <!-- notes-release-versions:start -->
