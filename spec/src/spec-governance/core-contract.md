@@ -1,5 +1,11 @@
 # Specification Governance / Repository policy
 
+Existing dependency version updates and lockfile refreshes MAY omit canonical
+edits for every author on PRs and main. Complete before/after content determines
+the exemption; implementation, scripts, identities and dependency scope changes
+retain mapped requirements. Functional, audit, packaging and release gates remain
+required. Manifests and lockfiles own current versions.
+
 ## LN-GOV-006 — Governance tooling: fail closed when it cannot determine
 
 <a id="ln-gov-006"></a>
