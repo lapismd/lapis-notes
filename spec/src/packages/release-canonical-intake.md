@@ -8,12 +8,12 @@ Source package versions only; publication and host adoption remain separate.
 {
   "schemaVersion": 1,
   "packages": {
-    "@lapis-notes/api": "0.10.1",
-    "@lapis-notes/app-profile": "0.4.0",
-    "@lapis-notes/file-explorer": "0.2.12",
-    "@lapis-notes/language-service": "0.1.10",
-    "@lapis-notes/ui": "0.2.10",
-    "@lapis-notes/workspace": "0.4.17"
+    "@lapis-notes/api": "0.11.0",
+    "@lapis-notes/app-profile": "0.5.0",
+    "@lapis-notes/file-explorer": "0.2.13",
+    "@lapis-notes/language-service": "0.1.11",
+    "@lapis-notes/ui": "0.2.11",
+    "@lapis-notes/workspace": "0.4.18"
   }
 }
 ```

@@ -36,7 +36,7 @@ Source package versions only; publication and host adoption remain separate.
 {
   "schemaVersion": 1,
   "packages": {
-    "@lapis-notes/app-profile": "0.4.0"
+    "@lapis-notes/app-profile": "0.5.0"
   }
 }
 ```
