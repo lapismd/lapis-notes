@@ -4,6 +4,7 @@ import { ContextKeyService } from "../context-keys.svelte";
 import { EventDispatcher } from "../events";
 import type { LapisExtensionManifest } from "../lapis-extension";
 import { Plugin } from "../plugin";
+import { admitNativeWorkflows } from "../native-workflows";
 import type {
   PluginAssetServer,
   PluginAssetUrlRequest,
@@ -1664,6 +1665,55 @@ describe("PluginManager", () => {
       { id: "indexed-core", name: "Indexed Core", index: 0, total: 1 },
     ]);
     expect(app.plugins.getLapisExtension("indexed-core")?.enabled).toBe(true);
+  });
+
+  it("registers enabled system extension workflow triggers on the admitted port and tracks disable", async () => {
+    const { app } = createTestApp();
+    await app.vault.load();
+    const calls: Array<{ kind: string; triggers?: Array<{ id: string }> }> = [];
+    admitNativeWorkflows(app, {
+      async call(command) {
+        calls.push(command as never);
+        return { kind: "done" } as never;
+      },
+    });
+    app.plugins.registerSystemExtensions([
+      {
+        manifest: {
+          id: "lapis-comments",
+          name: "Comments",
+          version: "1.0.0",
+          lapis: {
+            manifestVersion: 1,
+            source: "system",
+            contributes: {
+              workflowTriggers: [
+                {
+                  id: "comments.added",
+                  title: "Comment added",
+                  source: { glob: ".lapis/comments/*.json" },
+                  rule: {
+                    kind: "array-item-added",
+                    path: "comments[]",
+                    key: "id",
+                  },
+                  payload: {},
+                },
+              ],
+            },
+          },
+        },
+      },
+    ]);
+    await app.plugins.loadPlugins();
+    await vi.waitFor(() =>
+      expect(calls.at(-1)?.triggers?.map((t) => t.id)).toEqual([
+        "comments.added",
+      ]),
+    );
+    await app.plugins.disablePlugin("lapis-comments");
+    await vi.waitFor(() => expect(calls.at(-1)?.triggers).toEqual([]));
+    app.plugins.dispose();
   });
 
   it("finishes progress when a visible page stops delivering animation frames", async () => {

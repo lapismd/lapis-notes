@@ -179,3 +179,11 @@ Each declaration in `triggers` satisfies all of the following:
 ## LN-PLUG-184 — Comments plugin triggers
 
 **Requirement.** The comments plugin SHOULD declare `comments.added` as an `array-item-added` rule over `comments[]` keyed by `id` on `.lapis/comments/*.json`, with payload `notePath`, `threadId`, `commentId` and `authorId`. It MAY declare `comments.resolved` as a `field-changed` rule on `resolved` to `true`. Those declarations belong to the lapis-plugins repository.
+
+## LN-PLUG-185 — Plugin trigger registrar
+
+**Requirement.** The host MUST register the validated triggers of enabled plugins through one replacing `register_plugin_triggers` whenever plugins load, enable, disable or unload, and whenever a workflows port is admitted. It MUST debounce bursts, skip an unchanged set for the same session and send nothing without an admitted, attached port. It MUST NOT hide duplicate ids and MUST stop on disposal.
+
+## LN-PLUG-186 — Workflow contribution exports
+
+**Requirement.** The API package MUST export `pluginTriggerDeclarations`, `validateWorkflowContributions`, the ownership and shape checks and the contribution types from `@lapis-notes/api/workflow-contributions`. Plugin authors and hosts MUST be able to validate a manifest without importing package internals.

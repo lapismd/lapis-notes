@@ -83,3 +83,5 @@
 | LN-PLUG-182 | [plugin-model](../plugin-model/workflows.md#ln-plug-182) | Planned | Specified; definition syntax, refusal and `plugin-action` step in lapis-server and lapis-plugin-workflows. |
 | LN-PLUG-183 | [plugin-model](../plugin-model/workflows.md#ln-plug-183) | Implemented | `native-workflows.test.ts` accepts `register_plugin_triggers` with `done` and `plugin_triggers` with its listing, rejects the listing for other commands and malformed declarations. |
 | LN-PLUG-184 | [plugin-model](../plugin-model/workflows.md#ln-plug-184) | Planned | Specified; declarations ship with the comments plugin in lapis-plugins. |
+| LN-PLUG-185 | [plugin-model](../plugin-model/workflows.md#ln-plug-185) | Implemented | `plugin-trigger-registrar.test.ts` covers admission, enable and disable replacement, debounce, idempotence, invalid exclusion, duplicate ids, no port and disposal; `plugin-manager.test.ts` covers the manager wiring. |
+| LN-PLUG-186 | [plugin-model](../plugin-model/workflows.md#ln-plug-186) | Implemented | The `./workflow-contributions` package export and its publint and pack-type checks. |

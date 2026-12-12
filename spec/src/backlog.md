@@ -20,7 +20,9 @@ original acceptance boundary. Historical receipts do not schedule current work.
   a Tasks overdue view) and the Desktop adoption. Remote executors, webhook and
   workflow-chaining triggers remain later specification work. Expression
   language, run-store retention, query poll versus index subscription and the
-  evidence-cursor wire shape are open decisions.
+  evidence-cursor wire shape are open decisions. The Notes registrar of
+  LN-PLUG-185 is implemented; the lapis-server list consumer, the comments
+  declarations (LN-PLUG-184) and definition syntax (LN-PLUG-182) remain.
 
 - Qualify and adopt the LN-PLUG-144 credential capability in Server and
   Desktop through the released API and App Profile exports.
