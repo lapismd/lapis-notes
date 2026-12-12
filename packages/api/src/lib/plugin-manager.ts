@@ -3503,6 +3503,8 @@ export class PluginManager extends EventDispatcher<PluginEvents> {
         switch (entry.kind) {
           case "backgroundJobs":
           case "agentSkills":
+          case "workflowTriggers":
+          case "workflowActions":
             // Data is read on explicit installation, without activating code.
             break;
           case "commands":
@@ -3605,6 +3607,8 @@ export class PluginManager extends EventDispatcher<PluginEvents> {
         switch (entry.kind) {
           case "backgroundJobs":
           case "agentSkills":
+          case "workflowTriggers":
+          case "workflowActions":
             // Data is read on explicit installation, without activating code.
             break;
           case "commands":

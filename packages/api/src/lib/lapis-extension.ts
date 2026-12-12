@@ -1,6 +1,15 @@
 import { isAgentSkillContribution, type AgentSkillContribution } from "./skill-management";
 import { isBackgroundJobDescriptor } from "./background-jobs-validation";
 import type { BackgroundJobDescriptor } from "./background-jobs";
+import {
+  isWorkflowActionContribution,
+  isWorkflowTriggerContribution,
+  validateWorkflowContributions,
+  workflowActionOwnershipProblem,
+  workflowTriggerOwnershipProblem,
+  type WorkflowActionContribution,
+  type WorkflowTriggerContribution,
+} from "./workflow-contributions";
 import type { Command, Hotkey } from "./command.svelte";
 import type { OperationContribution } from "./operations";
 import type { HostedPluginCapability } from "./plugin-capability-facade";
@@ -156,6 +165,8 @@ export interface LapisExtensionContributions {
   backgroundJobs?: BackgroundJobDescriptor[];
   agentSkills?: AgentSkillContribution[];
   operations?: OperationContribution[];
+  workflowTriggers?: WorkflowTriggerContribution[];
+  workflowActions?: WorkflowActionContribution[];
   commands?: LapisCommandContribution[];
   ribbonItems?: LapisRibbonItemContribution[];
   markdownViewMenuItems?: LapisMarkdownViewMenuItemContribution[];
@@ -379,6 +390,11 @@ export function validateLapisManifest(
       diagnostics.push(`Plugin ${pluginId} has duplicate background job IDs`);
     }
   }
+  if (isRecord(lapis.contributes)) {
+    diagnostics.push(
+      ...validateWorkflowContributions(pluginId, lapis.contributes),
+    );
+  }
   if (lapis.database !== undefined) {
     if (!isRecord(lapis.database)) {
       diagnostics.push(`Plugin ${pluginId} has invalid lapis.database`);
@@ -437,6 +453,35 @@ export function buildLapisContributionIndex(options: {
       .filter((entry) => entry.kind === "commands" && entry.state === "valid")
       .map((entry) => normalizeManifestCommandId(options.pluginId, entry.id)),
   );
+  const operationIds = new Set(
+    indexedContributions
+      .filter((entry) => entry.kind === "operations" && entry.state === "valid")
+      .map((entry) => entry.id),
+  );
+  for (const entry of indexedContributions) {
+    if (
+      entry.state !== "valid" ||
+      !["workflowTriggers", "workflowActions"].includes(entry.kind)
+    )
+      continue;
+    const problem =
+      entry.kind === "workflowTriggers"
+        ? workflowTriggerOwnershipProblem(
+            options.pluginId,
+            entry.contribution as WorkflowTriggerContribution,
+          )
+        : workflowActionOwnershipProblem(
+            options.pluginId,
+            entry.contribution as WorkflowActionContribution,
+            operationIds,
+          );
+    if (problem) {
+      entry.state = "invalid";
+      entry.diagnostics.push(
+        `Contribution ${entry.kind}:${entry.id}: ${problem}`,
+      );
+    }
+  }
   for (const entry of indexedContributions) {
     if (
       entry.state !== "valid" ||
@@ -584,6 +629,32 @@ const BUILT_IN_CONTRIBUTION_POINT_DESCRIPTORS: readonly LapisContributionPointDe
         typeof value.version === "number" &&
         Number.isSafeInteger(value.version) &&
         value.version > 0,
+      buildEntry: ({ contribution }) => ({
+        id: contribution.id,
+        contribution,
+        runtimeHost: "native",
+        requiredPermissions: [],
+      }),
+    }),
+    createContributionPointDescriptor<WorkflowTriggerContribution>({
+      kind: "workflowTriggers",
+      manifestInstallable: true,
+      validationMessage:
+        "expected a plugin-prefixed id, title, vault-relative .json source glob, closed JSON difference rule and typed payload",
+      isContribution: isWorkflowTriggerContribution,
+      buildEntry: ({ contribution }) => ({
+        id: contribution.id,
+        contribution,
+        runtimeHost: "native",
+        requiredPermissions: [],
+      }),
+    }),
+    createContributionPointDescriptor<WorkflowActionContribution>({
+      kind: "workflowActions",
+      manifestInstallable: true,
+      validationMessage:
+        "expected a plugin-prefixed id, title, owned operation id and bounded typed input",
+      isContribution: isWorkflowActionContribution,
       buildEntry: ({ contribution }) => ({
         id: contribution.id,
         contribution,

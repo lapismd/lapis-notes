@@ -125,3 +125,57 @@ Port admission satisfies all of the following:
 ## LN-PLUG-175 — Criteria preview command
 
 **Requirement.** The admitted workflows port MUST type a `criteria_preview` command carrying structured `filters` or `sql` criteria and an optional limit, and a `criteria_preview` reply of matching paths, total, truncation and sample rows. The session MUST accept that reply only for that command. The command MUST start no run.
+
+## LN-PLUG-176 — Workflow trigger declaration
+
+**Requirement.** A plugin MAY declare up to 16 `lapis.contributes.workflowTriggers`. Each declares an `id`, `title`, optional `description`, a `source`, a `rule` and a `payload`, and no other key. The `id` MUST be `<namespace>.<name>` in lowercase, where the namespace is the plugin id or the plugin id without a leading `lapis-`. A manifest with an unowned, duplicate or malformed trigger MUST report a diagnostic and index that trigger as invalid.
+
+## LN-PLUG-177 — Trigger source glob
+
+**Requirement.** `source` MUST be `{ "glob": string }`, a vault-relative glob of at most 256 characters whose final segment ends in `.json`. The glob MUST NOT be absolute, contain `..`, `\` or `:`, or reach a hidden path other than `.lapis/<namespace>/` of the declaring plugin. The engine MUST watch only matching files inside the vault.
+
+## LN-PLUG-178 — JSON difference rules
+
+**Requirement.** `rule` MUST be one of three kinds compared between the last seen and current document: `array-item-added`, `array-item-removed` or `field-changed`. Each names `path`, a dotted array location ending in `[]`, and `key`, the item field that identifies an item. `field-changed` also requires a dotted `field` and MAY add scalar `from` and `to` filters.
+
+### Acceptance details
+
+Rule evaluation satisfies all of the following:
+
+- `array-item-added` raises one occurrence per key present now and absent before.
+- `array-item-removed` raises one per key present before and absent now, using the previous item.
+- `field-changed` raises one per key present in both whose `field` value differs and matches `from` and `to` when given.
+- Items without a scalar key, and duplicate keys, are skipped and recorded as trigger errors.
+
+## LN-PLUG-179 — Trigger payload schema
+
+**Requirement.** `payload` MUST map up to 16 camel-case names to `{ "from": string, "type": "string" | "number" | "boolean" }`. `from` MUST be `$item.<dotted>`, `$doc.<dotted>`, `$file.path` or `$file.name`, naming a value of the occurrence's item, current document or file. The engine MUST expose the typed result as `event.payload` for conditions and templating, and MUST drop an occurrence whose value is absent or mistyped as a trigger error.
+
+## LN-PLUG-180 — Observation baseline
+
+**Requirement.** The engine MUST seed each matching file's baseline silently at startup and raise nothing for existing content. A file created or changed afterwards MUST be compared with its baseline, an absent baseline being empty. Unparseable JSON MUST record a trigger error and keep the baseline. A write attributed to the triggered workflow's own run MUST NOT raise an occurrence unless the definition opts in.
+
+## LN-PLUG-181 — Workflow action declaration
+
+**Requirement.** A plugin MAY declare up to 16 `lapis.contributes.workflowActions`. Each declares an `id` owned as in LN-PLUG-176, an `operation`, a `title`, optional `description` and an optional `input` of up to 16 camel-case names mapped to `{ "type", "required"?, "description"? }`. The `operation` MUST be an id in the same plugin's `operations`, so the action reuses the native operation host and runs no plugin code.
+
+## LN-PLUG-182 — Plugin triggers and actions in definitions
+
+**Requirement.** A definition MAY list `on: - plugin: { trigger: "<id>", where?: <condition> }`, where `where` is an LN-PLUG-155 condition over `event`. It MAY run a `plugin-action` step `{ action: "<id>", input?: {...} }`. An unknown trigger or action id, or a mistyped input, MUST be a definition problem, MUST NOT run and MUST NOT be silently ignored.
+
+## LN-PLUG-183 — Plugin trigger registration port
+
+**Requirement.** The admitted port MUST type `register_plugin_triggers` carrying `triggers`, answered `done`, and `plugin_triggers`, answered `{ kind: "plugin_triggers", triggers }`. A host MUST send only validated declarations of enabled plugins, and each registration replaces the previous set. The session MUST accept each reply only for its command and MUST reject a declaration lacking its identity, source, rule or payload.
+
+### Acceptance details
+
+Each declaration in `triggers` satisfies all of the following:
+
+- It has `plugin_id`, `id`, `title`, optional `description`, `source`, `rule` and `payload`.
+- Its `rule` and `payload` use the manifest shapes, with `from`, `to` and `type` unchanged.
+- The engine refuses a declaration whose id duplicates another plugin's id and reports both.
+- Disabling a plugin removes its triggers at the next registration.
+
+## LN-PLUG-184 — Comments plugin triggers
+
+**Requirement.** The comments plugin SHOULD declare `comments.added` as an `array-item-added` rule over `comments[]` keyed by `id` on `.lapis/comments/*.json`, with payload `notePath`, `threadId`, `commentId` and `authorId`. It MAY declare `comments.resolved` as a `field-changed` rule on `resolved` to `true`. Those declarations belong to the lapis-plugins repository.
