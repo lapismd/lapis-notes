@@ -103,6 +103,8 @@ describe("lapis contribution registry", () => {
         "backgroundJobs",
         "agentSkills",
         "operations",
+        "workflowTriggers",
+        "workflowActions",
         "ribbonItems",
         "markdownViewMenuItems",
         "commands",

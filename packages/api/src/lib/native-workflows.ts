@@ -21,8 +21,29 @@ const VALUE_KINDS = new Set([
   "started",
   "evidence",
   "criteria_preview",
+  "plugin_triggers",
   "done",
 ]);
+
+function isTriggerDeclaration(value: unknown): boolean {
+  if (!value || typeof value !== "object") return false;
+  const trigger = value as Record<string, unknown>;
+  const rule = trigger.rule as Record<string, unknown> | null;
+  const source = trigger.source as Record<string, unknown> | null;
+  return (
+    typeof trigger.plugin_id === "string" &&
+    typeof trigger.id === "string" &&
+    typeof trigger.title === "string" &&
+    !!source &&
+    typeof source.glob === "string" &&
+    !!rule &&
+    typeof rule.kind === "string" &&
+    typeof rule.path === "string" &&
+    typeof rule.key === "string" &&
+    !!trigger.payload &&
+    typeof trigger.payload === "object"
+  );
+}
 
 function valid(command: WorkflowCommand, value: WorkflowValue): boolean {
   if (!value || typeof value !== "object" || !VALUE_KINDS.has(value.kind))
@@ -47,6 +68,12 @@ function valid(command: WorkflowCommand, value: WorkflowValue): boolean {
         Array.isArray(value.preview.sample) &&
         typeof value.preview.total === "number" &&
         typeof value.preview.truncated === "boolean"
+      );
+    case "plugin_triggers":
+      return (
+        value.kind === "plugin_triggers" &&
+        Array.isArray(value.triggers) &&
+        value.triggers.every(isTriggerDeclaration)
       );
     default:
       return value.kind === "done";

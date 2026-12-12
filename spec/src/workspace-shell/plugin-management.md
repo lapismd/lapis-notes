@@ -113,3 +113,5 @@ opening another plugin or closing the requesting surface does not cancel them.
 App-owned Install plugin skills and Update plugin skills commands remain available without AI. They select enabled packaged contributions and report skipped local changes through notifications.
 
 A plugin that requests `plugin:oauth` under [LN-PLUG-150](../plugin-model/application-services.md#ln-plug-150) is gated by workspace trust and host admission exactly like `plugin:secrets`. The registry adds no OAuth settings or consent surface; hosts own provider registration and consent.
+
+Manifest `workflowTriggers` and `workflowActions` under [LN-PLUG-176](../plugin-model/workflows.md#ln-plug-176) and [LN-PLUG-181](../plugin-model/workflows.md#ln-plug-181) are data the host reads without activating plugin code. Disabling a plugin withdraws its triggers at the next registration.

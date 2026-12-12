@@ -90,6 +90,54 @@ describe("NativeWorkflowsSession", () => {
     );
   });
 
+  it("types plugin trigger registration and listing", async () => {
+    const trigger = {
+      plugin_id: "lapis-comments",
+      id: "comments.added",
+      title: "Comment added",
+      source: { glob: ".lapis/comments/*.json" },
+      rule: { kind: "array-item-added", path: "comments[]", key: "id" },
+      payload: { commentId: { from: "$item.id", type: "string" } },
+    } as const;
+    const register: WorkflowCommand = {
+      kind: "register_plugin_triggers",
+      triggers: [trigger],
+    };
+    const ok = new NativeWorkflowsSession(
+      transport((command) =>
+        command.kind === "plugin_triggers"
+          ? { kind: "plugin_triggers", triggers: [trigger] }
+          : { kind: "done" },
+      ).port,
+    );
+    await expect(ok.call(register)).resolves.toEqual({ kind: "done" });
+    await expect(ok.call({ kind: "plugin_triggers" })).resolves.toEqual({
+      kind: "plugin_triggers",
+      triggers: [trigger],
+    });
+    const wrong = new NativeWorkflowsSession(
+      transport(() => ({ kind: "plugin_triggers", triggers: [] })).port,
+    );
+    await expect(wrong.call(register)).rejects.toThrow(
+      "Invalid native workflows reply",
+    );
+    await expect(wrong.call(list)).rejects.toThrow(
+      "Invalid native workflows reply",
+    );
+    const malformed = new NativeWorkflowsSession(
+      transport(
+        () =>
+          ({
+            kind: "plugin_triggers",
+            triggers: [{ id: "comments.added" }],
+          }) as unknown as WorkflowValue,
+      ).port,
+    );
+    await expect(malformed.call({ kind: "plugin_triggers" })).rejects.toThrow(
+      "Invalid native workflows reply",
+    );
+  });
+
   it("does not retry a failed mutation", async () => {
     let attempts = 0;
     const { port } = transport(() => {
