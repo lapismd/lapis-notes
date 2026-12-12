@@ -1,5 +1,16 @@
 # @lapis-notes/api
 
+## 0.15.0
+
+### Minor Changes
+
+- [#261](https://github.com/lapismd/lapis-notes/pull/261)
+  [`870ee40`](https://github.com/lapismd/lapis-notes/commit/870ee4051559547bec77e61bd26b0392cfb854fb)
+  Thanks [@stevejuma](https://github.com/stevejuma)! - Register enabled plugins'
+  workflow actions with the native workflows engine (`register_plugin_actions`),
+  export `pluginActionDeclarations`, and stop the workflow declaration
+  registrars when the workspace session closes.
+
 ## 0.14.0
 
 ### Minor Changes
