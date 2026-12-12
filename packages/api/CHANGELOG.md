@@ -1,5 +1,19 @@
 # @lapis-notes/api
 
+## 0.14.0
+
+### Minor Changes
+
+- [#259](https://github.com/lapismd/lapis-notes/pull/259)
+  [`c593e0a`](https://github.com/lapismd/lapis-notes/commit/c593e0a66e0a54774e37f487ca82f2a3cff54607)
+  Thanks [@stevejuma](https://github.com/stevejuma)! - Register enabled plugins'
+  declarative workflow triggers with the admitted native workflows port. The
+  plugin manager now sends one replacing `register_plugin_triggers` on plugin
+  load, enable, disable and unload and when a port is admitted. The new
+  `@lapis-notes/api/workflow-contributions` export provides
+  `pluginTriggerDeclarations`, `validateWorkflowContributions` and the
+  contribution types.
+
 ## 0.13.0
 
 ### Minor Changes

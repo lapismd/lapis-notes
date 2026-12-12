@@ -14,12 +14,12 @@ Source package versions only; publication and host adoption remain separate.
 {
   "schemaVersion": 1,
   "packages": {
-    "@lapis-notes/api": "0.13.0",
-    "@lapis-notes/app-profile": "0.5.2",
-    "@lapis-notes/file-explorer": "0.2.15",
-    "@lapis-notes/language-service": "0.1.13",
+    "@lapis-notes/api": "0.14.0",
+    "@lapis-notes/app-profile": "0.5.3",
+    "@lapis-notes/file-explorer": "0.2.16",
+    "@lapis-notes/language-service": "0.1.14",
     "@lapis-notes/ui": "0.2.11",
-    "@lapis-notes/workspace": "0.4.20"
+    "@lapis-notes/workspace": "0.4.21"
   }
 }
 ```
