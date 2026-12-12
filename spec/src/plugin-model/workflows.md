@@ -149,7 +149,7 @@ Rule evaluation satisfies all of the following:
 
 ## LN-PLUG-179 — Trigger payload schema
 
-**Requirement.** `payload` MUST map up to 16 camel-case names to `{ "from": string, "type": "string" | "number" | "boolean" }`. `from` MUST be `$item.<dotted>`, `$doc.<dotted>`, `$file.path` or `$file.name`, naming a value of the occurrence's item, current document or file. The engine MUST expose the typed result as `event.payload` for conditions and templating, and MUST record an absent or mistyped value as a trigger error that drops the occurrence.
+**Requirement.** `payload` MUST map up to 16 camel-case names to an object with a `from` source and a `type` of `string`, `number` or `boolean`. A `from` MUST be `$item` or `$doc` followed by a dotted path, or `$file` followed by `path` or `name`. The engine MUST expose the typed result as `event.payload` for conditions and templating, and MUST record an absent or mistyped value as a trigger error that drops the occurrence.
 
 ## LN-PLUG-180 — Observation baseline
 
