@@ -31,3 +31,8 @@ second file persistence owner.
 The Mira 0.2 dependency intake preserves the released Design Core 0.13.2
 workspace composition. Catalog qualification retains its existing functional,
 interaction, accessibility and cold-start gates.
+
+LN-WS-010 conflict fixtures MUST expose readiness after App/plugin/layout boot
+and stale-writer staging complete. Their startup wait MUST use the bounded
+15-second App boot budget and retain the exact one-conflict assertion. A
+controlled1.5-second startup scenario MUST exercise that readiness boundary.
