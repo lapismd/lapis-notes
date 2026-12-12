@@ -1673,7 +1673,8 @@ describe("PluginManager", () => {
     const calls: Array<{ kind: string; triggers?: Array<{ id: string }> }> = [];
     admitNativeWorkflows(app, {
       async call(command) {
-        calls.push(command as never);
+        if ((command as { kind: string }).kind === "register_plugin_triggers")
+          calls.push(command as never);
         return { kind: "done" } as never;
       },
     });
@@ -1713,6 +1714,67 @@ describe("PluginManager", () => {
     );
     await app.plugins.disablePlugin("lapis-comments");
     await vi.waitFor(() => expect(calls.at(-1)?.triggers).toEqual([]));
+    app.plugins.dispose();
+  });
+
+  it("registers enabled system extension workflow actions on the admitted port and tracks disable", async () => {
+    const { app } = createTestApp();
+    await app.vault.load();
+    const calls: Array<{ kind: string; actions?: Array<{ id: string }> }> = [];
+    admitNativeWorkflows(app, {
+      async call(command) {
+        if ((command as { kind: string }).kind === "register_plugin_actions")
+          calls.push(command as never);
+        return { kind: "done" } as never;
+      },
+    });
+    app.plugins.registerSystemExtensions([
+      {
+        manifest: {
+          id: "lapis-tasks",
+          name: "Tasks",
+          version: "1.0.0",
+          lapis: {
+            manifestVersion: 1,
+            source: "system",
+            contributes: {
+              operations: [
+                {
+                  id: "complete",
+                  version: 1,
+                  permission: "tasks:write",
+                  effect: "write",
+                  description: "Complete a task",
+                  input_schema: { type: "object", additionalProperties: false },
+                  output_schema: { type: "object" },
+                  help: {
+                    summary: "Complete",
+                    command: ["tasks", "complete"],
+                    arguments: [],
+                    markdown: "Complete a task",
+                  },
+                },
+              ],
+              workflowActions: [
+                {
+                  id: "tasks.complete",
+                  operation: "complete",
+                  title: "Complete task",
+                },
+              ],
+            },
+          },
+        },
+      },
+    ]);
+    await app.plugins.loadPlugins();
+    await vi.waitFor(() =>
+      expect(calls.at(-1)?.actions?.map((a) => a.id)).toEqual([
+        "tasks.complete",
+      ]),
+    );
+    await app.plugins.disablePlugin("lapis-tasks");
+    await vi.waitFor(() => expect(calls.at(-1)?.actions).toEqual([]));
     app.plugins.dispose();
   });
 

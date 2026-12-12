@@ -38,6 +38,7 @@ function fixture() {
     plugins: {
       flushPendingConfigWrites: task("config:flush"),
       plugins: new Map([["plugin", { disable: task("plugin:disable") }]]),
+      dispose: task("plugins:dispose"),
     },
     fileEditingSessions: {
       settleOperations: task("writers:settle"),
@@ -189,6 +190,9 @@ describe("shared Notes session teardown", () => {
     const pending = lifecycle.dispose(false);
     await vi.waitFor(() => expect(session.close).toHaveBeenCalledOnce());
     expect(events).toContain("plugin:disable");
+    expect(events.indexOf("plugins:dispose")).toBeGreaterThan(
+      events.indexOf("plugin:disable"),
+    );
     expect(events).toContain("writers:dispose");
     expect(events).toContain("services:dispose");
     expect(events).not.toContain("compatibility:release");

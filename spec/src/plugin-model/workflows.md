@@ -187,3 +187,15 @@ Each declaration in `triggers` satisfies all of the following:
 ## LN-PLUG-186 — Workflow contribution exports
 
 **Requirement.** The API package MUST export `pluginTriggerDeclarations`, `validateWorkflowContributions`, the ownership and shape checks and the contribution types from `@lapis-notes/api/workflow-contributions`. Plugin authors and hosts MUST be able to validate a manifest without importing package internals.
+
+## LN-PLUG-187 — Plugin action registration port
+
+**Requirement.** The admitted port MUST type `register_plugin_actions` carrying `actions`, answered `done`, and `plugin_actions`, answered `{ kind: "plugin_actions", actions }`. Each declaration carries `plugin_id`, `id`, `operation`, `title`, optional `description` and an `input` map of `{ type, required?, description? }`. Each registration replaces the previous set, and the engine refuses any declaration it cannot resolve to a native operation.
+
+## LN-PLUG-188 — Plugin action registrar
+
+**Requirement.** The host MUST register the validated workflow actions of enabled plugins through one replacing `register_plugin_actions` whenever plugins load, enable, disable or unload, and whenever a workflows port is admitted. It MUST debounce bursts, skip an unchanged set for the same session, send nothing without an admitted, attached port, and stop on disposal. It MUST NOT execute an action or invoke an operation itself.
+
+## LN-PLUG-189 — Action execution belongs to the engine
+
+**Requirement.** A `plugin-action` step MUST run only through the engine's native operations under the engine's own grant for the workflow. The renderer MUST NOT receive, claim or run workflow actions, and a vault with no native provider for the declared operation MUST refuse the action rather than defer it to a renderer.

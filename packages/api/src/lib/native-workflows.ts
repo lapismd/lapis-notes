@@ -22,6 +22,7 @@ const VALUE_KINDS = new Set([
   "evidence",
   "criteria_preview",
   "plugin_triggers",
+  "plugin_actions",
   "done",
 ]);
 
@@ -42,6 +43,19 @@ function isTriggerDeclaration(value: unknown): boolean {
     typeof rule.key === "string" &&
     !!trigger.payload &&
     typeof trigger.payload === "object"
+  );
+}
+
+function isActionDeclaration(value: unknown): boolean {
+  if (!value || typeof value !== "object") return false;
+  const action = value as Record<string, unknown>;
+  return (
+    typeof action.plugin_id === "string" &&
+    typeof action.id === "string" &&
+    typeof action.operation === "string" &&
+    typeof action.title === "string" &&
+    !!action.input &&
+    typeof action.input === "object"
   );
 }
 
@@ -74,6 +88,12 @@ function valid(command: WorkflowCommand, value: WorkflowValue): boolean {
         value.kind === "plugin_triggers" &&
         Array.isArray(value.triggers) &&
         value.triggers.every(isTriggerDeclaration)
+      );
+    case "plugin_actions":
+      return (
+        value.kind === "plugin_actions" &&
+        Array.isArray(value.actions) &&
+        value.actions.every(isActionDeclaration)
       );
     default:
       return value.kind === "done";

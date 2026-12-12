@@ -46,6 +46,7 @@ Web delegates workspace boot, retry and teardown to the public App Profile
 session. Its adapter retains browser prompts, PWA runtime attachment, obsolete
 secret cleanup, transfer settings and startup appearance. A failed startup
 callback cannot retain an active browser appearance observer.
+The session also disposes the plugin manager after plugin and workspace teardown, which stops its trigger and action registrars under [LN-PLUG-188](../plugin-model/workflows.md#ln-plug-188).
 The shared session starts the owning workspace controller, mounts the shell
 and drains its initial layout projection and writes before delivering host
 readiness. Initial file navigation then selects a populated document. Teardown

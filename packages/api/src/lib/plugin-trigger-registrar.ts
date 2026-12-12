@@ -1,11 +1,5 @@
-import {
-  nativeWorkflowsOf,
-  onNativeWorkflowsAdmitted,
-} from "./native-workflows";
-import type {
-  NativeWorkflowsSession,
-  PluginTriggerDeclaration,
-} from "./native-workflows";
+import { DeclarationRegistrar } from "./declaration-registrar";
+import type { PluginTriggerDeclaration } from "./native-workflows";
 import {
   pluginTriggerDeclarations,
   type WorkflowTriggerContribution,
@@ -54,70 +48,13 @@ export interface PluginTriggerRegistrarOptions {
 
 /**
  * Sends the enabled plugins' trigger declarations to the admitted native
- * workflows port as one replacing `register_plugin_triggers`. It is a no-op
- * while the App has no port, skips an unchanged set for the same session and
- * resends when a new session is admitted.
+ * workflows port as one replacing `register_plugin_triggers`.
  */
-export class PluginTriggerRegistrar {
-  #timer?: ReturnType<typeof setTimeout>;
-  #disposed = false;
-  #running?: Promise<void>;
-  #again = false;
-  #sent?: { session: NativeWorkflowsSession; key: string };
-  readonly #stopAdmission: () => void;
-
-  constructor(private readonly options: PluginTriggerRegistrarOptions) {
-    this.#stopAdmission = onNativeWorkflowsAdmitted(options.app, () =>
-      this.schedule(),
-    );
-  }
-
-  /** Debounced: coalesces bursts of plugin lifecycle events into one send. */
-  schedule(): void {
-    if (this.#disposed) return;
-    clearTimeout(this.#timer);
-    this.#timer = setTimeout(() => {
-      this.#timer = undefined;
-      void this.flush();
-    }, this.options.debounceMs ?? 50);
-  }
-
-  /** Send now, or after the in-flight registration settles. */
-  flush(): Promise<void> {
-    if (this.#disposed) return Promise.resolve();
-    if (this.#running) {
-      this.#again = true;
-      return this.#running;
-    }
-    this.#running = this.#send().finally(() => {
-      this.#running = undefined;
-      if (this.#again && !this.#disposed) {
-        this.#again = false;
-        void this.flush();
-      }
+export class PluginTriggerRegistrar extends DeclarationRegistrar<PluginTriggerDeclaration> {
+  constructor(options: PluginTriggerRegistrarOptions) {
+    super({
+      ...options,
+      command: (triggers) => ({ kind: "register_plugin_triggers", triggers }),
     });
-    return this.#running;
-  }
-
-  async #send(): Promise<void> {
-    const session = nativeWorkflowsOf(this.options.app);
-    if (!session || session.detached) return;
-    const triggers = this.options.collect();
-    const key = JSON.stringify(triggers);
-    if (this.#sent?.session === session && this.#sent.key === key) return;
-    try {
-      await session.call({ kind: "register_plugin_triggers", triggers });
-      this.#sent = { session, key };
-    } catch (error) {
-      this.#sent = undefined;
-      if (!this.#disposed) this.options.onError?.(error);
-    }
-  }
-
-  dispose(): void {
-    this.#disposed = true;
-    clearTimeout(this.#timer);
-    this.#timer = undefined;
-    this.#stopAdmission();
   }
 }

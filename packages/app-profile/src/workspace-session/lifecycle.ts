@@ -97,6 +97,8 @@ export function createNotesSessionLifecycle(options: {
           for (const plugin of [...app.plugins.plugins.values()].reverse()) {
             await attempt(() => plugin.disable());
           }
+          // Stop workflow declaration registration only after plugin teardown.
+          await attempt(() => app.plugins.dispose());
         });
         await attempt(() => app.fileEditingSessions.dispose());
         await attempt(options.releaseServices);

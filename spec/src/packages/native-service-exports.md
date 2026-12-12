@@ -41,11 +41,12 @@ The API package exports `bindPluginOAuth`, the `PluginOAuth*` types and `createI
 [LN-PLUG-161](../plugin-model/workflows.md#ln-plug-161). The session validates
 each reply against its command, never retries a mutation and fences late
 replies on detach, and types the `criteria_preview` command and reply
-under [LN-PLUG-175](../plugin-model/workflows.md#ln-plug-175), and the `register_plugin_triggers` and `plugin_triggers` commands under [LN-PLUG-183](../plugin-model/workflows.md#ln-plug-183); it is a subpath export so the root entry point is unchanged.
+under [LN-PLUG-175](../plugin-model/workflows.md#ln-plug-175), and the `register_plugin_triggers` and `plugin_triggers` commands under [LN-PLUG-183](../plugin-model/workflows.md#ln-plug-183), and the `register_plugin_actions` and `plugin_actions` commands under [LN-PLUG-187](../plugin-model/workflows.md#ln-plug-187); it is a subpath export so the root entry point is unchanged.
 `@lapis-notes/api/workflow-contributions` exports `pluginTriggerDeclarations`,
-`validateWorkflowContributions` and the contribution types under
+`pluginActionDeclarations`, `validateWorkflowContributions` and the contribution types under
 [LN-PLUG-186](../plugin-model/workflows.md#ln-plug-186); the plugin manager
 registers enabled plugins' triggers on the admitted port under
-[LN-PLUG-185](../plugin-model/workflows.md#ln-plug-185).
+[LN-PLUG-185](../plugin-model/workflows.md#ln-plug-185) and their actions under
+[LN-PLUG-188](../plugin-model/workflows.md#ln-plug-188).
 The `@lapis-notes/app-profile` workspace session forwards an optional
 `nativeWorkflows` factory to `admitNativeWorkflows`.
