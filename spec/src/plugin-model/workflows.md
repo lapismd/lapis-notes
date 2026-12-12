@@ -121,3 +121,7 @@ Port admission satisfies all of the following:
 ## LN-PLUG-174 — Plugin-contributed triggers
 
 **Requirement.** A plugin MAY contribute workflow triggers and actions through its manifest. A trigger MUST be declarative: a sidecar glob plus a JSON difference rule and payload schema, never plugin code. The engine MUST refuse a trigger or action it does not know.
+
+## LN-PLUG-175 — Criteria preview command
+
+**Requirement.** The admitted workflows port MUST type a `criteria_preview` command carrying structured `filters` or `sql` criteria and an optional limit, and a `criteria_preview` reply of matching paths, total, truncation and sample rows. The session MUST accept that reply only for that command. The command MUST start no run.
