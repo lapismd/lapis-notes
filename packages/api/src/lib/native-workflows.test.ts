@@ -41,6 +41,55 @@ describe("NativeWorkflowsSession", () => {
     );
   });
 
+  it("accepts a criteria preview only for its command", async () => {
+    const preview = {
+      paths: ["a.md"],
+      total: 1,
+      truncated: false,
+      sample: [{ path: "a.md" }],
+    };
+    const command: WorkflowCommand = {
+      kind: "criteria_preview",
+      criteria: { kind: "sql", sql: "SELECT path FROM notes" },
+      limit: 20,
+    };
+    const filters: WorkflowCommand = {
+      kind: "criteria_preview",
+      criteria: { kind: "filters", filters: { and: [] } },
+    };
+    const ok = new NativeWorkflowsSession(
+      transport(() => ({ kind: "criteria_preview", preview })).port,
+    );
+    await expect(ok.call(command)).resolves.toEqual({
+      kind: "criteria_preview",
+      preview,
+    });
+    await expect(ok.call(filters)).resolves.toMatchObject({
+      kind: "criteria_preview",
+    });
+    await expect(ok.call(list)).rejects.toThrow(
+      "Invalid native workflows reply",
+    );
+    const done = new NativeWorkflowsSession(
+      transport(() => ({ kind: "done" })).port,
+    );
+    await expect(done.call(command)).rejects.toThrow(
+      "Invalid native workflows reply",
+    );
+    const malformed = new NativeWorkflowsSession(
+      transport(
+        () =>
+          ({
+            kind: "criteria_preview",
+            preview: { paths: "a.md" },
+          }) as unknown as WorkflowValue,
+      ).port,
+    );
+    await expect(malformed.call(command)).rejects.toThrow(
+      "Invalid native workflows reply",
+    );
+  });
+
   it("does not retry a failed mutation", async () => {
     let attempts = 0;
     const { port } = transport(() => {

@@ -20,6 +20,7 @@ const VALUE_KINDS = new Set([
   "runs",
   "started",
   "evidence",
+  "criteria_preview",
   "done",
 ]);
 
@@ -38,6 +39,14 @@ function valid(command: WorkflowCommand, value: WorkflowValue): boolean {
         value.kind === "evidence" &&
         Array.isArray(value.page?.evidence) &&
         typeof value.page.next_cursor === "number"
+      );
+    case "criteria_preview":
+      return (
+        value.kind === "criteria_preview" &&
+        Array.isArray(value.preview?.paths) &&
+        Array.isArray(value.preview.sample) &&
+        typeof value.preview.total === "number" &&
+        typeof value.preview.truncated === "boolean"
       );
     default:
       return value.kind === "done";
