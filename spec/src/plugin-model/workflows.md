@@ -128,7 +128,7 @@ Port admission satisfies all of the following:
 
 ## LN-PLUG-176 — Workflow trigger declaration
 
-**Requirement.** A plugin MAY declare up to 16 `lapis.contributes.workflowTriggers`. Each declares an `id`, `title`, optional `description`, a `source`, a `rule` and a `payload`, and no other key. The `id` MUST be `<namespace>.<name>` in lowercase, where the namespace is the plugin id or the plugin id without a leading `lapis-`. A manifest with an unowned, duplicate or malformed trigger MUST report a diagnostic and index that trigger as invalid.
+**Requirement.** A plugin MAY declare up to 16 `lapis.contributes.workflowTriggers`, each with an `id`, `title`, optional `description`, `source`, `rule` and `payload` and no other key. The `id` MUST be a lowercase namespace and name joined by a dot, the namespace being the plugin id or that id without a leading `lapis-`. A manifest with an unowned, duplicate or malformed trigger MUST report a diagnostic and index that trigger as invalid.
 
 ## LN-PLUG-177 — Trigger source glob
 
@@ -149,7 +149,7 @@ Rule evaluation satisfies all of the following:
 
 ## LN-PLUG-179 — Trigger payload schema
 
-**Requirement.** `payload` MUST map up to 16 camel-case names to `{ "from": string, "type": "string" | "number" | "boolean" }`. `from` MUST be `$item.<dotted>`, `$doc.<dotted>`, `$file.path` or `$file.name`, naming a value of the occurrence's item, current document or file. The engine MUST expose the typed result as `event.payload` for conditions and templating, and MUST drop an occurrence whose value is absent or mistyped as a trigger error.
+**Requirement.** `payload` MUST map up to 16 camel-case names to `{ "from": string, "type": "string" | "number" | "boolean" }`. `from` MUST be `$item.<dotted>`, `$doc.<dotted>`, `$file.path` or `$file.name`, naming a value of the occurrence's item, current document or file. The engine MUST expose the typed result as `event.payload` for conditions and templating, and MUST record an absent or mistyped value as a trigger error that drops the occurrence.
 
 ## LN-PLUG-180 — Observation baseline
 
