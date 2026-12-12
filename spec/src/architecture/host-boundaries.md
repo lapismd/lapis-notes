@@ -392,3 +392,4 @@ none and adds no renderer scheduler or process fallback. The App Profile session
 forwards the host factory and owns no workflow state. The port also carries the read-only
 `criteria_preview` command of [LN-PLUG-175](../plugin-model/workflows.md#ln-plug-175),
 which starts no run. It also carries `register_plugin_triggers` and `plugin_triggers` of [LN-PLUG-183](../plugin-model/workflows.md#ln-plug-183), so the host forwards only declared plugin triggers.
+The plugin manager registers enabled plugins' triggers on that port under [LN-PLUG-185](../plugin-model/workflows.md#ln-plug-185) and sends nothing when no port is admitted.

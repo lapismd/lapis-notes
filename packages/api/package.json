@@ -150,6 +150,11 @@
       "import": "./dist/operations.js",
       "default": "./dist/operations.js"
     },
+    "./workflow-contributions": {
+      "types": "./dist/workflow-contributions.d.ts",
+      "import": "./dist/workflow-contributions.js",
+      "default": "./dist/workflow-contributions.js"
+    },
     "./native-workflows": {
       "types": "./dist/native-workflows.d.ts",
       "import": "./dist/native-workflows.js",

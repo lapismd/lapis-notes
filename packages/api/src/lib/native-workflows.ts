@@ -122,6 +122,26 @@ export class NativeWorkflowsSession implements NativeWorkflows {
 }
 
 const sessions = new WeakMap<object, NativeWorkflowsSession>();
+const admissionListeners = new WeakMap<
+  object,
+  Set<(session: NativeWorkflowsSession) => void>
+>();
+
+/**
+ * Observe each session admitted for one App, including a replacement. Returns
+ * the unsubscribe function; a session admitted earlier is not replayed.
+ */
+export function onNativeWorkflowsAdmitted(
+  app: object,
+  listener: (session: NativeWorkflowsSession) => void,
+): () => void {
+  const listeners = admissionListeners.get(app) ?? new Set();
+  admissionListeners.set(app, listeners);
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
 
 /**
  * Admit the host's workflows transport for one App. Server and Desktop call
@@ -136,6 +156,13 @@ export function admitNativeWorkflows(
   void sessions.get(app)?.detach();
   const session = new NativeWorkflowsSession(transport);
   sessions.set(app, session);
+  for (const listener of [...(admissionListeners.get(app) ?? [])]) {
+    try {
+      listener(session);
+    } catch {
+      // An observer failure never blocks admission.
+    }
+  }
   return session;
 }
 

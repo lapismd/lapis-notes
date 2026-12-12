@@ -1,4 +1,8 @@
 import { bindPluginServices, type PluginServicesHost } from "./plugin-services";
+import {
+  PluginTriggerRegistrar,
+  collectPluginTriggerDeclarations,
+} from "./plugin-trigger-registrar";
 import { readPluginEntrySources } from "./plugin-entry-sources";
 import { installManifestDiscovery } from "./plugin-manifest-discovery";
 import { bindPluginOAuth, type PluginOAuthHost } from "./plugin-oauth";
@@ -805,6 +809,7 @@ export class PluginManager extends EventDispatcher<PluginEvents> {
   #pluginSecretsHost?: PluginSecretsHost;
   #pluginOAuthHost?: PluginOAuthHost;
   #pluginServicesHost?: PluginServicesHost;
+  #triggerRegistrar: PluginTriggerRegistrar;
 
   constructor(
     readonly app: App,
@@ -814,6 +819,27 @@ export class PluginManager extends EventDispatcher<PluginEvents> {
   ) {
     super();
     this.#installedPluginStateStore = new InstalledPluginStateStore(adapter);
+    this.#triggerRegistrar = new PluginTriggerRegistrar({
+      app: this.app,
+      collect: () =>
+        collectPluginTriggerDeclarations(
+          this.#lapisExtensionIndex.values(),
+          (pluginId) => this.#hasEnabledManifest(pluginId),
+        ),
+      onError: (error) =>
+        console.warn(
+          `Failed to register plugin workflow triggers: ${formatPluginError(error)}`,
+        ),
+    });
+    for (const event of [
+      "plugins-loaded",
+      "plugin-loaded",
+      "plugin-enabled",
+      "plugin-disabled",
+      "plugin-unloaded",
+    ] as const) {
+      this.on(event, () => this.#triggerRegistrar.schedule());
+    }
     const dependencyResolver =
       options.createCommunityPluginDependencyResolver?.(this.dependencies) ??
       this.dependencies;
@@ -857,6 +883,19 @@ export class PluginManager extends EventDispatcher<PluginEvents> {
         event.value === undefined && event.prev !== undefined,
       );
     });
+  }
+
+  /** Stop registering plugin workflow triggers with the native host. */
+  dispose(): void {
+    this.#triggerRegistrar.dispose();
+  }
+
+  #hasEnabledManifest(pluginId: string): boolean {
+    return (
+      this.plugins.get(pluginId)?.enabled === true ||
+      this.#deferredIndexedExtensions.has(pluginId) ||
+      this.#lapisExtensionIndex.get(pluginId)?.enabled === true
+    );
   }
 
   getPluginFolder() {
@@ -3878,6 +3917,7 @@ export class PluginManager extends EventDispatcher<PluginEvents> {
       enabled: state === "enabled",
     };
     this.#lapisExtensionIndex.set(pluginId, updatedExtension);
+    this.#triggerRegistrar.schedule();
     const previous = this.#communityPluginDiagnostics.get(pluginId);
     const selectedRuntime =
       this.selectRuntimeEntryForIndexedExtension(updatedExtension);
