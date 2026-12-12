@@ -49,7 +49,7 @@
   "dependencies": {
     "@lapis-notes/api": "^0.12.0",
     "@lapis-notes/file-explorer": "^0.2.14",
-    "@lapis-notes/history": "^0.5.1",
+    "@lapis-notes/history": "^0.5.2",
     "@lapis-notes/markdown": "^0.3.3",
     "@lapis-notes/search": "^0.1.13",
     "@lapis-notes/source-editor": "^0.1.12",
