@@ -1,5 +1,20 @@
 # @lapis-notes/app-profile
 
+## 0.5.2
+
+### Patch Changes
+
+- [#233](https://github.com/lapismd/lapis-notes/pull/233)
+  [`110105a`](https://github.com/lapismd/lapis-notes/commit/110105a26eb0ffe7b16a3e700e9dea071ae2c8eb)
+  Thanks
+  [@lapismd-dependency-bot](https://github.com/apps/lapismd-dependency-bot)! -
+  Require History 0.5.2 in the packaged Lapis Notes application profile.
+- Updated dependencies
+  [[`1ead1ea`](https://github.com/lapismd/lapis-notes/commit/1ead1ea5b4b00493b09f50f3af03d3e269e0b2dd)]:
+  - @lapis-notes/api@0.13.0
+  - @lapis-notes/file-explorer@0.2.15
+  - @lapis-notes/workspace@0.4.20
+
 ## 0.5.1
 
 ### Patch Changes
