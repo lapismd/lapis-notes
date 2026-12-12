@@ -161,7 +161,7 @@
     "@lapismd/mira-editor": "~0.0.5",
     "@lapismd/mira-plugin-ai": "~0.0.4",
     "@lapismd/mira-plugin-mermaid": "~0.0.5",
-    "@lapismd/spec-validator": "^0.2.1",
+    "@lapismd/spec-validator": "^0.2.2",
     "@lapismd/storybook-addon-visual-delta": "0.1.5",
     "@lezer/common": "^1.5.2",
     "@lezer/highlight": "^1.2.3",
