@@ -23,6 +23,9 @@ original acceptance boundary. Historical receipts do not schedule current work.
   evidence-cursor wire shape are open decisions. The Notes registrar of
   LN-PLUG-185 is implemented; the lapis-server list consumer, the comments
   declarations (LN-PLUG-184) and definition syntax (LN-PLUG-182) remain.
+  Plugin actions (LN-PLUG-187 to LN-PLUG-189) register through the port; the
+  server runs them over its native operations (v1) and renderer-only operations
+  are deferred.
 
 - Qualify and adopt the LN-PLUG-144 credential capability in Server and
   Desktop through the released API and App Profile exports.

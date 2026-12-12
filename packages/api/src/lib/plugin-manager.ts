@@ -1,5 +1,9 @@
 import { bindPluginServices, type PluginServicesHost } from "./plugin-services";
 import {
+  PluginActionRegistrar,
+  collectPluginActionDeclarations,
+} from "./plugin-action-registrar";
+import {
   PluginTriggerRegistrar,
   collectPluginTriggerDeclarations,
 } from "./plugin-trigger-registrar";
@@ -810,6 +814,7 @@ export class PluginManager extends EventDispatcher<PluginEvents> {
   #pluginOAuthHost?: PluginOAuthHost;
   #pluginServicesHost?: PluginServicesHost;
   #triggerRegistrar: PluginTriggerRegistrar;
+  #actionRegistrar: PluginActionRegistrar;
 
   constructor(
     readonly app: App,
@@ -831,6 +836,18 @@ export class PluginManager extends EventDispatcher<PluginEvents> {
           `Failed to register plugin workflow triggers: ${formatPluginError(error)}`,
         ),
     });
+    this.#actionRegistrar = new PluginActionRegistrar({
+      app: this.app,
+      collect: () =>
+        collectPluginActionDeclarations(
+          this.#lapisExtensionIndex.values(),
+          (pluginId) => this.#hasEnabledManifest(pluginId),
+        ),
+      onError: (error) =>
+        console.warn(
+          `Failed to register plugin workflow actions: ${formatPluginError(error)}`,
+        ),
+    });
     for (const event of [
       "plugins-loaded",
       "plugin-loaded",
@@ -838,7 +855,10 @@ export class PluginManager extends EventDispatcher<PluginEvents> {
       "plugin-disabled",
       "plugin-unloaded",
     ] as const) {
-      this.on(event, () => this.#triggerRegistrar.schedule());
+      this.on(event, () => {
+        this.#triggerRegistrar.schedule();
+        this.#actionRegistrar.schedule();
+      });
     }
     const dependencyResolver =
       options.createCommunityPluginDependencyResolver?.(this.dependencies) ??
@@ -885,9 +905,10 @@ export class PluginManager extends EventDispatcher<PluginEvents> {
     });
   }
 
-  /** Stop registering plugin workflow triggers with the native host. */
+  /** Stop registering plugin workflow triggers and actions with the native host. */
   dispose(): void {
     this.#triggerRegistrar.dispose();
+    this.#actionRegistrar.dispose();
   }
 
   #hasEnabledManifest(pluginId: string): boolean {
@@ -3918,6 +3939,7 @@ export class PluginManager extends EventDispatcher<PluginEvents> {
     };
     this.#lapisExtensionIndex.set(pluginId, updatedExtension);
     this.#triggerRegistrar.schedule();
+    this.#actionRegistrar.schedule();
     const previous = this.#communityPluginDiagnostics.get(pluginId);
     const selectedRuntime =
       this.selectRuntimeEntryForIndexedExtension(updatedExtension);

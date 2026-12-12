@@ -1,4 +1,5 @@
 import type {
+  PluginActionDeclaration,
   PluginTriggerDeclaration,
   PluginTriggerPayloadField,
   PluginTriggerRule,
@@ -312,5 +313,45 @@ export function pluginTriggerDeclarations(
       source: { glob: t.source.glob },
       rule: t.rule,
       payload: t.payload,
+    }));
+}
+
+/**
+ * The port declarations for the valid, owned actions of one plugin. The engine
+ * resolves `operation` against its own native operations; the host sends only
+ * what the manifest declares.
+ */
+export function pluginActionDeclarations(
+  pluginId: string,
+  actions: readonly WorkflowActionContribution[],
+): PluginActionDeclaration[] {
+  // The index already checked each operation against the manifest, so only
+  // the id's owner is verified here, as for triggers.
+  return actions
+    .filter(
+      (a) =>
+        workflowActionOwnershipProblem(pluginId, a, new Set([a.operation])) ===
+        undefined,
+    )
+    .map((a) => ({
+      plugin_id: pluginId,
+      id: a.id,
+      operation: a.operation,
+      title: a.title,
+      ...(a.description === undefined ? {} : { description: a.description }),
+      input: Object.fromEntries(
+        Object.entries(a.input ?? {}).map(([name, field]) => [
+          name,
+          {
+            type: field.type,
+            ...(field.required === undefined
+              ? {}
+              : { required: field.required }),
+            ...(field.description === undefined
+              ? {}
+              : { description: field.description }),
+          },
+        ]),
+      ),
     }));
 }
