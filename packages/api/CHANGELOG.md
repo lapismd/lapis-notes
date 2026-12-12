@@ -1,5 +1,16 @@
 # @lapis-notes/api
 
+## 0.12.0
+
+### Minor Changes
+
+- [#254](https://github.com/lapismd/lapis-notes/pull/254)
+  [`cdcf02f`](https://github.com/lapismd/lapis-notes/commit/cdcf02f8cf9061effbdc6f6b2ed75e8e2f6701a8)
+  Thanks [@stevejuma](https://github.com/stevejuma)! - Type the
+  `criteria_preview` command and reply on the `NativeWorkflows` port, with the
+  `WorkflowCriteria` and `WorkflowCriteriaPreview` DTOs, and validate that reply
+  in `NativeWorkflowsSession`.
+
 ## 0.11.0
 
 ### Minor Changes

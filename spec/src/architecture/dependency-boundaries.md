@@ -19,9 +19,9 @@ Source package versions only; publication and host adoption remain separate.
 {
   "schemaVersion": 1,
   "packages": {
-    "@lapis-notes/api": "0.11.0",
-    "@lapis-notes/file-explorer": "0.2.13",
-    "@lapis-notes/workspace": "0.4.18"
+    "@lapis-notes/api": "0.12.0",
+    "@lapis-notes/file-explorer": "0.2.14",
+    "@lapis-notes/workspace": "0.4.19"
   }
 }
 ```

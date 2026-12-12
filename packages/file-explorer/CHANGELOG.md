@@ -1,5 +1,13 @@
 # @lapis-notes/file-explorer
 
+## 0.2.14
+
+### Patch Changes
+
+- Updated dependencies
+  [[`cdcf02f`](https://github.com/lapismd/lapis-notes/commit/cdcf02f8cf9061effbdc6f6b2ed75e8e2f6701a8)]:
+  - @lapis-notes/api@0.12.0
+
 ## 0.2.13
 
 ### Patch Changes
