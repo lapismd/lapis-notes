@@ -1,5 +1,13 @@
 # @lapis-notes/workspace
 
+## 0.4.22
+
+### Patch Changes
+
+- Updated dependencies
+  [[`870ee40`](https://github.com/lapismd/lapis-notes/commit/870ee4051559547bec77e61bd26b0392cfb854fb)]:
+  - @lapis-notes/api@0.15.0
+
 ## 0.4.21
 
 ### Patch Changes
